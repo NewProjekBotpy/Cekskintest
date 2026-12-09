@@ -1,0 +1,28 @@
+kind = "web"
+previewPath = "/"
+title = "CekSkin"
+description = "Aplikasi web untuk melihat koleksi skin Mobile Legends, memfilter skin, dan membuat poster koleksi."
+version = "1.0.0"
+id = "artifacts/cekskin-rebuild"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 25072
+
+[services.development]
+run = "pnpm --filter @workspace/cekskin-rebuild run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/cekskin-rebuild", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/cekskin-rebuild/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "25072"
+BASE_PATH = "/"
