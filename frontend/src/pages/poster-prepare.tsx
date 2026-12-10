@@ -891,7 +891,7 @@ function ProfileCard({ profile, skinCount }: { profile: MlbbStalkResponse | null
   const section = (index: string, title: string, children: ReactNode, note?: string) => (
     <section className="min-w-0">
       <div className="mb-3 flex items-center gap-2.5">
-        <span className="grid h-6 w-6 shrink-0 place-items-center rounded-md border border-[#26d45f]/25 bg-[#26d45f]/10 font-mono text-[9px] font-bold text-[#55dc83]">{index}</span>
+        <span className="grid h-6 w-6 shrink-0 place-items-center rounded-md border border-[#26d45f]/25 bg-[#26d45f]/10 text-[9px] font-bold text-[#55dc83]" style={{ fontFamily: "inherit" }}>{index}</span>
         <div className="min-w-0">
           <h4 className="text-[11px] font-extrabold tracking-[.13em] text-[#e6eee9] sm:text-xs">{title}</h4>
           {note && <p className="mt-0.5 text-[10px] text-[#728078]">{note}</p>}
