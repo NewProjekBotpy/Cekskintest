@@ -487,8 +487,14 @@ export default function PreparePage() {
           <MlbbProfileHeader
             userId={profileUserId}
             zoneId={profileZoneId}
-            onUserIdChange={setProfileUserId}
-            onZoneIdChange={setProfileZoneId}
+            onUserIdChange={(value) => {
+              setProfileUserId(value);
+              setProfileError('');
+            }}
+            onZoneIdChange={(value) => {
+              setProfileZoneId(value);
+              setProfileError('');
+            }}
             onRead={readProfile}
             loading={profileLoading}
             error={profileError}
