@@ -115,7 +115,7 @@ export default function PreparePage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [owned],
   );
-  const posterOptions = { skins: posterSkins, palette: frame.palette, contact, title, price, allowTainted: true };
+  const posterOptions = { skins: posterSkins, player: mlbbProfile ? { nickname: mlbbProfile.profil.nickname, userId: mlbbProfile.profil.userId, zoneId: mlbbProfile.profil.zoneId, rank: mlbbProfile.profil.rankSekarang.display, level: mlbbProfile.profil.level.display, region: mlbbProfile.profil.region.display } : undefined, palette: frame.palette, contact, title, price, allowTainted: true };
   const pendingShots = shots.filter((s) => s.status === 'menunggu' || s.status === 'gagal');
 
   const readProfile = async () => {
@@ -709,7 +709,7 @@ function ProfileCard({ profile, skinCount }: { profile: MlbbStalkResponse | null
 function PosterMock({ frame, options, selected }: { frame: Frame; options: Parameters<typeof renderPoster>[1]; selected: boolean }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [state, setState] = useState<'loading' | 'ok' | 'error'>('loading');
-  const key = JSON.stringify([options.skins, options.contact, options.title, options.price, options.palette]);
+  const key = JSON.stringify([options.skins, options.player, options.contact, options.title, options.price, options.palette]);
   useEffect(() => {
     let cancelled = false;
     setState('loading');
