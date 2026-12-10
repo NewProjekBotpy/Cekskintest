@@ -11,7 +11,6 @@ import {
   Loader2,
   LockKeyhole,
   Plus,
-  RotateCw,
   ScanText,
   UserRound,
   Trash2,
@@ -208,7 +207,6 @@ export default function PreparePage() {
     [sortedPosterSkins],
   );
   const posterOptions = { skins: posterSkins, player: mlbbProfile ? { nickname: mlbbProfile.profil.nickname, userId: mlbbProfile.profil.userId, zoneId: mlbbProfile.profil.zoneId, rank: mlbbProfile.profil.rankSekarang.display, level: mlbbProfile.profil.level.display, region: mlbbProfile.profil.region.display } : undefined, palette: frame.palette, contact, title, price, allowTainted: true };
-  const pendingShots = shots.filter((s) => s.status === 'menunggu' || s.status === 'gagal');
   const queuedScreenshotCount = queuedBatches.reduce((total, batch) => total + batch.count, 0);
 
   const readProfile = async () => {
@@ -339,7 +337,7 @@ export default function PreparePage() {
         return [...prev, ...added.filter((item) => !existing.has(item.key))];
       });
       setQueuedBatches((prev) => prev.map((item) => item.id === batchId
-        ? { ...item, status: 'done', progress: 1, file: null }
+        ? { ...item, status: 'done', progress: 1, file: null, previewUrl: '' }
         : item));
       URL.revokeObjectURL(batch.previewUrl);
       setNotice(result.matches.length
