@@ -86,8 +86,23 @@ export async function recognizeImages(
     for (const item of files) {
       currentId = item.id;
       try {
-        const { data } = await worker.recognize(item.file);
-        onResult(item.id, data.text);
+        // Upscale screenshot sebelum OCR agar teks kecil pada kartu lebih mudah dibaca.
+        const bitmap = await createImageBitmap(item.file);
+        try {
+          const canvas = document.createElement('canvas');
+          const scale = 2;
+          canvas.width = bitmap.width * scale;
+          canvas.height = bitmap.height * scale;
+          const context = canvas.getContext('2d');
+          if (!context) throw new Error('Canvas OCR tidak tersedia.');
+          context.imageSmoothingEnabled = true;
+          context.imageSmoothingQuality = 'high';
+          context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+          const { data } = await worker.recognize(canvas);
+          onResult(item.id, data.text);
+        } finally {
+          bitmap.close();
+        }
       } catch {
         onResult(item.id, null);
       }
