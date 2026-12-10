@@ -12,6 +12,10 @@ import layoutJson from './poster-template-layout.json';
 export const POSTER_W = 1080;
 export const POSTER_H = 1920;
 
+// Avatar bawaan dipakai konsisten pada semua poster, termasuk saat profil tidak diisi.
+const DEFAULT_AVATAR_SVG = "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 240 240\"><defs><linearGradient id=\"bg\" x2=\"1\" y2=\"1\"><stop stop-color=\"#063b70\"/><stop offset=\"1\" stop-color=\"#001b42\"/></linearGradient><linearGradient id=\"cyan\" x2=\"0\" y2=\"1\"><stop stop-color=\"#39e5ff\"/><stop offset=\"1\" stop-color=\"#087fc9\"/></linearGradient></defs><rect x=\"5\" y=\"5\" width=\"230\" height=\"230\" rx=\"29\" fill=\"#111a26\" stroke=\"#a58b5e\" stroke-width=\"7\"/><rect x=\"12\" y=\"12\" width=\"216\" height=\"216\" rx=\"23\" fill=\"url(#bg)\" stroke=\"#087fbd\" stroke-width=\"4\"/><path d=\"M24 31 72 58 72 15 M216 31 168 58 168 15 M24 209 72 182 72 225 M216 209 168 182 168 225\" fill=\"none\" stroke=\"#14b9ed\" stroke-width=\"7\"/><path d=\"M37 48 120 91 203 48 203 80 145 111 145 203 120 221 95 203 95 111 37 80Z\" fill=\"url(#cyan)\"/><path d=\"M60 90 95 111 95 194 78 179 78 123 60 112Z M180 90 145 111 145 194 162 179 162 123 180 112Z\" fill=\"#003c78\"/></svg>";
+const DEFAULT_AVATAR_SRC = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(DEFAULT_AVATAR_SVG);
+
 type Box = { x: number; y: number; width: number; height: number };
 type Layout = { width: number; height: number; profile: Box; slots: Box[] };
 const layout = layoutJson as unknown as Layout;
@@ -431,7 +435,7 @@ function drawSkinCard(ctx: CanvasRenderingContext2D, input: CardInput, allowTain
   return failed;
 }
 
-function drawBanner(ctx: CanvasRenderingContext2D, pal: Palette, player?: PosterOptions['player']): void {
+function drawBanner(ctx: CanvasRenderingContext2D, pal: Palette, avatar: HTMLImageElement, player?: PosterOptions['player']): void {
   const r = rectOf(layout.profile);
   const inset = 5;
   const win: Rect = { x: r.x + inset, y: r.y + inset, w: r.w - inset * 2, h: r.h - inset * 2 };
@@ -445,23 +449,38 @@ function drawBanner(ctx: CanvasRenderingContext2D, pal: Palette, player?: Poster
   g.addColorStop(1, '#101311');
   ctx.fillStyle = g;
   ctx.fillRect(win.x, win.y, win.w, win.h);
+  const avatarSize = Math.min(250, win.h - 34);
+  const avatarX = win.x + 22;
+  const avatarY = win.y + (win.h - avatarSize) / 2;
+  ctx.save();
+  rr(ctx, avatarX, avatarY, avatarSize, avatarSize, 24);
+  ctx.clip();
+  ctx.drawImage(avatar, avatarX, avatarY, avatarSize, avatarSize);
+  ctx.restore();
+  ctx.lineWidth = 3;
+  ctx.strokeStyle = 'rgba(80,190,245,.8)';
+  rr(ctx, avatarX + 1.5, avatarY + 1.5, avatarSize - 3, avatarSize - 3, 23);
+  ctx.stroke();
+
+  const textX = avatarX + avatarSize + 34;
+  const textW = Math.max(80, win.x + win.w - 28 - textX);
   ctx.textAlign = 'left';
   ctx.textBaseline = 'alphabetic';
   setFont(ctx, 700, 24);
   ctx.fillStyle = '#e8d4a2';
-  ctx.fillText('MOBILE LEGENDS: BANG BANG', win.x + 30, win.y + win.h * 0.35);
+  ctx.fillText('MOBILE LEGENDS: BANG BANG', textX, win.y + win.h * 0.35, textW);
   const headline = player?.nickname?.trim() || 'PLAYER PROFILE';
-  const headlineSize = fitPx(ctx, headline, win.w - 60, 800, 54, 26);
+  const headlineSize = fitPx(ctx, headline, textW, 800, 54, 20);
   setFont(ctx, 800, headlineSize);
   ctx.fillStyle = '#ffffff';
-  ctx.fillText(ellipsize(ctx, headline, win.w - 60), win.x + 30, win.y + win.h * 0.63);
+  ctx.fillText(ellipsize(ctx, headline, textW), textX, win.y + win.h * 0.63);
   const details = player
     ? 'ID ' + player.userId + ' · ' + player.zoneId + '  |  ' + player.rank + '  |  ' + player.level + '  |  ' + player.region
     : 'ACCOUNT SHOWCASE';
-  const detailSize = fitPx(ctx, details, win.w - 60, 600, 22, 12);
+  const detailSize = fitPx(ctx, details, textW, 600, 22, 10);
   setFont(ctx, 600, detailSize);
   ctx.fillStyle = '#e8d4a2';
-  ctx.fillText(ellipsize(ctx, details, win.w - 60), win.x + 30, win.y + win.h * 0.82);
+  ctx.fillText(ellipsize(ctx, details, textW), textX, win.y + win.h * 0.82);
   ctx.restore();
   ctx.save();
   rr(ctx, win.x + 0.5, win.y + 0.5, win.w - 1, win.h - 1, 15);
@@ -506,10 +525,11 @@ function drawFooter(ctx: CanvasRenderingContext2D, opts: PosterOptions) {
 export async function renderPoster(canvas: HTMLCanvasElement, opts: PosterOptions, scale = 1): Promise<RenderReport> {
   const skins = opts.skins.slice(0, layout.slots.length);
 
-  const [, bg, ornament, arts] = await Promise.all([
+  const [, bg, ornament, avatar, arts] = await Promise.all([
     ensureFonts(),
     loadImg('/poster-assets/background.png', false),
     loadImg('/poster-assets/ornamen-clean.png', false),
+    loadImg(DEFAULT_AVATAR_SRC, false),
     preload(skins.map((s) => s.imageUrl)),
   ]);
 
@@ -524,7 +544,7 @@ export async function renderPoster(canvas: HTMLCanvasElement, opts: PosterOption
   ctx.drawImage(bg, 0, 0, POSTER_W, POSTER_H);
 
   const failedUrls = new Set<string>();
-  drawBanner(ctx, opts.palette, opts.player);
+  drawBanner(ctx, opts.palette, avatar, opts.player);
 
   skins.forEach((skin, i) => {
     const box = layout.slots[i];
