@@ -87,8 +87,8 @@ export default function PreparePage() {
   const [note, setNote] = useState(() => initialDraft?.note ?? '');
   const [notice, setNotice] = useState('');
   const [exporting, setExporting] = useState(false);
-  const [profileUserId, setProfileUserId] = useState('1506907318');
-  const [profileZoneId, setProfileZoneId] = useState('16289');
+  const [profileUserId, setProfileUserId] = useState('');
+  const [profileZoneId, setProfileZoneId] = useState('');
   const [mlbbProfile, setMlbbProfile] = useState<MlbbStalkResponse | null>(null);
   const [profileLoading, setProfileLoading] = useState(false);
   const [profileError, setProfileError] = useState('');
@@ -366,10 +366,10 @@ export default function PreparePage() {
           <h1 id="sec-profil" className="display-font mt-3 text-3xl font-extrabold leading-none tracking-[-.05em] md:text-5xl">Persiapan poster</h1>
           <div className="mt-6 grid gap-3 rounded-[20px] border border-[#005b2e] bg-[#141414] p-4 md:grid-cols-[1fr_1fr_auto]">
             <label className="text-xs font-bold text-[#b3b3b3]">Game ID
-              <input inputMode="numeric" value={profileUserId} onChange={(e) => setProfileUserId(e.target.value.replace(/\D/g, '').slice(0, 20))} placeholder="Masukkan User ID" className="mt-2 w-full rounded-xl border border-[#404040] bg-[#0a0a0a] px-3 py-3 text-sm text-white outline-none focus:border-[#26d45f]" />
+              <input inputMode="numeric" value={profileUserId} onChange={(e) => setProfileUserId(e.target.value.replace(/\D/g, '').slice(0, 20))} placeholder="Contoh: 1506907318" className="mt-2 w-full rounded-xl border border-[#404040] bg-[#0a0a0a] px-3 py-3 text-sm text-white outline-none focus:border-[#26d45f]" />
             </label>
             <label className="text-xs font-bold text-[#b3b3b3]">Zone ID
-              <input inputMode="numeric" value={profileZoneId} onChange={(e) => setProfileZoneId(e.target.value.replace(/\D/g, '').slice(0, 10))} placeholder="Masukkan Zone ID" className="mt-2 w-full rounded-xl border border-[#404040] bg-[#0a0a0a] px-3 py-3 text-sm text-white outline-none focus:border-[#26d45f]" />
+              <input inputMode="numeric" value={profileZoneId} onChange={(e) => setProfileZoneId(e.target.value.replace(/\D/g, '').slice(0, 10))} placeholder="Contoh: 16289" className="mt-2 w-full rounded-xl border border-[#404040] bg-[#0a0a0a] px-3 py-3 text-sm text-white outline-none focus:border-[#26d45f]" />
             </label>
             <button type="button" onClick={readProfile} disabled={profileLoading || !profileUserId || !profileZoneId} className="inline-flex items-center justify-center gap-2 self-end rounded-xl border-2 border-[#005b2e] bg-[#26d45f] px-5 py-3 text-sm font-extrabold text-[#0a0a0a] disabled:cursor-wait disabled:opacity-50">
               {profileLoading ? <Loader2 size={16} className="animate-spin" /> : <ScanText size={16} />}
