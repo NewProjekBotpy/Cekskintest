@@ -23,7 +23,7 @@ export default function MlbbProfileHeader({
   return (
     <div
       className="relative mt-6 w-full overflow-hidden rounded-2xl border border-[#53b8ff]/50 bg-[#073b75] shadow-[0_12px_38px_rgba(15,91,170,.24)]"
-      style={{ aspectRatio: '16 / 9', backgroundImage: "url('/poster/profile-background.jpg')", backgroundSize: '100% 100%', backgroundPosition: 'center' }}
+      style={{ aspectRatio: '16 / 9', backgroundImage: "url('/poster/profile-default.svg')", backgroundSize: '100% 100%', backgroundPosition: 'center' }}
       data-testid="mlbb-profile-header"
     >
       <div className="absolute left-[18%] top-[5.5%] flex w-[39%] flex-col gap-[1.8%] sm:w-[41%]">
