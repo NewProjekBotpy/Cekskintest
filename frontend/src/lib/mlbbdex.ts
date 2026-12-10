@@ -1,6 +1,7 @@
 import type { Skin } from '@workspace/api-client-react';
 
-const API = 'https://mlbbdex.com/api/v1';
+// Same-origin Vercel rewrite avoids browser CORS failures while keeping upstream API cached.
+const API = '/api/mlbbdex';
 
 class HttpResponseError extends Error {
   constructor(readonly status: number, url: string) {
