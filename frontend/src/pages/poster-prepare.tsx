@@ -223,15 +223,24 @@ export default function PreparePage() {
     try {
       await recognizeImages(
         queue.map((s) => ({ id: s.id, file: s.file })),
-        (id, progress) => setShots((prev) => prev.map((s) => (s.id === id ? { ...s, status: 'membaca', progress } : s))),
-        (id, text) => {
-          const shot = queue.find((q) => q.id === id);
-          if (text === null || !shot) {
-            setShots((prev) => prev.map((s) => (s.id === id ? { ...s, status: 'gagal' } : s)));
+        (_id, progress) => setShots((prev) => prev.map((s) => (
+          queue.some((item) => item.id === s.id)
+            ? { ...s, status: 'membaca', progress }
+            : s
+        ))),
+        (_id, text) => {
+          if (text === null) {
+            setShots((prev) => prev.map((s) => (
+              queue.some((item) => item.id === s.id) ? { ...s, status: 'gagal' } : s
+            )));
             return;
           }
+
+          // Seluruh screenshot sudah menjadi satu gambar; cocokkan hasil OCR satu kali.
           const result = matchSkins(text, catalog);
-          setShots((prev) => prev.map((s) => (s.id === id ? { ...s, status: 'selesai', progress: 1 } : s)));
+          setShots((prev) => prev.map((s) => (
+            queue.some((item) => item.id === s.id) ? { ...s, status: 'selesai', progress: 1 } : s
+          )));
           setOwned((prev) => {
             const known = new Set(prev.map((p) => p.key));
             const added = result.matches
