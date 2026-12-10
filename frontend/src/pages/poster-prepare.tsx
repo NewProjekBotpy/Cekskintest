@@ -16,6 +16,7 @@ import {
   Trash2,
   X,
 } from 'lucide-react';
+import MlbbProfileHeader from '@/components/mlbb-profile-header';
 import { localSkins } from '@/lib/local-skins';
 import { loadMlbbDexSkins } from '@/lib/mlbbdex';
 import { getSkinTagImage } from '@/lib/skin-tags';
@@ -484,19 +485,16 @@ export default function PreparePage() {
         <section aria-labelledby="sec-profil">
           <p className="mono-font text-[11px] font-medium tracking-[.14em] text-[#26d45f]">01 / PROFIL AKUN</p>
           <h1 id="sec-profil" className="display-font mt-3 text-3xl font-extrabold leading-none tracking-[-.05em] md:text-5xl">Persiapan poster</h1>
-          <div className="mt-6 grid gap-3 rounded-[20px] border border-[#005b2e] bg-[#141414] p-4 md:grid-cols-[1fr_1fr_auto]">
-            <label className="text-xs font-bold text-[#b3b3b3]">Game ID
-              <input inputMode="numeric" value={profileUserId} onChange={(e) => setProfileUserId(e.target.value.replace(/\D/g, '').slice(0, 20))} placeholder="Contoh: 1506907318" className="mt-2 w-full rounded-xl border border-[#404040] bg-[#0a0a0a] px-3 py-3 text-sm text-white outline-none focus:border-[#26d45f]" />
-            </label>
-            <label className="text-xs font-bold text-[#b3b3b3]">Zone ID
-              <input inputMode="numeric" value={profileZoneId} onChange={(e) => setProfileZoneId(e.target.value.replace(/\D/g, '').slice(0, 10))} placeholder="Contoh: 16289" className="mt-2 w-full rounded-xl border border-[#404040] bg-[#0a0a0a] px-3 py-3 text-sm text-white outline-none focus:border-[#26d45f]" />
-            </label>
-            <button type="button" onClick={readProfile} disabled={profileLoading || !profileUserId || !profileZoneId} className="inline-flex items-center justify-center gap-2 self-end rounded-xl border-2 border-[#005b2e] bg-[#26d45f] px-5 py-3 text-sm font-extrabold text-[#0a0a0a] disabled:cursor-wait disabled:opacity-50">
-              {profileLoading ? <Loader2 size={16} className="animate-spin" /> : <ScanText size={16} />}
-              {profileLoading ? 'Membuat…' : 'Baca Profil'}
-            </button>
-            {profileError && <p role="alert" className="text-xs text-[#ef7777] md:col-span-3">{profileError}</p>}
-          </div>
+          <MlbbProfileHeader
+            userId={profileUserId}
+            zoneId={profileZoneId}
+            onUserIdChange={setProfileUserId}
+            onZoneIdChange={setProfileZoneId}
+            onRead={readProfile}
+            loading={profileLoading}
+            error={profileError}
+            profile={mlbbProfile}
+          />
           <ProfileCard profile={mlbbProfile} skinCount={selectedSkins.length} />
           <p className="mt-3 text-[11px] leading-5 text-[#8c8c8c]">{catalogStatus === 'loading' ? 'Memuat katalog skin…' : catalogStatus === 'live' ? `Katalog MLBBDex aktif: ${catalog.length.toLocaleString('id-ID')} skin.` : 'API katalog tidak terjangkau; memakai katalog contoh sementara.'} Artwork dan data katalog dimuat dari <a href="https://mlbbdex.com/id/api-doc" target="_blank" rel="noreferrer" className="text-[#26d45f] underline">API MLBB Dex</a>. Data teks bersumber dari Mobile Legends Wiki (CC BY-SA); artwork dan nama skin tetap milik Moonton/pemegang hak terkait.</p>
           <p className="mt-3 flex items-start gap-2 text-[11px] leading-5 text-[#8c8c8c]">
