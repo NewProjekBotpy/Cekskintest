@@ -112,8 +112,8 @@ export default function MlbbProfileHeader({
   const p = profile?.profil;
   const career = profile?.statistikKarier;
   const nickname = p?.nickname ?? 'Faxml Store';
-  const gameId = p?.userId ?? 192303771;
-  const zoneId = p?.zoneId ?? 2005;
+  const gameId = p?.userId ?? (userId || 192303771);
+  const displayZoneId = p?.zoneId ?? (zoneId || 2005);
   const level = p?.level.display ?? '110';
   const starsNow = String(p?.rankSekarang.stars ?? 520);
   const starsTop = String(p?.rankTertinggi.stars ?? 520);
@@ -154,7 +154,7 @@ export default function MlbbProfileHeader({
     };
     fit();
     void document.fonts?.ready.then(fit);
-  }, [scale, matches, winRate, nickname, gameId, zoneId, level, starsNow, starsTop]);
+  }, [scale, matches, winRate, nickname, gameId, displayZoneId, level, starsNow, starsTop]);
 
   return (
     <section
