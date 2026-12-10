@@ -1,0 +1,113 @@
+# NXE SkinPost
+
+Aplikasi NXE untuk menjelajahi katalog skin Mobile Legends dan membuat poster koleksi. Frontend dan backend dipisah agar mudah dikembangkan dan dipasang secara mandiri.
+
+## Struktur proyek
+
+```text
+frontend/             React + Vite UI
+backend/              Express API server
+lib/api-client-react/ Klien API React hasil generate
+lib/api-spec/         OpenAPI source dan konfigurasi codegen
+lib/api-zod/          Skema validasi API
+lib/db/               Skema database dan koneksi PostgreSQL
+```
+
+## Persyaratan
+
+- Node.js 22 atau lebih baru
+- pnpm 11.25.0 (sesuai `packageManager` pada `package.json`)
+- PostgreSQL untuk backend
+
+## Setup
+
+```bash
+pnpm install
+cp .env.example .env
+```
+
+Isi `DATABASE_URL` pada `.env` dengan koneksi PostgreSQL milikmu. Jangan masukkan file `.env` atau rahasia ke dalam repositori.
+
+## Menjalankan
+
+Alur utama katalog MLBBDex, OCR browser, persiapan poster, dan ekspor PNG berjalan di frontend. Untuk menjalankannya (port default 5173):
+
+```bash
+pnpm dev:frontend
+```
+
+Backend Express lama tetap tersedia untuk endpoint kesehatan, paket kredit, dan endpoint lookup placeholder. Backend memerlukan `DATABASE_URL` dan port default 3000:
+
+```bash
+pnpm dev:backend
+```
+
+Backend bukan syarat untuk katalog MLBBDex atau editor poster pada versi ini. Endpoint lookup belum melakukan pemeriksaan kepemilikan akun.
+
+## Build dan pemeriksaan tipe
+
+```bash
+pnpm typecheck
+pnpm build
+```
+
+Frontend menggunakan `/api` untuk permintaan API. Atur proxy `/api` pada server web/deployment agar mengarah ke backend. Variabel `BASE_PATH` dapat dipakai jika frontend dipasang di subpath.
+
+## Keputusan OCR
+
+OCR hanya mencari dua informasi: nama hero dan nama skin. Hasil harus cocok sebagai pasangan dengan katalog; teks lain pada screenshot tidak dipakai. OCR menghasilkan kandidat, bukan bukti kepemilikan; pengguna wajib memeriksa dan memilih sendiri skin yang benar-benar dimiliki. Kategori skin berasal dari metadata katalog, bukan hasil tebakan OCR.
+
+## Status integrasi
+
+- Pengecekan kepemilikan skin otomatis berdasarkan Game ID belum tersedia. Aplikasi tidak meminta Game ID, password, atau kode verifikasi.
+- OCR screenshot hanya menghasilkan kandidat nama hero + nama skin. Pengguna harus mengonfirmasi sendiri karena teks pada halaman Shop tidak membuktikan kepemilikan.
+- Pembelian paket kredit masih berupa UI informasi dan belum terhubung ke payment gateway.
+- Profil dan statistik yang tampil adalah data demo, bukan data pemain sungguhan.
+
+## Sumber data dan katalog skin
+
+Halaman beranda dan persiapan poster memuat katalog dari [MLBBDex Public API](https://mlbbdex.com/id/api-doc) melalui daftar hero lalu detail setiap hero. Artwork skin diambil dari peta `images.skins` berdasarkan ID skin; path relatif diubah menjadi URL penuh. `label` dipakai sebagai kelompok/tag dan `rarity` tetap dipisahkan sebagai tingkat kelangkaan. Jika pemuatan katalog gagal, enam skin lokal hanya menjadi fallback yang ditandai jelas.
+
+Dokumentasi API pada 9 Desember 2026 mencantumkan 133 hero. Data teks bersumber dari Mobile Legends Wiki di bawah CC BY-SA, sehingga aplikasi memberi atribusi ke [Mobile Legends Wiki](https://mobilelegends.fandom.com). Artwork dan nama skin tetap milik Moonton atau pemegang hak terkait.
+
+## OCR dan poster
+
+OCR memakai Tesseract.js di browser. Pencocokan hanya memeriksa nama hero dan nama skin yang berada pada baris yang sama atau berdekatan; harga, diskon, dan teks lain tidak menjadi kriteria. Hasilnya masuk daftar kandidat dalam keadaan belum dipilih.
+
+Layout XML asli disimpan di `POSTER_SPEK_MLBB_V5_LUXURY_AMAN.xml`. `frontend/src/lib/poster-layout.json` berisi kanvas 1080×1920, 50 slot kulit (5 besar + 45 kecil), dan area gambar profil. Slot kosong tetap kosong. Preview dan ekspor PNG memakai `background.png`, artwork, lalu `ornamen.png` sebagai lapisan teratas. Judul, harga, kontak, dan catatan opsional dirender pada area informasi poster.
+
+- `frontend/public/poster-assets/background.png`: latar 9:16.
+- `frontend/public/poster-assets/ornamen.png`: overlay ornamen transparan 1080×1920.
+
+Ekspor artwork eksternal bergantung pada izin CORS host gambar. Jika artwork tidak dapat dimuat atau CORS ditolak, ekspor tetap menghasilkan poster dengan placeholder untuk gambar tersebut.
+
+## Menjalankan dan menguji
+
+Node.js 22 atau lebih baru dan pnpm diperlukan. `pnpm dev:frontend` menjalankan UI; beberapa indikator layanan dan paket kredit masih memerlukan backend serta PostgreSQL. Fitur katalog MLBB Dex dan editor poster memerlukan jaringan browser.
+
+Pemeriksaan statis terakhir: 99 file TypeScript/TSX berhasil ditranspilasi tanpa kesalahan sintaks; empat skenario OCR dan tiga skenario normalisasi API tiruan lulus; XML, JSON layout, aset PNG, dan arsip ZIP diperiksa. Build penuh/typecheck dan pengujian browser belum dapat dijalankan karena dependensi proyek belum terpasang di lingkungan audit. Jangan menganggap hal tersebut sebagai bukti build produksi telah lulus.
+
+Draf poster dapat dipulihkan pada tab browser yang sama setelah halaman dimuat ulang. Screenshot yang diunggah tidak disimpan dalam draf; skin terpilih dan metadata poster disimpan di `sessionStorage`. Data tetap lokal pada sesi tab dan tidak dikirim ke server aplikasi.
+
+### Poster template source
+The poster frame geometry is sourced from the user-provided `NXE_MLBB_Poster_HTML_CSS.zip` (1080×1920). Its 50 slot positions and per-slot image crop transforms are stored in `frontend/src/lib/poster-template-layout.json`. The supplied `ORNAMEN.png` and `BACKGROUND.png` are used as the top ornament layer and background layer.
+
+## Sinkronisasi poster
+
+Preview dan ekspor PNG menggunakan `frontend/src/lib/poster-template-layout.json`, hasil ekstraksi geometri dari HTML/CSS template pengguna. Layout XML lama tetap disertakan sebagai referensi, tetapi tidak digunakan oleh ekspor poster terbaru. Aset `/poster-assets/background.png` dan `/poster-assets/ornamen.png` dipakai bersama oleh preview dan ekspor.
+
+Ekspor PNG menggambar profil, crop gambar tiap slot berdasarkan parameter `dx`, `dy`, `width`, dan `height`, label hero/skin, lalu overlay ornamen. Build penuh dan pengujian browser masih harus dilakukan di lingkungan yang sudah memasang dependensi.
+
+
+### Pemeriksaan aset terakhir (9 Desember 2026)
+File unggahan `BACKGROUND.png` ternyata memiliki signature internal WebP meskipun ekstensi `.png`. Untuk mencegah kegagalan decode pada server/browser yang mengandalkan MIME `image/png`, aset tersebut dikonversi ke PNG RGB asli 1080×1920. `ORNAMEN.png` sudah PNG RGBA 1080×1920. Posisi dan transformasi gambar seluruh 50 slot dibandingkan langsung dengan 50 elemen pada HTML sumber dan cocok dalam toleransi pembulatan 0,00002%.
+
+
+## Render poster (diperbarui)
+
+Preview dan ekspor PNG kini memakai satu mesin canvas: `frontend/src/lib/poster-render.ts`. Crop gambar memakai *cover* dengan titik fokus otomatis (tepi, saturasi, alpha) sehingga karakter tetap berada di dalam kotak, tidak lagi memakai angka dx/dy/width/height template. Gambar dimuat dengan CORS; bila host menolak, dipakai proxy gambar (wsrv.nl) agar ekspor tidak kehilangan artwork. Footer poster (kontak, judul, harga) digambar dinamis di atas `ornamen-clean.png` (ornamen tanpa teks footer). Warna bingkai yang dipilih ikut mewarnai bingkai kartu pada hasil ekspor.
+
+
+## Artwork tag skin
+
+Artwork tag lokal dari paket aset proyek disimpan di `frontend/public/skin-tags/` dan dipetakan melalui `frontend/src/lib/skin-tags.ts`. Gambar ditampilkan pada badge tag kartu katalog dan judul kelompok skin saat persiapan poster. Tag yang tidak memiliki pemetaan tetap ditampilkan sebagai teks.

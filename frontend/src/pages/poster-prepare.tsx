@@ -1,0 +1,646 @@
+import { useEffect, useMemo, useRef, useState } from 'react';
+import type { ChangeEvent, DragEvent, ReactNode } from 'react';
+import { useLocation } from 'wouter';
+import type { Skin } from '@workspace/api-client-react';
+import {
+  ArrowLeft,
+  Check,
+  CircleHelp,
+  Crown,
+  Download,
+  ImagePlus,
+  Loader2,
+  LockKeyhole,
+  Plus,
+  ScanText,
+  Shield,
+  Sparkles,
+  Swords,
+  Trash2,
+  Trophy,
+  X,
+} from 'lucide-react';
+import { localSkins } from '@/lib/local-skins';
+import { loadMlbbDexSkins } from '@/lib/mlbbdex';
+import { getSkinTagImage } from '@/lib/skin-tags';
+import { loadDraft, saveDraft } from '@/lib/mlbb-session';
+import { matchSkins, recognizeImages } from '@/lib/skin-ocr';
+import { GOLD_PALETTE, canvasToPng, makePalette, renderPoster } from '@/lib/poster-render';
+import type { Palette, PosterSkin } from '@/lib/poster-render';
+
+/* ------------------------------------------------------------------ */
+/* Tipe & data                                                         */
+/* ------------------------------------------------------------------ */
+
+type Shot = {
+  id: string;
+  file: File;
+  url: string;
+  status: 'menunggu' | 'membaca' | 'selesai' | 'gagal';
+  progress: number;
+};
+
+type OwnedSkin = {
+  key: string;
+  heroName: string;
+  skinName: string;
+  rarity: string;
+  tag: string;
+  imageUrl: string;
+  source: 'ocr' | 'manual';
+  checked: boolean;
+};
+
+
+type Frame = { id: string; label: string; color: string; shadow: string; bg: string; palette: Palette };
+
+const FRAMES: Frame[] = [
+  { id: 'gold', label: 'Emas', color: '#f6c445', shadow: '#7a5a05', bg: '#2a210b', palette: GOLD_PALETTE },
+  { id: 'emerald', label: 'Emerald', color: '#26d45f', shadow: '#005b2e', bg: '#0e2a1c', palette: makePalette('#26d45f') },
+  { id: 'crimson', label: 'Crimson', color: '#ef4444', shadow: '#7a1414', bg: '#2a0f0f', palette: makePalette('#ef4444') },
+  { id: 'violet', label: 'Violet', color: '#a78bfa', shadow: '#4c2a9e', bg: '#1a1230', palette: makePalette('#a78bfa') },
+  { id: 'cyan', label: 'Cyan', color: '#22d3ee', shadow: '#0e5a6b', bg: '#0b2229', palette: makePalette('#22d3ee') },
+  { id: 'rose', label: 'Rose', color: '#f472b6', shadow: '#8a1f55', bg: '#2a0e1d', palette: makePalette('#f472b6') },
+];
+
+const MAX_SHOTS = 12;
+const uid = () => Math.random().toString(36).slice(2, 10);
+const money = (v: string) => (v ? `Rp${Number(v).toLocaleString('id-ID')}` : '');
+
+/* ------------------------------------------------------------------ */
+/* Halaman                                                             */
+/* ------------------------------------------------------------------ */
+
+export default function PreparePage() {
+  const [, navigate] = useLocation();
+  const [initialDraft] = useState(() => loadDraft());
+  const [shots, setShots] = useState<Shot[]>([]);
+  const [owned, setOwned] = useState<OwnedSkin[]>(() => initialDraft?.skins.map((skin) => ({ ...skin, checked: true })) ?? []);
+  const [catalog, setCatalog] = useState<Skin[]>(localSkins);
+  const [catalogStatus, setCatalogStatus] = useState<'loading' | 'live' | 'fallback'>('loading');
+  const [scanning, setScanning] = useState(false);
+  const [dragging, setDragging] = useState(false);
+  const [frameId, setFrameId] = useState(() => initialDraft && FRAMES.some((frame) => frame.id === initialDraft.frameId) ? initialDraft.frameId : FRAMES[0].id);
+  const [manualHero, setManualHero] = useState('');
+  const [manualSkin, setManualSkin] = useState('');
+  const [title, setTitle] = useState(() => initialDraft?.title ?? '');
+  const [price, setPrice] = useState(() => initialDraft?.price ?? '');
+  const [contact, setContact] = useState(() => initialDraft?.contact ?? '');
+  const [note, setNote] = useState(() => initialDraft?.note ?? '');
+  const [notice, setNotice] = useState('');
+  const [exporting, setExporting] = useState(false);
+  const fileInput = useRef<HTMLInputElement>(null);
+  const shotsRef = useRef<Shot[]>([]);
+  shotsRef.current = shots;
+
+  // Bersihkan object URL saat halaman ditutup.
+  useEffect(() => () => shotsRef.current.forEach((s) => URL.revokeObjectURL(s.url)), []);
+
+  // Ambil katalog penuh dari MLBBDex; sampel lokal hanya fallback bila API gagal.
+  useEffect(() => {
+    const controller = new AbortController();
+    loadMlbbDexSkins(controller.signal)
+      .then((items) => { setCatalog(items); setCatalogStatus('live'); })
+      .catch(() => { if (!controller.signal.aborted) { setCatalog(localSkins); setCatalogStatus('fallback'); } });
+    return () => controller.abort();
+  }, []);
+
+  const frame = FRAMES.find((f) => f.id === frameId) ?? FRAMES[0];
+  const profileAvatar = catalog.find((skin) => skin.imageUrl)?.imageUrl ?? localSkins[0].imageUrl;
+  const selectedSkins = owned.filter((s) => s.checked);
+  const [bannerKey, setBannerKey] = useState('');
+  const posterSkins = useMemo<PosterSkin[]>(
+    () => selectedSkins.slice(0, 50).map(({ key, heroName, skinName, imageUrl }) => ({ key, heroName, skinName, imageUrl })),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [owned],
+  );
+  const posterOptions = { skins: posterSkins, bannerKey, palette: frame.palette, contact, title, price, allowTainted: true };
+  const pendingShots = shots.filter((s) => s.status === 'menunggu' || s.status === 'gagal');
+
+  /* ---------------- upload ---------------- */
+
+  const addFiles = (list: FileList | File[]) => {
+    const allowedTypes = new Set(['image/png', 'image/jpeg', 'image/webp']);
+    const candidates = Array.from(list);
+    const images = candidates.filter((file) => allowedTypes.has(file.type));
+    if (!images.length) {
+      setNotice('Format tidak didukung. Gunakan PNG, JPG, atau WEBP.');
+      return;
+    }
+    const oversized = images.filter((file) => file.size > 15 * 1024 * 1024);
+    if (oversized.length) {
+      setNotice('Ukuran setiap screenshot maksimal 15 MB. Gambar yang terlalu besar tidak ditambahkan.');
+    }
+    const accepted = images.filter((file) => file.size <= 15 * 1024 * 1024);
+    if (!accepted.length) return;
+    const room = MAX_SHOTS - shots.length;
+    if (room <= 0) {
+      setNotice(`Maksimal ${MAX_SHOTS} screenshot.`);
+      return;
+    }
+    const next: Shot[] = accepted.slice(0, room).map((file) => ({
+      id: uid(),
+      file,
+      url: URL.createObjectURL(file),
+      status: 'menunggu',
+      progress: 0,
+    }));
+    setShots((prev) => [...prev, ...next]);
+    if (accepted.length > room) setNotice(`Hanya ${room} gambar yang ditambahkan (batas ${MAX_SHOTS}).`);
+    else if (!oversized.length && candidates.length > images.length) setNotice('File selain PNG, JPG, atau WEBP diabaikan.');
+    else if (!oversized.length) setNotice('');
+  };
+
+  const onPick = (e: ChangeEvent<HTMLInputElement>) => {
+    if (e.target.files) addFiles(e.target.files);
+    e.target.value = '';
+  };
+
+  const onDrop = (e: DragEvent<HTMLLabelElement>) => {
+    e.preventDefault();
+    setDragging(false);
+    addFiles(e.dataTransfer.files);
+  };
+
+  const removeShot = (id: string) => {
+    setShots((prev) => {
+      const target = prev.find((s) => s.id === id);
+      if (target) URL.revokeObjectURL(target.url);
+      return prev.filter((s) => s.id !== id);
+    });
+  };
+
+  /* ---------------- OCR ---------------- */
+
+  const runScan = async () => {
+    const queue = shots.filter((s) => s.status === 'menunggu' || s.status === 'gagal');
+    if (!queue.length || scanning) return;
+    setScanning(true);
+    setNotice('');
+    setShots((prev) => prev.map((s) => (queue.some((q) => q.id === s.id) ? { ...s, status: 'menunggu', progress: 0 } : s)));
+    try {
+      await recognizeImages(
+        queue.map((s) => ({ id: s.id, file: s.file })),
+        (id, progress) => setShots((prev) => prev.map((s) => (s.id === id ? { ...s, status: 'membaca', progress } : s))),
+        (id, text) => {
+          const shot = queue.find((q) => q.id === id);
+          if (text === null || !shot) {
+            setShots((prev) => prev.map((s) => (s.id === id ? { ...s, status: 'gagal' } : s)));
+            return;
+          }
+          const result = matchSkins(text, catalog);
+          setShots((prev) => prev.map((s) => (s.id === id ? { ...s, status: 'selesai', progress: 1 } : s)));
+          setOwned((prev) => {
+            const known = new Set(prev.map((p) => p.key));
+            const added = result.matches
+              .filter((m) => !known.has(m.id))
+              .map<OwnedSkin>((m) => ({
+                key: m.id,
+                heroName: m.heroName,
+                skinName: m.skinName,
+                rarity: m.rarity,
+                tag: m.tag,
+                imageUrl: m.imageUrl,
+                source: 'ocr',
+                // OCR hanya menghasilkan kandidat; pengguna harus mengonfirmasi sendiri.
+                checked: false,
+              }));
+            return added.length ? [...prev, ...added] : prev;
+          });
+        },
+      );
+    } catch {
+      setNotice('Pembaca teks gagal dimuat. Periksa koneksi internet lalu coba lagi.');
+      setShots((prev) => prev.map((s) => (s.status === 'membaca' || s.status === 'menunggu' ? { ...s, status: 'gagal' } : s)));
+    } finally {
+      setScanning(false);
+    }
+  };
+
+  /* ---------------- daftar skin ---------------- */
+
+  const toggleSkin = (key: string) => {
+    const target = owned.find((skin) => skin.key === key);
+    if (target && !target.checked && selectedSkins.length >= 50) {
+      setNotice('Poster memiliki maksimal 50 slot. Lepas pilihan lain sebelum menambahkan skin.');
+      return;
+    }
+    setOwned((prev) => prev.map((skin) => (skin.key === key ? { ...skin, checked: !skin.checked } : skin)));
+  };
+  const removeSkin = (key: string) => setOwned((prev) => prev.filter((s) => s.key !== key));
+  const setAll = (checked: boolean) => {
+    let count = 0;
+    setOwned((prev) => prev.map((skin) => {
+      if (!checked) return { ...skin, checked: false };
+      const choose = count < 50;
+      if (choose) count += 1;
+      return { ...skin, checked: choose };
+    }));
+    if (checked && owned.length > 50) setNotice('Maksimal 50 skin dipilih; sisanya tetap tidak terpilih.');
+  };
+
+  const addManual = (hero: string, skin: string) => {
+    const heroName = hero.trim();
+    const skinName = skin.trim();
+    if (!skinName) return;
+    const normalizeName = (value: string) => value.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, ' ').trim().replace(/\s+/g, ' ');
+    const normalizedHero = normalizeName(heroName || 'Hero');
+    const normalizedSkin = normalizeName(skinName);
+    const key = `manual-${normalizedHero.replace(/ /g, '-')}-${normalizedSkin.replace(/ /g, '-')}`;
+    const existing = owned.find((item) => normalizeName(item.heroName) === normalizedHero && normalizeName(item.skinName) === normalizedSkin);
+    if (existing) {
+      if (!existing.checked && selectedSkins.length >= 50) {
+        setNotice('Poster memiliki maksimal 50 slot. Lepas pilihan lain sebelum menambahkan skin.');
+        return;
+      }
+      setOwned((prev) => prev.map((item) => item.key === existing.key ? { ...item, checked: true } : item));
+      setNotice('Skin yang sama sudah ada; pilihan diaktifkan kembali.');
+      return;
+    }
+    if (selectedSkins.length >= 50) {
+      setNotice('Poster memiliki maksimal 50 slot. Lepas pilihan lain sebelum menambahkan skin.');
+      return;
+    }
+    setOwned((prev) => [...prev, { key, heroName: heroName || 'Hero', skinName, rarity: 'Unclassified', tag: 'Manual', imageUrl: '', source: 'manual', checked: true }]);
+  };
+
+  const submitManual = () => {
+    if (!manualSkin.trim()) return;
+    addManual(manualHero, manualSkin);
+    setManualHero('');
+    setManualSkin('');
+  };
+
+  /* ---------------- draf ---------------- */
+
+  const checklist = [
+    { label: 'Profil demo siap', done: true },
+    { label: 'Daftar skin tersedia', done: owned.length > 0 },
+    { label: 'Skin terbaca / dipilih', done: selectedSkins.length > 0 },
+    { label: 'Bingkai poster dipilih', done: true },
+    { label: 'Judul poster diisi', done: title.trim().length > 0 },
+  ];
+  const ready = checklist.every((c) => c.done);
+
+  const exportPosterPng = async () => {
+    if (exporting) return;
+    setExporting(true);
+    setNotice('');
+    try {
+      const canvas = document.createElement('canvas');
+      // Ekspor memakai mesin render yang sama dengan preview (1080 × 1920).
+      const report = await renderPoster(canvas, { ...posterOptions, allowTainted: false }, 1);
+      const blob = await canvasToPng(canvas);
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = 'nxe-skinpost-poster.png';
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 30_000);
+      setNotice(report.failed
+        ? `Poster PNG dibuat, tetapi ${report.failed} gambar skin gagal dimuat (diganti placeholder). Periksa koneksi lalu ekspor ulang.`
+        : 'Poster PNG berhasil dibuat. Periksa folder unduhan perangkatmu.');
+    } catch (error) {
+      setNotice(error instanceof Error ? error.message : 'Ekspor PNG gagal. Periksa koneksi dan artwork katalog.');
+    } finally {
+      setExporting(false);
+    }
+  };
+
+  const saveAndContinue = () => {
+    const ok = saveDraft({
+      profile: 'DEMO',
+      frameId,
+      title,
+      price,
+      contact,
+      note,
+      skins: selectedSkins.map(({ key, heroName, skinName, rarity, tag, imageUrl, source }) => ({
+        key,
+        heroName,
+        skinName,
+        rarity,
+        tag,
+        // blob: URL hanya berlaku di sesi ini, jadi hanya gambar katalog yang disimpan
+        imageUrl: imageUrl.startsWith('blob:') ? '' : imageUrl,
+        source,
+      })),
+    });
+    setNotice(ok ? 'Draf persiapan tersimpan sementara di sesi browser ini.' : 'Draf belum bisa disimpan di browser ini.');
+  };
+
+
+  // Poster selalu memakai pilihan pengguna. Slot yang belum terisi dibiarkan kosong.
+  const isDemoPoster = selectedSkins.length === 0;
+
+  return (
+    <main className="page-grain min-h-[100dvh] bg-[#0a0a0a] text-[#fafafa]">
+      <header className="relative z-10 mx-auto flex max-w-[1100px] items-center justify-between px-5 py-5 md:px-10">
+        <button type="button" onClick={() => navigate('/')} className="inline-flex items-center gap-2 text-sm font-bold text-[#b3b3b3] transition hover:text-[#26d45f]" data-testid="button-back-home">
+          <ArrowLeft size={16} /> Beranda
+        </button>
+        <span className="display-font text-[20px] font-extrabold tracking-[-1px]">NXE<span className="text-[#26d45f]"> SkinPost</span></span>
+      </header>
+
+      <div className="mx-auto max-w-[1100px] space-y-14 px-5 pb-24 pt-4 md:px-10">
+        {/* ============ 1. PROFIL DEMO ============ */}
+        <section aria-labelledby="sec-profil">
+          <p className="mono-font text-[11px] font-medium tracking-[.14em] text-[#26d45f]">01 / PROFIL AKUN</p>
+          <h1 id="sec-profil" className="display-font mt-3 text-3xl font-extrabold leading-none tracking-[-.05em] md:text-5xl">Persiapan poster</h1>
+          <ProfileCard skinCount={selectedSkins.length} avatar={profileAvatar} />
+          <p className="mt-3 text-[11px] leading-5 text-[#8c8c8c]">{catalogStatus === 'loading' ? 'Memuat katalog skin…' : catalogStatus === 'live' ? `Katalog MLBBDex aktif: ${catalog.length.toLocaleString('id-ID')} skin.` : 'API katalog tidak terjangkau; memakai katalog contoh sementara.'} Artwork dan data katalog dimuat dari <a href="https://mlbbdex.com/id/api-doc" target="_blank" rel="noreferrer" className="text-[#26d45f] underline">API MLBB Dex</a>. Data teks bersumber dari Mobile Legends Wiki (CC BY-SA); artwork dan nama skin tetap milik Moonton/pemegang hak terkait.</p>
+          <p className="mt-3 flex items-start gap-2 text-[11px] leading-5 text-[#8c8c8c]">
+            <CircleHelp size={13} className="mt-0.5 shrink-0" />
+            Profil ini masih data demo; belum terhubung ke data akun atau statistik pemain dari server game.
+          </p>
+        </section>
+
+        {/* ============ 2. UPLOAD SCREENSHOT ============ */}
+        <section aria-labelledby="sec-upload">
+          <p className="mono-font text-[11px] font-medium tracking-[.14em] text-[#26d45f]">02 / SCREENSHOT SKIN</p>
+          <h2 id="sec-upload" className="display-font mt-3 text-2xl font-bold tracking-[-.04em] md:text-4xl">Unggah screenshot skin yang kamu punya</h2>
+          <p className="mt-3 max-w-[560px] text-sm leading-6 text-[#b3b3b3]">
+            Buka MLBB → Shop / Koleksi Skin, lalu screenshot halaman yang menampilkan skin <strong className="text-[#fafafa]">yang dimiliki</strong>. Unggah beberapa gambar sekaligus.
+          </p>
+
+          <label
+            onDragOver={(e) => { e.preventDefault(); setDragging(true); }}
+            onDragLeave={() => setDragging(false)}
+            onDrop={onDrop}
+            className={`mt-6 flex cursor-pointer flex-col items-center justify-center gap-3 rounded-[22px] border-2 border-dashed px-6 py-10 text-center transition ${dragging ? 'border-[#26d45f] bg-[#134d37]' : 'border-[#005b2e] bg-[#141414] hover:border-[#26d45f]'}`}
+            data-testid="dropzone-screenshots"
+          >
+            <span className="grid h-12 w-12 place-items-center rounded-full bg-[#26d45f] text-[#0a0a0a]"><ImagePlus size={22} /></span>
+            <span className="text-sm font-bold">Tap untuk pilih gambar, atau seret ke sini</span>
+            <span className="text-[11px] text-[#8c8c8c]">PNG / JPG / WEBP · maksimal {MAX_SHOTS} gambar</span>
+            <input ref={fileInput} type="file" accept="image/png,image/jpeg,image/webp" multiple onChange={onPick} className="sr-only" data-testid="input-screenshots" />
+          </label>
+
+          {shots.length > 0 && (
+            <ul className="mt-5 grid grid-cols-3 gap-3 sm:grid-cols-4 md:grid-cols-6">
+              {shots.map((shot) => (
+                <li key={shot.id} className="relative aspect-[.6] overflow-hidden rounded-[14px] border-2 border-[#005b2e] bg-[#141414]">
+                  <img src={shot.url} alt={`Screenshot ${shot.file.name}`} className="h-full w-full object-cover" />
+                  <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 to-transparent p-1.5 text-[9px] font-bold">
+                    {shot.status === 'selesai' && <span className="flex items-center gap-1 text-[#26d45f]"><Check size={11} /> Terbaca</span>}
+                    {shot.status === 'membaca' && <span className="flex items-center gap-1"><Loader2 size={11} className="animate-spin" /> {Math.round(shot.progress * 100)}%</span>}
+                    {shot.status === 'menunggu' && <span className="text-[#b3b3b3]">Menunggu</span>}
+                    {shot.status === 'gagal' && <span className="text-[#ef4444]">Gagal</span>}
+                  </div>
+                  <button type="button" onClick={() => removeShot(shot.id)} disabled={scanning} aria-label="Hapus screenshot" className="absolute right-1 top-1 grid h-6 w-6 place-items-center rounded-full bg-black/70 hover:bg-[#ef4444] disabled:opacity-40">
+                    <X size={13} />
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+
+          <div className="mt-5 flex flex-wrap items-center gap-3">
+            <button
+              type="button"
+              onClick={runScan}
+              disabled={!pendingShots.length || scanning || catalogStatus === 'loading'}
+              className="inline-flex items-center gap-2 rounded-[14px] border-2 border-[#005b2e] bg-[#26d45f] px-5 py-3.5 text-sm font-bold text-[#0a0a0a] shadow-[4px_4px_0_#005b2e] transition hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-[2px_2px_0_#005b2e] disabled:cursor-not-allowed disabled:opacity-50"
+              data-testid="button-scan"
+            >
+              {scanning ? <Loader2 size={16} className="animate-spin" /> : <ScanText size={16} />}
+              {scanning ? 'Membaca teks…' : catalogStatus === 'loading' ? 'Menunggu katalog…' : `Baca skin dari gambar${pendingShots.length ? ` (${pendingShots.length})` : ''}`}
+            </button>
+            <span className="flex items-center gap-2 text-[11px] text-[#8c8c8c]"><LockKeyhole size={13} /> Gambar diproses di browsermu, tidak diunggah; data bahasa OCR diunduh dari CDN saat pertama dipakai.</span>
+          </div>
+          {notice && <p role="status" className="mt-3 text-xs font-bold text-[#f6a00c]">{notice}</p>}
+        </section>
+
+        {/* ============ 3. OPSI SKIN ============ */}
+        <section aria-labelledby="sec-skin">
+          <p className="mono-font text-[11px] font-medium tracking-[.14em] text-[#26d45f]">03 / SKIN TERBACA</p>
+          <div className="mt-3 flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
+            <h2 id="sec-skin" className="display-font text-2xl font-bold tracking-[-.04em] md:text-4xl">Pilih skin untuk poster</h2>
+            {owned.length > 0 && (
+              <div className="flex gap-2 text-[11px] font-bold">
+                <button type="button" onClick={() => setAll(true)} className="rounded-full border border-[#404040] px-3 py-2 hover:border-[#26d45f]">Pilih semua</button>
+                <button type="button" onClick={() => setAll(false)} className="rounded-full border border-[#404040] px-3 py-2 hover:border-[#26d45f]">Kosongkan</button>
+              </div>
+            )}
+          </div>
+
+          {owned.length === 0 ? (
+            <div className="mt-6 rounded-[20px] border border-dashed border-[#005b2e] p-8 text-center text-sm text-[#b3b3b3]">
+              Belum ada skin. Unggah screenshot lalu tekan “Baca skin dari gambar”, atau tambahkan manual di bawah.
+            </div>
+          ) : (
+            <div className="mt-6 space-y-6">
+              {[...new Set(owned.map((skin) => skin.tag || 'Unclassified'))].sort((a, b) => a.localeCompare(b)).map((group) => (
+                <section key={group} aria-label={`Kelompok ${group}`}>
+                  <h3 className="mb-2 flex items-center gap-2 border-b border-[#333] pb-2 text-sm font-extrabold tracking-wide text-[#26d45f]">
+                    {getSkinTagImage(group) && <img src={getSkinTagImage(group)} alt="" className="h-7 w-7 object-contain" loading="lazy" />}
+                    {group.toUpperCase()}
+                  </h3>
+                  <ul className="divide-y divide-[#292929] rounded-xl border border-[#303030] bg-[#121212]">
+                    {owned.filter((skin) => (skin.tag || 'Unclassified') === group).map((skin) => (
+                      <li key={skin.key} className="flex items-center gap-3 px-3 py-3">
+                        <button
+                          type="button"
+                          onClick={() => toggleSkin(skin.key)}
+                          aria-pressed={skin.checked}
+                          className="flex min-w-0 flex-1 items-center gap-3 text-left"
+                          data-testid={`option-skin-${skin.key}`}
+                        >
+                          <span className={`grid h-5 w-5 shrink-0 place-items-center rounded border ${skin.checked ? 'border-[#26d45f] bg-[#26d45f] text-[#0a0a0a]' : 'border-[#666] bg-transparent'}`}>{skin.checked && <Check size={13} strokeWidth={3} />}</span>
+                          <span className="min-w-0">
+                            <span className="block truncate text-[11px] text-[#999]">{skin.heroName}</span>
+                            <span className="block truncate text-sm font-semibold text-white">{skin.skinName}</span>
+                          </span>
+                        </button>
+                        <button type="button" onClick={() => removeSkin(skin.key)} aria-label={`Hapus ${skin.skinName}`} className="grid h-8 w-8 shrink-0 place-items-center rounded-lg text-[#999] hover:bg-[#3a1717] hover:text-[#ef4444]"><Trash2 size={14} /></button>
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              ))}
+            </div>
+          )}
+
+
+          <div className="mt-6 grid gap-2 rounded-[18px] border border-[#404040] bg-[#141414] p-4 sm:grid-cols-[1fr_1.4fr_auto]">
+            <input value={manualHero} onChange={(e) => setManualHero(e.target.value)} placeholder="Hero (opsional)" className="rounded-[10px] border border-[#404040] bg-[#0a0a0a] px-3 py-2.5 text-sm outline-none focus:border-[#005b2e]" data-testid="input-manual-hero" />
+            <input value={manualSkin} onChange={(e) => setManualSkin(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && submitManual()} placeholder="Nama skin" className="rounded-[10px] border border-[#404040] bg-[#0a0a0a] px-3 py-2.5 text-sm outline-none focus:border-[#005b2e]" data-testid="input-manual-skin" />
+            <button type="button" onClick={submitManual} disabled={!manualSkin.trim()} className="inline-flex items-center justify-center gap-1.5 rounded-[10px] border-2 border-[#005b2e] bg-[#26d45f] px-4 py-2.5 text-xs font-bold text-[#0a0a0a] disabled:opacity-50" data-testid="button-add-manual"><Plus size={14} /> Tambah</button>
+          </div>
+          <p className="mt-2 text-[11px] leading-5 text-[#f6a00c]">OCR hanya menemukan kandidat nama hero + skin, bukan bukti kepemilikan. Screenshot Shop dapat menampilkan skin yang belum dimiliki. Pilih hanya skin yang benar-benar kamu miliki setelah memeriksa hasilnya.</p>
+        </section>
+
+        {/* ============ 4. PREVIEW POSTER ============ */}
+        <section aria-labelledby="sec-preview">
+          <p className="mono-font text-[11px] font-medium tracking-[.14em] text-[#26d45f]">04 / PREVIEW POSTER</p>
+          <h2 id="sec-preview" className="display-font mt-3 text-2xl font-bold tracking-[-.04em] md:text-4xl">Pilih bingkai poster</h2>
+          <p className="mt-3 text-sm text-[#b3b3b3]">
+            {isDemoPoster ? 'Slot skin masih kosong sampai kamu memilih hasil OCR.' : `${selectedSkins.length} dari 50 slot terisi; sisanya dibiarkan kosong.`} Tap salah satu model untuk memilih warna bingkai.
+          </p>
+          <button type="button" onClick={exportPosterPng} disabled={exporting} className="mt-5 inline-flex items-center gap-2 rounded-[14px] border-2 border-[#005b2e] bg-[#26d45f] px-5 py-3 text-sm font-bold text-[#0a0a0a] shadow-[4px_4px_0_#005b2e] disabled:cursor-wait disabled:opacity-60" data-testid="button-export-png">
+            {exporting ? <Loader2 size={16} className="animate-spin" /> : <Download size={16} />}
+            {exporting ? 'Membuat PNG…' : 'Ekspor poster PNG (1080 × 1920)'}
+          </button>
+          {notice && <p role="status" className="mt-3 text-xs text-[#f6a00c]">{notice}</p>}
+          <div className="mt-7 grid grid-cols-2 gap-5 md:grid-cols-3">
+            {FRAMES.map((f) => (
+              <button key={f.id} type="button" onClick={() => setFrameId(f.id)} aria-pressed={f.id === frameId} className="group text-left" data-testid={`button-frame-${f.id}`}>
+                <PosterMock frame={f} options={{ ...posterOptions, palette: f.palette }} selected={f.id === frameId} />
+                <span className="mt-3 flex items-center gap-2 text-xs font-bold">
+                  <span className="h-3 w-3 rounded-full" style={{ background: f.color }} /> {f.label}
+                  {f.id === frameId && <span className="ml-auto flex items-center gap-1 text-[#26d45f]"><Check size={12} /> Dipilih</span>}
+                </span>
+              </button>
+            ))}
+          </div>
+        </section>
+
+        {/* ============ 5. DETAIL & LAINNYA ============ */}
+        <section aria-labelledby="sec-detail" className="grid gap-8 md:grid-cols-[1.2fr_.8fr]">
+          <div>
+            <p className="mono-font text-[11px] font-medium tracking-[.14em] text-[#26d45f]">05 / DETAIL POSTER</p>
+            <h2 id="sec-detail" className="display-font mt-3 text-2xl font-bold tracking-[-.04em] md:text-4xl">Isi detail poster</h2>
+            <div className="mt-6 space-y-4">
+              {selectedSkins.length > 0 && (
+                <Field label="Skin untuk banner atas" hint="Gambar lebar di bagian atas poster. Crop disesuaikan otomatis.">
+                  <select value={selectedSkins.some((k) => k.key === bannerKey) ? bannerKey : selectedSkins[0].key} onChange={(e) => setBannerKey(e.target.value)} className="w-full rounded-[12px] border border-[#404040] bg-[#141414] px-4 py-3 text-sm outline-none focus:border-[#005b2e]">
+                    {selectedSkins.map((k) => <option key={k.key} value={k.key}>{k.heroName} — {k.skinName}</option>)}
+                  </select>
+                </Field>
+              )}
+              <Field label="Judul poster" hint="Contoh: Koleksi Skin Favorit">
+                <input value={title} onChange={(e) => setTitle(e.target.value.slice(0, 48))} className="w-full rounded-[12px] border border-[#404040] bg-[#141414] px-4 py-3 text-sm outline-none focus:border-[#005b2e]" data-testid="input-title" />
+              </Field>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <Field label="Harga (Rp)">
+                  <input inputMode="numeric" value={price} onChange={(e) => setPrice(e.target.value.replace(/\D/g, '').slice(0, 10))} placeholder="500000" className="w-full rounded-[12px] border border-[#404040] bg-[#141414] px-4 py-3 text-sm outline-none focus:border-[#005b2e]" data-testid="input-price" />
+                </Field>
+                <Field label="Kontak publik (opsional)" hint="Jangan cantumkan nomor pribadi atau informasi sensitif.">
+                  <input value={contact} onChange={(e) => setContact(e.target.value.slice(0, 40))} className="w-full rounded-[12px] border border-[#404040] bg-[#141414] px-4 py-3 text-sm outline-none focus:border-[#005b2e]" data-testid="input-contact" />
+                </Field>
+              </div>
+              <Field label="Catatan tambahan">
+                <textarea value={note} onChange={(e) => setNote(e.target.value.slice(0, 160))} rows={3} className="w-full resize-none rounded-[12px] border border-[#404040] bg-[#141414] px-4 py-3 text-sm outline-none focus:border-[#005b2e]" data-testid="input-note" />
+              </Field>
+            </div>
+          </div>
+
+          <aside className="h-fit rounded-[22px] border-2 border-[#005b2e] bg-[#141414] p-6 shadow-[5px_5px_0_#005b2e]">
+            <p className="text-sm font-bold">Kesiapan poster</p>
+            <ul className="mt-4 space-y-3">
+              {checklist.map((c) => (
+                <li key={c.label} className="flex items-center gap-3 text-sm">
+                  <span className={`grid h-5 w-5 shrink-0 place-items-center rounded-full ${c.done ? 'bg-[#26d45f] text-[#0a0a0a]' : 'border border-[#404040]'}`}>{c.done && <Check size={12} strokeWidth={3} />}</span>
+                  <span className={c.done ? '' : 'text-[#8c8c8c]'}>{c.label}</span>
+                </li>
+              ))}
+            </ul>
+            <button type="button" onClick={saveAndContinue} disabled={!ready} className="mt-6 flex w-full items-center justify-center gap-2 rounded-[14px] border-2 border-[#005b2e] bg-[#26d45f] px-5 py-3.5 text-sm font-bold text-[#0a0a0a] shadow-[4px_4px_0_#005b2e] transition hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-[2px_2px_0_#005b2e] disabled:cursor-not-allowed disabled:opacity-50" data-testid="button-save-draft">
+              <Download size={16} /> Simpan draf
+            </button>
+            {!ready && <p className="mt-3 text-[11px] text-[#8c8c8c]">Lengkapi checklist untuk melanjutkan.</p>}
+          </aside>
+        </section>
+
+        {/* ============ 6. TIPS ============ */}
+        <section className="grid gap-4 sm:grid-cols-3">
+          {[
+            ['Screenshot jelas', 'Pakai mode terang & jangan di-zoom out. Teks nama skin harus terbaca.'],
+            ['Jangan bagikan password', 'NXE SkinPost tidak pernah meminta password atau kode verifikasi akun.'],
+            ['Cek ulang hasil', 'Pembaca teks bisa salah baca. Hapus atau tambah skin secara manual.'],
+          ].map(([h, p]) => (
+            <div key={h} className="border-l border-[#fafafa]/20 pl-4">
+              <h3 className="text-sm font-bold">{h}</h3>
+              <p className="mt-1.5 text-xs leading-5 text-[#b3b3b3]">{p}</p>
+            </div>
+          ))}
+        </section>
+      </div>
+    </main>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* Komponen kecil                                                      */
+/* ------------------------------------------------------------------ */
+
+function Field({ label, hint, children }: { label: string; hint?: string; children: ReactNode }) {
+  return (
+    <label className="block">
+      <span className="text-xs font-bold">{label}</span>
+      <div className="mt-1.5">{children}</div>
+      {hint && <span className="mt-1 block text-[11px] text-[#8c8c8c]">{hint}</span>}
+    </label>
+  );
+}
+
+function ProfileCard({ skinCount, avatar }: { skinCount: number; avatar: string }) {
+  const nick = 'NXE-Player';
+  const stats = [
+    { icon: Trophy, label: 'Rank', value: 'Mythical Glory' },
+    { icon: Swords, label: 'Match', value: '3.482' },
+    { icon: Shield, label: 'Win rate', value: '54,2%' },
+    { icon: Crown, label: 'Skin dipilih', value: String(skinCount) },
+  ];
+  return (
+    <div className="mt-6 overflow-hidden rounded-[24px] border-2 border-[#005b2e] bg-[#141414] shadow-[5px_5px_0_#005b2e]">
+      <div className="flex items-center gap-4 bg-[#134d37] p-5 md:p-6">
+        <img src={avatar} alt="" className="h-16 w-16 rounded-full border-2 border-[#26d45f] object-cover object-top md:h-20 md:w-20" />
+        <div className="min-w-0 flex-1">
+          <div className="flex items-center gap-2">
+            <h3 className="display-font truncate text-xl font-extrabold tracking-[-.03em] md:text-2xl">{nick}</h3>
+            <span className="rounded-full bg-[#26d45f] px-2 py-0.5 text-[9px] font-extrabold text-[#0a0a0a]">DEMO</span>
+          </div>
+          <p className="mono-font mt-1 text-xs text-[#fafafa]/80">PROFIL CONTOH · BUKAN DATA LIVE</p>
+          <p className="mt-0.5 text-[11px] text-[#fafafa]/60">Statistik demo</p>
+        </div>
+        <Sparkles className="hidden text-[#26d45f] sm:block" />
+      </div>
+      <dl className="grid grid-cols-2 divide-[#404040] md:grid-cols-4 md:divide-x">
+        {stats.map(({ icon: Icon, label, value }) => (
+          <div key={label} className="flex items-center gap-3 border-t border-[#404040] p-4 md:border-t-0">
+            <Icon size={18} className="text-[#26d45f]" />
+            <div>
+              <dt className="text-[10px] uppercase tracking-wider text-[#8c8c8c]">{label}</dt>
+              <dd className="text-sm font-bold">{value}</dd>
+            </div>
+          </div>
+        ))}
+      </dl>
+    </div>
+  );
+}
+
+function PosterMock({ frame, options, selected }: { frame: Frame; options: Parameters<typeof renderPoster>[1]; selected: boolean }) {
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const [state, setState] = useState<'loading' | 'ok' | 'error'>('loading');
+  const key = JSON.stringify([options.skins, options.bannerKey, options.contact, options.title, options.price, options.palette]);
+  useEffect(() => {
+    let cancelled = false;
+    setState('loading');
+    const t = window.setTimeout(() => {
+      const canvas = canvasRef.current;
+      if (!canvas) return;
+      renderPoster(canvas, options, 0.45)
+        .then(() => { if (!cancelled) setState('ok'); })
+        .catch(() => { if (!cancelled) setState('error'); });
+    }, 120);
+    return () => { cancelled = true; window.clearTimeout(t); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key]);
+  return (
+    <div
+      className="relative aspect-[9/16] w-full overflow-hidden bg-[#080808] transition group-hover:-translate-y-1"
+      style={{ boxShadow: selected ? `0 0 0 3px #0a0a0a, 0 0 0 5px ${frame.color}, 6px 7px 0 ${frame.shadow}` : `5px 6px 0 ${frame.shadow}` }}
+    >
+      <canvas ref={canvasRef} className="absolute inset-0 h-full w-full" aria-label={`Preview poster bingkai ${frame.label}`} />
+      {state !== 'ok' && (
+        <div className="absolute inset-0 grid place-items-center text-[10px] font-bold text-[#8c8c8c]">
+          {state === 'loading' ? <Loader2 size={18} className="animate-spin" /> : 'Preview gagal'}
+        </div>
+      )}
+    </div>
+  );
+}

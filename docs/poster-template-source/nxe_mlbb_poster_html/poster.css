@@ -1,0 +1,70 @@
+/* Poster MLBB hasil konversi struktur XML Alight Motion.
+   Kanvas sumber 1080 x 1920. Semua posisi diskalakan proporsional. */
+* { box-sizing: border-box; }
+html, body { margin: 0; min-height: 100%; background: #101014; }
+body { display: flex; justify-content: center; align-items: flex-start; }
+.poster {
+  position: relative;
+  width: min(100vw, 562.5px);
+  aspect-ratio: 1080 / 1920;
+  overflow: hidden;
+  background: #09090d;
+  isolation: isolate;
+}
+.poster-background, .poster-ornament {
+  position: absolute; inset: 0;
+  width: 100%; height: 100%;
+  object-fit: fill;
+  pointer-events: none;
+}
+.poster-background { z-index: -2; }
+.poster-ornament { z-index: 5; }
+.profile-card, .skin-card {
+  position: absolute;
+  left: var(--x); top: var(--y);
+  width: var(--w); height: var(--h);
+  transform: translate(-50%, -50%);
+  border: 1px solid #d9b56a;
+  border-radius: clamp(3px, 1.2vw, 14px);
+  background: linear-gradient(145deg, #f3d99a, #8c642b 45%, #e9c77d);
+  box-shadow:
+    0 0 2px 2px rgba(217,169,74,.25),
+    0 0 8px 3px rgba(217,169,74,.12),
+    0 7px 10px rgba(0,0,0,.48),
+    inset 0 0 0 1px rgba(255,244,220,.24);
+  padding: 1.1%;
+}
+.profile-card { z-index: 2; }
+.skin-card { z-index: 3; }
+.profile-image-window, .skin-image-window {
+  position: absolute;
+  inset: 1.1%;
+  overflow: hidden;
+  border-radius: inherit;
+  background: #111116;
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.13);
+}
+.profile-image-window img, .skin-image-window img {
+  position: absolute;
+  left: calc(50% + var(--dx));
+  top: calc(50% + var(--dy));
+  width: var(--iw);
+  height: var(--ih);
+  max-width: none;
+  object-fit: cover;
+  transform: translate(-50%, -50%);
+}
+/* Highlight halus di bagian atas setiap bingkai */
+.profile-card::after, .skin-card::after {
+  content: "";
+  position: absolute;
+  left: 1%; right: 1%; top: 1%;
+  height: 48%;
+  border-radius: inherit;
+  background: linear-gradient(180deg, rgba(255,244,220,.20), transparent);
+  pointer-events: none;
+}
+/* Ukuran tampilan besar tetap mengikuti rasio poster. */
+@media (min-width: 562.5px) {
+  .poster { width: 562.5px; }
+}

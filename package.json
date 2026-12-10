@@ -1,0 +1,22 @@
+{
+  "name": "nxeskinpost",
+  "version": "0.0.0",
+  "license": "MIT",
+  "packageManager": "pnpm@11.25.0",
+  "scripts": {
+    "dev:frontend": "pnpm --filter @nxe/frontend run dev",
+    "dev:backend": "pnpm --filter @nxe/backend run dev",
+    "build": "pnpm run typecheck && pnpm -r --if-present run build",
+    "typecheck:libs": "tsc --build",
+    "typecheck": "pnpm run typecheck:libs && pnpm -r --filter \"./frontend\" --filter \"./backend\" --if-present run typecheck"
+  },
+  "private": true,
+  "devDependencies": {
+    "prettier": "^3.9.10",
+    "typescript": "~5.9.3"
+  },
+  "description": "NXE SkinPost \u2014 Mobile Legends skin collection checker and poster builder",
+  "engines": {
+    "node": ">=22"
+  }
+}
