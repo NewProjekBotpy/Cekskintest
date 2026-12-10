@@ -289,7 +289,7 @@ export default function PreparePage() {
     setQueuedBatches((prev) => [...prev, batch]);
     setShots([]);
     setUploadPreviewOpen(false);
-    setNotice(`${batch.count} screenshot ditambahkan sebagai satu gambar gabungan. Tekan “Baca OCR” pada batch saat siap.`);
+    setNotice(`${batch.count} screenshot ditambahkan sebagai satu gambar gabungan. Tekan “Proses gambar” pada batch saat siap.`);
   };
 
   const removeQueuedBatch = (id: string) => {
@@ -346,7 +346,7 @@ export default function PreparePage() {
         : 'Batch selesai, tetapi belum ada pasangan nama hero dan skin yang cocok. Periksa kualitas screenshot.');
     } catch (error) {
       setQueuedBatches((prev) => prev.map((item) => item.id === batchId ? { ...item, status: 'error' } : item));
-      setNotice(error instanceof Error ? `OCR batch gagal: ${error.message}` : 'OCR batch gagal. File tetap disimpan agar bisa dicoba ulang.');
+      setNotice(error instanceof Error ? `Pemrosesan batch gagal: ${error.message}` : 'Pemrosesan batch gagal. File tetap disimpan agar bisa dicoba ulang.');
     } finally {
       setScanning(false);
     }
@@ -549,7 +549,7 @@ export default function PreparePage() {
                       <div className="min-w-0 flex-1">
                         <p className="text-xs font-extrabold">Batch {index + 1} · {batch.count} screenshot</p>
                         <p className="mt-1 text-[10px] text-[#9ba99f]">
-                          {batch.status === 'ready' ? 'Siap dibaca · 1 gambar gabungan' : batch.status === 'reading' ? `OCR sedang berjalan · ${Math.round(batch.progress * 100)}%` : batch.status === 'done' ? 'Selesai dibaca · file sementara dilepas' : 'Gagal dibaca · file masih tersimpan'}
+                          {batch.status === 'ready' ? 'Siap dibaca · 1 gambar gabungan' : batch.status === 'reading' ? `Sedang diproses · ${Math.round(batch.progress * 100)}%` : batch.status === 'done' ? 'Selesai dibaca · file sementara dilepas' : 'Gagal dibaca · file masih tersimpan'}
                         </p>
                         {batch.status === 'reading' && <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-[#26382c]"><div className="h-full rounded-full bg-[#26d45f] transition-all" style={{ width: `${Math.max(3, batch.progress * 100)}%` }} /></div>}
                       </div>
@@ -565,7 +565,7 @@ export default function PreparePage() {
                         data-testid={`button-scan-batch-${index + 1}`}
                       >
                         {batch.status === 'reading' ? <Loader2 size={14} className="animate-spin" /> : batch.status === 'done' ? <Check size={14} /> : <ScanText size={14} />}
-                        {batch.status === 'done' ? 'Selesai' : batch.status === 'reading' ? 'Membaca…' : batch.status === 'error' ? 'Ulangi OCR' : catalogStatus === 'loading' ? 'Menunggu katalog' : catalogStatus === 'fallback' ? 'Katalog belum siap' : 'Baca OCR'}
+                        {batch.status === 'done' ? 'Selesai' : batch.status === 'reading' ? 'Membaca…' : batch.status === 'error' ? 'Coba lagi' : catalogStatus === 'loading' ? 'Menunggu katalog' : catalogStatus === 'fallback' ? 'Katalog belum siap' : 'Proses gambar'}
                       </button>
                     </div>
                   </article>
@@ -577,7 +577,7 @@ export default function PreparePage() {
                 {catalogStatus === 'loading'
                   ? 'Menghubungkan katalog skin lengkap…'
                   : catalogStatus === 'live'
-                    ? `Katalog siap: ${catalog.length.toLocaleString('id-ID')} skin. Pilih “Baca OCR” untuk memproses satu batch.`
+                    ? `Katalog siap: ${catalog.length.toLocaleString('id-ID')} skin. Pilih “Proses gambar” untuk memproses satu batch.`
                     : `Katalog belum terhubung: ${catalogError || 'Failed to fetch'}. Periksa koneksi lalu muat ulang halaman.`}
               </p>
               {catalogStatus === 'fallback' && (
@@ -633,12 +633,12 @@ export default function PreparePage() {
                             aria-label={`Hapus screenshot ${index + 1}`}
                             title={`Hapus screenshot ${index + 1}`}
                             style={{
-                              left: `${((tile.x + tile.width - 22) / combinedLayout.width) * 100}%`,
-                              top: `${((tile.y + 22) / combinedLayout.height) * 100}%`,
+                              left: `${((tile.x + tile.width - 20) / combinedLayout.width) * 100}%`,
+                              top: `${((tile.y + 20) / combinedLayout.height) * 100}%`,
                             }}
-                            className="absolute z-10 grid h-6 w-6 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-md border border-white/60 bg-[#101411]/90 text-white shadow-md backdrop-blur-sm transition hover:scale-110 hover:bg-[#26382c] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#26d45f] disabled:opacity-40 sm:h-7 sm:w-7"
+                            className="absolute z-10 grid h-8 w-8 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border-2 border-[#101411] bg-[#17231b]/95 text-white shadow-[0_2px_12px_rgba(0,0,0,.65)] ring-1 ring-white/80 backdrop-blur-sm transition duration-150 hover:scale-110 hover:bg-[#9f2525] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#26d45f] disabled:opacity-40 sm:h-9 sm:w-9"
                           >
-                            <Trash2 size={12} strokeWidth={2.2} />
+                            <Trash2 size={15} strokeWidth={2.4} />
                           </button>
                         );
                       })}
@@ -652,7 +652,7 @@ export default function PreparePage() {
 
                 <footer className="shrink-0 border-t border-[#26382c] bg-[#101411] p-3 sm:p-4">
                   <p id="screenshot-preview-description" className="mb-3 text-[10px] leading-4 text-[#9ba99f]">
-                    Periksa susunan gambar, hapus yang salah, lalu tambahkan hasil gabungan ke antrean upload. OCR belum berjalan pada tahap ini.
+                    Periksa susunan gambar, hapus yang salah, lalu tambahkan hasil gabungan ke antrean upload. Belum ada gambar yang diproses pada tahap ini.
                   </p>
                   <div className="flex items-center justify-between gap-2">
                     <button
@@ -676,7 +676,7 @@ export default function PreparePage() {
                       {preparingPreview ? 'Menyusun…' : 'Tambahkan ke daftar'}
                     </button>
                   </div>
-                  <p className="mt-2 text-right text-[9px] text-[#6f7d73]">Maksimal {MAX_SHOTS} gambar per batch · PNG / JPG / WEBP · OCR berjalan satu batch setiap kali</p>
+                  <p className="mt-2 text-right text-[9px] text-[#6f7d73]">Maksimal {MAX_SHOTS} gambar per batch · PNG / JPG / WEBP · Pemrosesan berjalan satu batch setiap kali</p>
                 </footer>
               </div>
             </div>
@@ -741,7 +741,7 @@ export default function PreparePage() {
             <input value={manualSkin} onChange={(e) => setManualSkin(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && submitManual()} placeholder="Nama skin" className="rounded-[10px] border border-[#404040] bg-[#0a0a0a] px-3 py-2.5 text-sm outline-none focus:border-[#005b2e]" data-testid="input-manual-skin" />
             <button type="button" onClick={submitManual} disabled={!manualSkin.trim()} className="inline-flex items-center justify-center gap-1.5 rounded-[10px] border-2 border-[#005b2e] bg-[#26d45f] px-4 py-2.5 text-xs font-bold text-[#0a0a0a] disabled:opacity-50" data-testid="button-add-manual"><Plus size={14} /> Tambah</button>
           </div>
-          <p className="mt-2 text-[11px] leading-5 text-[#f6a00c]">OCR hanya menemukan kandidat nama hero + skin, bukan bukti kepemilikan. Screenshot Shop dapat menampilkan skin yang belum dimiliki. Pilih hanya skin yang benar-benar kamu miliki setelah memeriksa hasilnya.</p>
+          <p className="mt-2 text-[11px] leading-5 text-[#f6a00c]">Hasil pembacaan hanya berupa kandidat nama hero dan skin, bukan bukti kepemilikan. Screenshot Shop dapat menampilkan skin yang belum dimiliki. Pilih hanya skin yang benar-benar kamu miliki setelah memeriksa hasilnya.</p>
         </section>
 
         {/* ============ 4. PREVIEW POSTER ============ */}
@@ -749,7 +749,7 @@ export default function PreparePage() {
           <p className="mono-font text-[11px] font-medium tracking-[.14em] text-[#26d45f]">04 / PREVIEW POSTER</p>
           <h2 id="sec-preview" className="display-font mt-3 text-2xl font-bold tracking-[-.04em] md:text-4xl">Pilih bingkai poster</h2>
           <p className="mt-3 text-sm text-[#b3b3b3]">
-            {isDemoPoster ? 'Slot skin masih kosong sampai kamu memilih hasil OCR.' : `${selectedSkins.length} dari 50 slot terisi; sisanya dibiarkan kosong.`} Tap salah satu model untuk memilih warna bingkai.
+            {isDemoPoster ? 'Slot skin masih kosong sampai kamu memilih hasil pembacaan.' : `${selectedSkins.length} dari 50 slot terisi; sisanya dibiarkan kosong.`} Tap salah satu model untuk memilih warna bingkai.
           </p>
           <button type="button" onClick={exportPosterPng} disabled={exporting} className="mt-5 inline-flex items-center gap-2 rounded-[14px] border-2 border-[#005b2e] bg-[#26d45f] px-5 py-3 text-sm font-bold text-[#0a0a0a] shadow-[4px_4px_0_#005b2e] disabled:cursor-wait disabled:opacity-60" data-testid="button-export-png">
             {exporting ? <Loader2 size={16} className="animate-spin" /> : <Download size={16} />}
