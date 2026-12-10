@@ -114,7 +114,7 @@ export default function MlbbProfileHeader({
   const nickname = p?.nickname ?? 'Faxml Store';
   const gameId = p?.userId ?? (userId || 192303771);
   const displayZoneId = p?.zoneId ?? (zoneId || 2005);
-  const level = String(p?.level.display ?? '').match(/\\d+/)?.[0] ?? '110';
+  const level = String(p?.level.display ?? '').match(/\d+/)?.[0] ?? '110';
   const starsNow = String(p?.rankSekarang.stars ?? 520);
   const starsTop = String(p?.rankTertinggi.stars ?? 520);
   const matches = (career?.totalMatch ?? 423).toLocaleString('id-ID');
