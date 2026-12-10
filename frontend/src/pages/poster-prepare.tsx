@@ -289,7 +289,7 @@ export default function PreparePage() {
     setQueuedBatches((prev) => [...prev, batch]);
     setShots([]);
     setUploadPreviewOpen(false);
-    setNotice(`${batch.count} screenshot ditambahkan sebagai satu gambar gabungan. Tekan “Proses gambar” pada batch saat siap.`);
+    setNotice(`${batch.count} screenshot ditambahkan sebagai satu gambar gabungan. Tekan “Buat poster” pada batch saat siap.`);
   };
 
   const removeQueuedBatch = (id: string) => {
@@ -346,7 +346,7 @@ export default function PreparePage() {
         : 'Batch selesai, tetapi belum ada pasangan nama hero dan skin yang cocok. Periksa kualitas screenshot.');
     } catch (error) {
       setQueuedBatches((prev) => prev.map((item) => item.id === batchId ? { ...item, status: 'error' } : item));
-      setNotice(error instanceof Error ? `Pemrosesan batch gagal: ${error.message}` : 'Pemrosesan batch gagal. File tetap disimpan agar bisa dicoba ulang.');
+      setNotice(error instanceof Error ? `Pembuatan poster gagal: ${error.message}` : 'Poster gagal dibuat. Gambar tetap tersimpan agar bisa dicoba lagi.');
     } finally {
       setScanning(false);
     }
@@ -493,7 +493,7 @@ export default function PreparePage() {
             </label>
             <button type="button" onClick={readProfile} disabled={profileLoading || !profileUserId || !profileZoneId} className="inline-flex items-center justify-center gap-2 self-end rounded-xl border-2 border-[#005b2e] bg-[#26d45f] px-5 py-3 text-sm font-extrabold text-[#0a0a0a] disabled:cursor-wait disabled:opacity-50">
               {profileLoading ? <Loader2 size={16} className="animate-spin" /> : <ScanText size={16} />}
-              {profileLoading ? 'Membaca…' : 'Baca Profil'}
+              {profileLoading ? 'Membuat…' : 'Baca Profil'}
             </button>
             {profileError && <p role="alert" className="text-xs text-[#ef7777] md:col-span-3">{profileError}</p>}
           </div>
@@ -549,7 +549,7 @@ export default function PreparePage() {
                       <div className="min-w-0 flex-1">
                         <p className="text-xs font-extrabold">Batch {index + 1} · {batch.count} screenshot</p>
                         <p className="mt-1 text-[10px] text-[#9ba99f]">
-                          {batch.status === 'ready' ? 'Siap dibaca · 1 gambar gabungan' : batch.status === 'reading' ? `Sedang diproses · ${Math.round(batch.progress * 100)}%` : batch.status === 'done' ? 'Selesai dibaca · file sementara dilepas' : 'Gagal dibaca · file masih tersimpan'}
+                          {batch.status === 'ready' ? 'Siap dibuat · 1 gambar gabungan' : batch.status === 'reading' ? `Poster sedang dibuat · ${Math.round(batch.progress * 100)}%` : batch.status === 'done' ? 'Poster selesai dibuat · file sementara dilepas' : 'Gagal membuat poster · gambar masih tersimpan'}
                         </p>
                         {batch.status === 'reading' && <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-[#26382c]"><div className="h-full rounded-full bg-[#26d45f] transition-all" style={{ width: `${Math.max(3, batch.progress * 100)}%` }} /></div>}
                       </div>
@@ -565,7 +565,7 @@ export default function PreparePage() {
                         data-testid={`button-scan-batch-${index + 1}`}
                       >
                         {batch.status === 'reading' ? <Loader2 size={14} className="animate-spin" /> : batch.status === 'done' ? <Check size={14} /> : <ScanText size={14} />}
-                        {batch.status === 'done' ? 'Selesai' : batch.status === 'reading' ? 'Membaca…' : batch.status === 'error' ? 'Coba lagi' : catalogStatus === 'loading' ? 'Menunggu katalog' : catalogStatus === 'fallback' ? 'Katalog belum siap' : 'Proses gambar'}
+                        {batch.status === 'done' ? 'Selesai' : batch.status === 'reading' ? 'Membuat…' : batch.status === 'error' ? 'Coba lagi' : catalogStatus === 'loading' ? 'Menunggu katalog' : catalogStatus === 'fallback' ? 'Katalog belum siap' : 'Buat poster'}
                       </button>
                     </div>
                   </article>
@@ -577,7 +577,7 @@ export default function PreparePage() {
                 {catalogStatus === 'loading'
                   ? 'Menghubungkan katalog skin lengkap…'
                   : catalogStatus === 'live'
-                    ? `Katalog siap: ${catalog.length.toLocaleString('id-ID')} skin. Pilih “Proses gambar” untuk memproses satu batch.`
+                    ? `Katalog siap: ${catalog.length.toLocaleString('id-ID')} skin. Pilih “Buat poster” untuk membuat poster dari satu batch.`
                     : `Katalog belum terhubung: ${catalogError || 'Failed to fetch'}. Periksa koneksi lalu muat ulang halaman.`}
               </p>
               {catalogStatus === 'fallback' && (
@@ -652,7 +652,7 @@ export default function PreparePage() {
 
                 <footer className="shrink-0 border-t border-[#26382c] bg-[#101411] p-3 sm:p-4">
                   <p id="screenshot-preview-description" className="mb-3 text-[10px] leading-4 text-[#9ba99f]">
-                    Periksa susunan gambar, hapus yang salah, lalu tambahkan hasil gabungan ke antrean upload. Belum ada gambar yang diproses pada tahap ini.
+                    Periksa susunan gambar, hapus yang salah, lalu tambahkan hasil gabungan ke antrean upload. Belum ada poster yang dibuat pada tahap ini.
                   </p>
                   <div className="flex items-center justify-between gap-2">
                     <button
@@ -676,7 +676,7 @@ export default function PreparePage() {
                       {preparingPreview ? 'Menyusun…' : 'OK'}
                     </button>
                   </div>
-                  <p className="mt-2 text-right text-[9px] text-[#6f7d73]">Maksimal {MAX_SHOTS} gambar per batch · PNG / JPG / WEBP · Pemrosesan berjalan satu batch setiap kali</p>
+                  <p className="mt-2 text-right text-[9px] text-[#6f7d73]">Maksimal {MAX_SHOTS} gambar per batch · PNG / JPG / WEBP · Pembuatan poster berjalan satu batch setiap kali</p>
                 </footer>
               </div>
             </div>
