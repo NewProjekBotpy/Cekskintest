@@ -283,7 +283,7 @@ export default function MlbbProfileHeader({
                     inputMode="numeric"
                     autoComplete="off"
                     value={userId}
-                    onChange={(event) => onUserIdChange(event.target.value.replace(/\\D/g, ''))}
+                    onChange={(event) => onUserIdChange(event.target.value.replace(/\D/g, ''))}
                     placeholder="User ID"
                     style={{ width: 380, minWidth: 0, height: 76, boxSizing: 'border-box', border: '2px solid rgba(182,223,245,.85)', borderRadius: 10, background: 'rgba(5,18,35,.96)', color: '#f8fdff', padding: '0 12px', fontFamily: FONT, fontSize: 44, lineHeight: 1, outline: 'none', pointerEvents: 'auto', touchAction: 'manipulation' }}
                   />
@@ -296,7 +296,7 @@ export default function MlbbProfileHeader({
                     inputMode="numeric"
                     autoComplete="off"
                     value={zoneId}
-                    onChange={(event) => onZoneIdChange(event.target.value.replace(/\\D/g, ''))}
+                    onChange={(event) => onZoneIdChange(event.target.value.replace(/\D/g, ''))}
                     placeholder="Server ID"
                     style={{ width: 260, minWidth: 0, height: 76, boxSizing: 'border-box', border: '2px solid rgba(182,223,245,.85)', borderRadius: 10, background: 'rgba(5,18,35,.96)', color: '#f8fdff', padding: '0 12px', fontFamily: FONT, fontSize: 44, lineHeight: 1, outline: 'none', pointerEvents: 'auto', touchAction: 'manipulation' }}
                   />
