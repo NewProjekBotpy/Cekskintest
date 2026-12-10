@@ -57,7 +57,8 @@ async function fetchJson(url: string, signal?: AbortSignal): Promise<unknown> {
       const response = await fetch(url, {
         signal,
         headers: { Accept: 'application/json' },
-        cache: 'no-cache',
+        // Hormati HTTP cache agar kunjungan berikutnya tidak mengulang 134 request tanpa perlu.
+        cache: 'default',
       });
       if (response.ok) {
         const payload: unknown = await response.json();
@@ -153,8 +154,9 @@ export async function loadMlbbDexSkins(signal?: AbortSignal): Promise<Skin[]> {
   };
 
   try {
-    // Batasi koneksi paralel agar tidak membanjiri API dan mengurangi kegagalan jaringan.
-    const workers = Array.from({ length: Math.min(3, heroes.length) }, async () => {
+    // MLBBDex menyatakan API publik tanpa kuota; enam koneksi paralel mempercepat 133 detail hero
+    // tanpa membuat lonjakan request berlebihan. Cache HTTP dipakai ulang oleh browser.
+    const workers = Array.from({ length: Math.min(6, heroes.length) }, async () => {
       try {
         await worker();
       } catch (error) {
