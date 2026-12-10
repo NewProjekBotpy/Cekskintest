@@ -214,7 +214,7 @@ export default function MlbbProfileHeader({
           </div>
 
           {/* Profil — embedScene 20004571 (C = 1061, 401) */}
-          <div style={group(890.401367, 521.033081, 1.775359, 1.775359, 1061, 401)}>
+          <div style={{ ...group(890.401367, 521.033081, 1.775359, 1.775359, 1061, 401), zIndex: 10 }}>
             {editingIds ? (
               <div
                 style={{
