@@ -877,7 +877,7 @@ function ProfileCard({ profile, skinCount }: { profile: MlbbStalkResponse | null
           <div className="min-w-0 flex-1">
             <div className="mb-1.5 flex flex-wrap items-center gap-2">
               <span className="text-[9px] font-bold uppercase tracking-[.18em] text-[#8ee7ad]">Mobile Legends · Account</span>
-              {p && <span className="rounded-full border border-[#d9b56a]/35 bg-[#d9b56a]/10 px-2 py-0.5 text-[9px] font-bold text-[#f1d69e]">DATA TERVERIFIKASI API</span>}
+              {p && <span className="rounded-full border border-[#d9b56a]/35 bg-[#d9b56a]/10 px-2 py-0.5 text-[9px] font-bold text-[#f1d69e]">DATA DARI API</span>}
             </div>
             <h3 className="break-words text-xl font-black leading-tight tracking-[-.035em] text-white sm:text-2xl">{p?.nickname ?? 'Profil Pemain'}</h3>
             <p className="mt-1.5 break-words font-mono text-[10px] leading-relaxed text-[#d1e1d7]/80 sm:text-xs">
@@ -962,7 +962,12 @@ function ProfileCard({ profile, skinCount }: { profile: MlbbStalkResponse | null
             </dl>
             <h5 className="mb-2 mt-4 text-[9px] font-bold uppercase tracking-[.14em] text-[#829188]">Distribusi tier skin</h5>
             <dl className="grid grid-cols-3 gap-2 sm:grid-cols-4 lg:grid-cols-7">
-              {Object.entries(c.tierSkin).map(([tier, count]) => <div key={tier}>{stat(tier, number(count))}</div>)}
+              {Object.entries(c.tierSkin).map(([tier, count]) => (
+                <div key={tier} className="min-w-0 rounded-xl border border-white/[0.08] bg-[#111719] p-3">
+                  <dt className="break-words text-[9px] font-semibold uppercase leading-4 tracking-[.1em] text-[#91a29b]">{tier}</dt>
+                  <dd className="mt-1.5 text-sm font-extrabold text-[#f4f7f5]">{number(count)}</dd>
+                </div>
+              ))}
             </dl>
           </>)}
 
