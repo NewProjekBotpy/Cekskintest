@@ -23,6 +23,7 @@ import { loadDraft, saveDraft } from '@/lib/mlbb-session';
 import { fetchMlbbProfile } from '@/lib/mlbb-stalk';
 import type { MlbbStalkResponse } from '@/lib/mlbb-stalk';
 import { composeScreenshotSheet, matchSkins, recognizeCombinedImage } from '@/lib/skin-ocr';
+import type { ScreenshotSheetLayout } from '@/lib/skin-ocr';
 import { GOLD_PALETTE, canvasToPng, makePalette, renderPoster } from '@/lib/poster-render';
 import type { Palette, PosterSkin } from '@/lib/poster-render';
 
@@ -33,7 +34,6 @@ import type { Palette, PosterSkin } from '@/lib/poster-render';
 type Shot = {
   id: string;
   file: File;
-  url: string;
   status: 'menunggu' | 'membaca' | 'selesai' | 'gagal';
   progress: number;
 };
@@ -97,7 +97,9 @@ export default function PreparePage() {
   const [combinedFile, setCombinedFile] = useState<File | null>(null);
   const [combinedFileKey, setCombinedFileKey] = useState('');
   const [combinedPreviewUrl, setCombinedPreviewUrl] = useState('');
+  const [combinedLayout, setCombinedLayout] = useState<ScreenshotSheetLayout | null>(null);
   const [preparingPreview, setPreparingPreview] = useState(false);
+  const [uploadPreviewOpen, setUploadPreviewOpen] = useState(false);
   const [dragging, setDragging] = useState(false);
   const [frameId, setFrameId] = useState(() => initialDraft && FRAMES.some((frame) => frame.id === initialDraft.frameId) ? initialDraft.frameId : FRAMES[0].id);
   const [manualHero, setManualHero] = useState('');
@@ -114,11 +116,6 @@ export default function PreparePage() {
   const [profileLoading, setProfileLoading] = useState(false);
   const [profileError, setProfileError] = useState('');
   const fileInput = useRef<HTMLInputElement>(null);
-  const shotsRef = useRef<Shot[]>([]);
-  shotsRef.current = shots;
-
-  // Bersihkan object URL saat halaman ditutup.
-  useEffect(() => () => shotsRef.current.forEach((s) => URL.revokeObjectURL(s.url)), []);
 
   // Buat satu contact sheet untuk ditinjau. OCR baru boleh berjalan setelah
   // pengguna mengonfirmasi file gabungan yang persis sama dengan preview.
@@ -129,16 +126,18 @@ export default function PreparePage() {
     setCombinedFile(null);
     setCombinedFileKey('');
     setCombinedPreviewUrl('');
+    setCombinedLayout(null);
     if (!shots.length) {
       setPreparingPreview(false);
       return;
     }
     setPreparingPreview(true);
     composeScreenshotSheet(shots.map((shot) => shot.file))
-      .then((file) => {
+      .then((sheet) => {
         if (cancelled) return;
-        previewUrl = URL.createObjectURL(file);
-        setCombinedFile(file);
+        previewUrl = URL.createObjectURL(sheet.file);
+        setCombinedFile(sheet.file);
+        setCombinedLayout({ width: sheet.width, height: sheet.height, tiles: sheet.tiles });
         setCombinedFileKey(shotIdsKey);
         setCombinedPreviewUrl(previewUrl);
       })
@@ -220,11 +219,11 @@ export default function PreparePage() {
     const next: Shot[] = accepted.slice(0, room).map((file) => ({
       id: uid(),
       file,
-      url: URL.createObjectURL(file),
       status: 'menunggu',
       progress: 0,
     }));
     setShots((prev) => [...prev, ...next]);
+    setUploadPreviewOpen(true);
     if (accepted.length > room) setNotice(`Hanya ${room} gambar yang ditambahkan (batas ${MAX_SHOTS}).`);
     else if (!oversized.length && candidates.length > images.length) setNotice('File selain PNG, JPG, atau WEBP diabaikan.');
     else if (!oversized.length) setNotice('');
@@ -242,11 +241,8 @@ export default function PreparePage() {
   };
 
   const removeShot = (id: string) => {
-    setShots((prev) => {
-      const target = prev.find((s) => s.id === id);
-      if (target) URL.revokeObjectURL(target.url);
-      return prev.filter((s) => s.id !== id);
-    });
+    setShots((prev) => prev.filter((shot) => shot.id !== id));
+    if (shots.length <= 1) setUploadPreviewOpen(false);
   };
 
   /* ---------------- OCR ---------------- */
@@ -258,6 +254,7 @@ export default function PreparePage() {
       return;
     }
     setScanning(true);
+    setUploadPreviewOpen(false);
     setNotice('');
     setShots((prev) => prev.map((shot) => ({ ...shot, status: 'menunggu', progress: 0 })));
     try {
@@ -456,6 +453,7 @@ export default function PreparePage() {
           </p>
 
           <label
+            htmlFor="input-screenshots"
             onDragOver={(e) => { e.preventDefault(); setDragging(true); }}
             onDragLeave={() => setDragging(false)}
             onDrop={onDrop}
@@ -465,59 +463,115 @@ export default function PreparePage() {
             <span className="grid h-12 w-12 place-items-center rounded-full bg-[#26d45f] text-[#0a0a0a]"><ImagePlus size={22} /></span>
             <span className="text-sm font-bold">Tap untuk pilih gambar, atau seret ke sini</span>
             <span className="text-[11px] text-[#8c8c8c]">PNG / JPG / WEBP · maksimal {MAX_SHOTS} gambar</span>
-            <input ref={fileInput} type="file" accept="image/png,image/jpeg,image/webp" multiple onChange={onPick} className="sr-only" data-testid="input-screenshots" />
           </label>
+          <input id="input-screenshots" ref={fileInput} type="file" accept="image/png,image/jpeg,image/webp" multiple onChange={onPick} className="sr-only" data-testid="input-screenshots" />
 
-          {shots.length > 0 && (
-            <div className="mt-5 space-y-4">
-              <div className="rounded-[18px] border border-[#005b2e] bg-[#141414] p-3">
-                <div className="mb-2 flex items-center justify-between gap-3">
-                  <div>
-                    <p className="text-sm font-bold">Preview gabungan</p>
-                    <p className="text-[11px] text-[#8c8c8c]">{shots.length} screenshot · satu gambar untuk OCR</p>
-                  </div>
-                  {preparingPreview ? <Loader2 size={18} className="animate-spin text-[#26d45f]" /> : combinedFile ? <Check size={18} className="text-[#26d45f]" /> : <span className="text-xs text-[#ef7777]">Gagal</span>}
-                </div>
-                {combinedPreviewUrl ? (
-                  <div className="max-h-[65vh] overflow-auto rounded-xl bg-black/40 p-2">
-                    <img src={combinedPreviewUrl} alt="Preview seluruh screenshot yang telah digabung" className="mx-auto h-auto w-full max-w-[520px] object-contain" />
-                  </div>
-                ) : (
-                  <div className="grid min-h-32 place-items-center rounded-xl bg-black/30 text-xs text-[#8c8c8c]">
-                    {preparingPreview ? 'Menyusun seluruh screenshot…' : 'Preview gabungan belum tersedia.'}
-                  </div>
-                )}
-                <p className="mt-2 text-[10px] leading-4 text-[#8c8c8c]">Periksa apakah semua screenshot terlihat dan urutannya benar. Hapus gambar yang keliru sebelum konfirmasi.</p>
+          {shots.length > 0 && !uploadPreviewOpen && (
+            <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-[18px] border border-[#005b2e] bg-[#141414] p-4">
+              <div>
+                <p className="text-sm font-bold">{shots.length} screenshot dipilih</p>
+                <p className="mt-1 text-[11px] text-[#8c8c8c]">
+                  {scanning ? 'OCR sedang membaca satu gambar gabungan…' : combinedFile && combinedFileKey === shotIdsKey ? 'Gambar gabungan siap ditinjau atau diperbarui.' : preparingPreview ? 'Sedang menyusun gambar gabungan…' : 'Preview belum siap.'}
+                </p>
               </div>
-
-              <ul className="grid grid-cols-4 gap-2 sm:grid-cols-6 md:grid-cols-8">
-                {shots.map((shot, index) => (
-                  <li key={shot.id} className="relative aspect-[.6] overflow-hidden rounded-lg border border-[#005b2e] bg-[#141414]">
-                    <img src={shot.url} alt={`Screenshot ${index + 1}`} className="h-full w-full object-cover" />
-                    <span className="absolute left-1 top-1 rounded bg-black/75 px-1.5 py-0.5 text-[9px] font-bold">{index + 1}</span>
-                    <button type="button" onClick={() => removeShot(shot.id)} disabled={scanning} aria-label={`Hapus screenshot ${index + 1}`} className="absolute right-1 top-1 grid h-6 w-6 place-items-center rounded-full bg-black/80 hover:bg-[#ef4444] disabled:opacity-40">
-                      <X size={13} />
-                    </button>
-                  </li>
-                ))}
-              </ul>
+              <button
+                type="button"
+                onClick={() => setUploadPreviewOpen(true)}
+                disabled={scanning}
+                className="inline-flex items-center gap-2 rounded-xl border border-[#005b2e] px-4 py-2.5 text-xs font-bold text-[#26d45f] transition hover:bg-[#123322] disabled:opacity-50"
+                data-testid="button-review-screenshots"
+              >
+                <ImagePlus size={15} /> Tinjau / ubah screenshot
+              </button>
             </div>
           )}
 
-          <div className="mt-5 flex flex-wrap items-center gap-3">
-            <button
-              type="button"
-              onClick={runScan}
-              disabled={!shots.length || !combinedFile || combinedFileKey !== shotIdsKey || preparingPreview || scanning || catalogStatus !== 'live'}
-              className="inline-flex items-center gap-2 rounded-[14px] border-2 border-[#005b2e] bg-[#26d45f] px-5 py-3.5 text-sm font-bold text-[#0a0a0a] shadow-[4px_4px_0_#005b2e] transition hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-[2px_2px_0_#005b2e] disabled:cursor-not-allowed disabled:opacity-50"
-              data-testid="button-scan"
-            >
-              {scanning || preparingPreview ? <Loader2 size={16} className="animate-spin" /> : <ScanText size={16} />}
-              {scanning ? 'Membaca gambar gabungan…' : preparingPreview ? 'Menyusun preview…' : catalogStatus === 'loading' ? 'Menunggu katalog…' : catalogStatus === 'fallback' ? 'Katalog gagal dimuat' : 'Konfirmasi & baca OCR'}
-            </button>
-            <span className="flex items-center gap-2 text-[11px] text-[#8c8c8c]"><LockKeyhole size={13} /> Hanya satu gambar gabungan yang dikirim ke OCR. Semua gambar tetap diproses di browser dan tidak diunggah ke server.</span>
-          </div>
-          {notice && <p role="status" className="mt-3 text-xs font-bold text-[#f6a00c]">{notice}</p>}
+          {uploadPreviewOpen && shots.length > 0 && (
+            <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/90 p-2 backdrop-blur-sm sm:p-4" data-testid="dialog-screenshot-preview">
+              <div role="dialog" aria-modal="true" aria-labelledby="screenshot-preview-title" aria-describedby="screenshot-preview-description" className="flex max-h-[96dvh] w-full max-w-[900px] flex-col overflow-hidden rounded-[20px] border border-[#22583a] bg-[#101411] shadow-[0_24px_100px_rgba(0,0,0,.75)]">
+                <header className="flex shrink-0 items-center justify-between gap-3 border-b border-[#26382c] px-4 py-3 sm:px-5">
+                  <div className="min-w-0">
+                    <h3 id="screenshot-preview-title" className="text-base font-extrabold text-white sm:text-lg">Atur screenshot</h3>
+                    <p className="mt-0.5 text-[11px] text-[#9ba99f]">{shots.length} dari {MAX_SHOTS} screenshot · tersusun tanpa jarak</p>
+                  </div>
+                  <button type="button" onClick={() => setUploadPreviewOpen(false)} disabled={scanning} aria-label="Tutup preview screenshot" className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-[#3a4b40] text-[#d6e2d9] hover:bg-[#26382c] disabled:opacity-40">
+                    <X size={18} />
+                  </button>
+                </header>
+
+                <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain bg-[#252825]" onDragOver={(e) => e.preventDefault()} onDrop={onDrop}>
+                  {combinedPreviewUrl && combinedLayout ? (
+                    <div className="relative mx-auto w-full max-w-[900px]">
+                      <img
+                        src={combinedPreviewUrl}
+                        alt="Satu gambar gabungan dari seluruh screenshot yang dipilih"
+                        className="block h-auto w-full select-none"
+                        draggable={false}
+                        data-testid="image-combined-preview"
+                      />
+                      {shots.map((shot, index) => {
+                        const tile = combinedLayout.tiles[index];
+                        if (!tile) return null;
+                        return (
+                          <button
+                            key={shot.id}
+                            type="button"
+                            onClick={() => removeShot(shot.id)}
+                            disabled={scanning}
+                            aria-label={`Hapus screenshot ${index + 1}`}
+                            title={`Hapus screenshot ${index + 1}`}
+                            style={{
+                              left: `${((tile.x + tile.width - 22) / combinedLayout.width) * 100}%`,
+                              top: `${((tile.y + 22) / combinedLayout.height) * 100}%`,
+                            }}
+                            className="absolute z-10 grid h-8 w-8 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border-2 border-white/90 bg-[#ef4444] text-white shadow-[0_2px_12px_rgba(0,0,0,.65)] transition hover:scale-110 hover:bg-[#c81e1e] disabled:opacity-40 sm:h-9 sm:w-9"
+                          >
+                            <X size={17} strokeWidth={3} />
+                          </button>
+                        );
+                      })}
+                    </div>
+                  ) : (
+                    <div className="grid min-h-[260px] place-items-center gap-2 px-6 text-center text-xs text-[#bdc8bf]">
+                      {preparingPreview ? <><Loader2 size={24} className="animate-spin text-[#26d45f]" />Menyatukan screenshot…</> : 'Preview gabungan belum tersedia.'}
+                    </div>
+                  )}
+                </div>
+
+                <footer className="shrink-0 border-t border-[#26382c] bg-[#101411] p-3 sm:p-4">
+                  <p id="screenshot-preview-description" className="mb-3 text-[10px] leading-4 text-[#9ba99f]">
+                    Tekan × di pojok screenshot untuk menghapusnya. Ikon kontrol tidak masuk ke gambar yang dibaca OCR.
+                    {catalogStatus === 'loading' ? ' Katalog skin sedang dimuat.' : catalogStatus === 'fallback' ? ' Katalog lengkap gagal dimuat; OCR dinonaktifkan.' : ' Preview ini adalah file yang sama persis yang akan dibaca OCR.'}
+                  </p>
+                  <div className="flex items-center justify-between gap-2">
+                    <button
+                      type="button"
+                      onClick={() => fileInput.current?.click()}
+                      disabled={scanning || shots.length >= MAX_SHOTS}
+                      aria-label="Tambah screenshot"
+                      className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-[#26d45f]/70 bg-[#153b25] px-4 py-2.5 text-xs font-extrabold text-[#5cf28b] transition hover:bg-[#1b4d30] disabled:cursor-not-allowed disabled:opacity-40"
+                      data-testid="button-add-screenshot"
+                    >
+                      <Plus size={19} strokeWidth={3} /> Tambah screenshot
+                    </button>
+                    <button
+                      type="button"
+                      onClick={runScan}
+                      disabled={!shots.length || !combinedFile || combinedFileKey !== shotIdsKey || !combinedLayout || preparingPreview || scanning || catalogStatus !== 'live'}
+                      className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border-2 border-[#005b2e] bg-[#26d45f] px-4 py-2.5 text-xs font-extrabold text-[#08140b] shadow-[3px_3px_0_#005b2e] transition hover:translate-x-[1px] hover:translate-y-[1px] hover:shadow-[2px_2px_0_#005b2e] disabled:cursor-not-allowed disabled:opacity-40 sm:px-5"
+                      data-testid="button-scan"
+                    >
+                      {scanning || preparingPreview ? <Loader2 size={16} className="animate-spin" /> : <ScanText size={16} />}
+                      {scanning ? 'Membaca…' : preparingPreview ? 'Menyusun…' : catalogStatus === 'loading' ? 'Menunggu katalog' : catalogStatus === 'fallback' ? 'Katalog gagal' : 'Konfirmasi & baca OCR'}
+                    </button>
+                  </div>
+                  <p className="mt-2 text-right text-[9px] text-[#6f7d73]">Maksimal {MAX_SHOTS} gambar · PNG / JPG / WEBP</p>
+                </footer>
+              </div>
+            </div>
+          )}
+
+                    {notice && <p role="status" className="mt-3 text-xs font-bold text-[#f6a00c]">{notice}</p>}
         </section>
 
         {/* ============ 3. OPSI SKIN ============ */}
