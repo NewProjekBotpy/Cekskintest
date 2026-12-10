@@ -231,6 +231,15 @@ export default function MlbbProfileHeader({
           <div style={{ ...group(890.401367, 521.033081, 1.775359, 1.775359, 1061, 401), zIndex: 10 }}>
             <div style={text(791.16272, 257.430267, 512, 0.527344, { color: '#b6dff5' })}>{level}</div>
             <div
+              style={text(1035, 257.430267, 900, 0.527344, {
+                color: '#b6dff5',
+                fontFamily: FONT,
+                fontWeight: 400,
+              })}
+            >
+              (Kolektor Ahli III)
+            </div>
+            <div
               style={text(929.55426, 156.117538, 1200, 0.474513, {
                 color: '#f8fdff',
                 fontFamily: "'Open Sans', Arial, sans-serif",
