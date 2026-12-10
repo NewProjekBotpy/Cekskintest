@@ -41,9 +41,33 @@ export async function fetchMlbbProfile(userId: string, zoneId: string, signal?: 
   const response = await fetch(url.toString(), { method: 'GET', headers: { accept: 'application/json' }, signal });
   if (response.status === 429) throw new Error('Batas permintaan API tercapai. Tunggu sekitar satu menit lalu coba lagi.');
   if (!response.ok) throw new Error(`API MLBB gagal (HTTP ${response.status}).`);
-  const data: unknown = await response.json();
-  if (!data || typeof data !== 'object' || !('profil' in data) || !('koleksiHeroDanSkin' in data) || !('statistikKarier' in data)) {
-    throw new Error('Format respons API tidak sesuai atau data akun tidak ditemukan.');
+  let data: unknown;
+  try {
+    data = await response.json();
+  } catch {
+    throw new Error('API profil mengirim respons yang bukan JSON. Coba lagi beberapa saat.');
   }
-  return data as MlbbStalkResponse;
+
+  if (!data || typeof data !== 'object' || Array.isArray(data)) {
+    throw new Error('Respons API profil tidak valid.');
+  }
+
+  const payload = data as Record<string, unknown>;
+  const isRecord = (value: unknown): value is Record<string, unknown> =>
+    Boolean(value) && typeof value === 'object' && !Array.isArray(value);
+  const sections = ['profil', 'koleksiHeroDanSkin', 'statistikKarier'] as const;
+  const hasAnySection = sections.some((key) => isRecord(payload[key]));
+
+  if (!hasAnySection) {
+    const message = typeof payload.message === 'string' ? payload.message : '';
+    throw new Error(message || 'API tidak mengembalikan data profil, koleksi, atau statistik untuk akun ini.');
+  }
+
+  // Tiap kelompok bersifat independen: satu bagian yang kosong tidak membatalkan bagian lain.
+  return {
+    ...payload,
+    profil: isRecord(payload.profil) ? payload.profil : undefined,
+    koleksiHeroDanSkin: isRecord(payload.koleksiHeroDanSkin) ? payload.koleksiHeroDanSkin : undefined,
+    statistikKarier: isRecord(payload.statistikKarier) ? payload.statistikKarier : undefined,
+  } as unknown as MlbbStalkResponse;
 }
