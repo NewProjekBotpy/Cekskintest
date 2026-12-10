@@ -12,9 +12,8 @@ import layoutJson from './poster-template-layout.json';
 export const POSTER_W = 1080;
 export const POSTER_H = 1920;
 
-// Avatar bawaan dipakai konsisten pada semua poster, termasuk saat profil tidak diisi.
-const DEFAULT_AVATAR_SVG = "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 240 240\"><defs><linearGradient id=\"bg\" x2=\"1\" y2=\"1\"><stop stop-color=\"#063b70\"/><stop offset=\"1\" stop-color=\"#001b42\"/></linearGradient><linearGradient id=\"cyan\" x2=\"0\" y2=\"1\"><stop stop-color=\"#39e5ff\"/><stop offset=\"1\" stop-color=\"#087fc9\"/></linearGradient></defs><rect x=\"5\" y=\"5\" width=\"230\" height=\"230\" rx=\"29\" fill=\"#111a26\" stroke=\"#a58b5e\" stroke-width=\"7\"/><rect x=\"12\" y=\"12\" width=\"216\" height=\"216\" rx=\"23\" fill=\"url(#bg)\" stroke=\"#087fbd\" stroke-width=\"4\"/><path d=\"M24 31 72 58 72 15 M216 31 168 58 168 15 M24 209 72 182 72 225 M216 209 168 182 168 225\" fill=\"none\" stroke=\"#14b9ed\" stroke-width=\"7\"/><path d=\"M37 48 120 91 203 48 203 80 145 111 145 203 120 221 95 203 95 111 37 80Z\" fill=\"url(#cyan)\"/><path d=\"M60 90 95 111 95 194 78 179 78 123 60 112Z M180 90 145 111 145 194 162 179 162 123 180 112Z\" fill=\"#003c78\"/></svg>";
-const DEFAULT_AVATAR_SRC = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(DEFAULT_AVATAR_SVG);
+// Emblem NXE yang sama dengan avatar profil digunakan pada semua poster.
+const DEFAULT_AVATAR_SRC = '/poster/avatar-default.png';
 
 type Box = { x: number; y: number; width: number; height: number };
 type Layout = { width: number; height: number; profile: Box; slots: Box[] };
