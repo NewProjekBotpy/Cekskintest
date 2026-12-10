@@ -114,7 +114,7 @@ export default function MlbbProfileHeader({
   const nickname = p?.nickname ?? 'Faxml Store';
   const gameId = p?.userId ?? (userId || 192303771);
   const displayZoneId = p?.zoneId ?? (zoneId || 2005);
-  const level = p?.level.display ?? '110';
+  const level = String(p?.level.celestialLevel ?? p?.level.display.match(/\d+/)?.[0] ?? 110);
   const starsNow = String(p?.rankSekarang.stars ?? 520);
   const starsTop = String(p?.rankTertinggi.stars ?? 520);
   const matches = (career?.totalMatch ?? 423).toLocaleString('id-ID');
@@ -215,100 +215,6 @@ export default function MlbbProfileHeader({
 
           {/* Profil — embedScene 20004571 (C = 1061, 401) */}
           <div style={{ ...group(890.401367, 521.033081, 1.775359, 1.775359, 1061, 401), zIndex: 10 }}>
-            {editingIds ? (
-              <div
-                style={{
-                  position: 'absolute',
-                  left: 730.454834,
-                  top: 207.487152,
-                  width: 1000,
-                  transform: 'translate(-50%,-50%) scale(0.447188)',
-                  transformOrigin: 'center',
-                  zIndex: 30,
-                  pointerEvents: 'auto',
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: 14,
-                  whiteSpace: 'nowrap',
-                }}
-              >
-                <label style={{ display: 'flex', alignItems: 'center', gap: 8, color: '#b6dff5', fontFamily: FONT, fontSize: 34 }}>
-                  ID
-                  <input
-                    aria-label="User ID MLBB"
-                    type="text"
-                    inputMode="numeric"
-                    autoComplete="off"
-                    value={userId}
-                    onChange={(event) => onUserIdChange(event.target.value.replace(/\D/g, ''))}
-                    placeholder="User ID"
-                    style={{ position: 'relative', zIndex: 31, pointerEvents: 'auto', flex: '0 0 220px', width: 220, minWidth: 220, height: 62, boxSizing: 'border-box', border: '2px solid rgba(182,223,245,.75)', borderRadius: 12, background: 'rgba(5,18,35,.96)', color: '#f8fdff', padding: '0 12px', fontFamily: FONT, fontSize: 30, outline: 'none', touchAction: 'manipulation' }}
-                  />
-                </label>
-                <label style={{ display: 'flex', alignItems: 'center', gap: 8, color: '#b6dff5', fontFamily: FONT, fontSize: 34 }}>
-                  Server
-                  <input
-                    aria-label="Server ID MLBB"
-                    type="text"
-                    inputMode="numeric"
-                    autoComplete="off"
-                    value={zoneId}
-                    onChange={(event) => onZoneIdChange(event.target.value.replace(/\D/g, ''))}
-                    placeholder="Server ID"
-                    style={{ position: 'relative', zIndex: 31, pointerEvents: 'auto', flex: '0 0 160px', width: 160, minWidth: 160, height: 62, boxSizing: 'border-box', border: '2px solid rgba(182,223,245,.75)', borderRadius: 12, background: 'rgba(5,18,35,.96)', color: '#f8fdff', padding: '0 12px', fontFamily: FONT, fontSize: 30, outline: 'none', touchAction: 'manipulation' }}
-                  />
-                </label>
-                <button
-                  type="button"
-                  onClick={() => { void onRead(); setEditingIds(false); }}
-                  disabled={loading}
-                  aria-label="Muat profil dari API MLBB"
-                  style={{ position: 'relative', zIndex: 30, flex: '0 0 auto', border: '2px solid rgba(182,223,245,.9)', borderRadius: 14, padding: '15px 24px', color: '#071b2b', background: loading ? '#8da7b5' : 'linear-gradient(180deg,#9ee7ff,#48b9ed)', fontFamily: FONT, fontSize: 38, fontWeight: 800, lineHeight: 1, cursor: loading ? 'wait' : 'pointer', pointerEvents: 'auto', touchAction: 'manipulation', opacity: loading ? 0.8 : 1 }}
-                >
-                  {loading ? 'Memuat…' : 'Muat Profile'}
-                </button>
-              </div>
-            ) : (
-              <>
-                <button
-                  type="button"
-                  onClick={() => setEditingIds(true)}
-                  aria-label="Klik untuk mengubah User ID dan Server ID"
-                  style={{ ...text(730.454834, 207.487152, 610, 0.447188, { color: '#b6dff5', border: 0, padding: 0, background: 'transparent', cursor: 'pointer', textAlign: 'left' }) }}
-                >
-                  ID: {p?.userId ?? (userId || '*********')} ({p?.zoneId ?? (zoneId || '****')})
-                </button>
-                <button
-                  type="button"
-                  onClick={() => { void onRead(); }}
-                  disabled={loading}
-                  aria-label="Muat profil dari API MLBB"
-                  style={{
-                    ...text(943, 207.487152, 330, 0.447188, {
-                      position: 'relative',
-                      zIndex: 1,
-                      color: '#071b2b',
-                      fontSize: 54,
-                      fontWeight: 800,
-                      textAlign: 'center',
-                      padding: '15px 24px',
-                      border: '2px solid rgba(182,223,245,.9)',
-                      borderRadius: 14,
-                      background: loading ? '#8da7b5' : 'linear-gradient(180deg,#9ee7ff,#48b9ed)',
-                      cursor: loading ? 'wait' : 'pointer',
-                      opacity: loading ? 0.8 : 1,
-                    }),
-                  }}
-                >
-                  {loading ? 'Memuat…' : 'Muat Profile'}
-                </button>
-              </>
-            )}
-            {error && (
-              <div style={{ ...text(970, 275, 900, 0.447188, { color: '#ffb4b4', fontSize: 34, whiteSpace: 'normal', textAlign: 'center' }) }}>
-                {error}
-              </div>
-            )}
             <div style={text(791.16272, 257.430267, 512, 0.527344, { color: '#b6dff5' })}>{level}</div>
             <div
               style={text(929.55426, 156.117538, 1200, 0.474513, {
@@ -320,6 +226,78 @@ export default function MlbbProfileHeader({
               {nickname}
             </div>
           </div>
+
+          {/* Kontrol ID/Server berada di kanvas utama agar transform grup profil tidak menggeser area sentuh. */}
+          <div
+            style={{
+              position: 'absolute',
+              left: 180,
+              top: 177,
+              zIndex: 50,
+              display: 'flex',
+              alignItems: 'center',
+              gap: 12,
+              whiteSpace: 'nowrap',
+              pointerEvents: 'auto',
+              fontFamily: FONT,
+              color: '#b6dff5',
+              fontSize: 42,
+            }}
+          >
+            {editingIds ? (
+              <>
+                <label style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                  ID
+                  <input
+                    aria-label="User ID MLBB"
+                    type="text"
+                    inputMode="numeric"
+                    autoComplete="off"
+                    value={userId}
+                    onChange={(event) => onUserIdChange(event.target.value.replace(/\\D/g, ''))}
+                    placeholder="User ID"
+                    style={{ width: 270, height: 64, boxSizing: 'border-box', border: '2px solid rgba(182,223,245,.85)', borderRadius: 10, background: 'rgba(5,18,35,.96)', color: '#f8fdff', padding: '0 12px', fontFamily: FONT, fontSize: 38, outline: 'none', pointerEvents: 'auto', touchAction: 'manipulation' }}
+                  />
+                </label>
+                <label style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                  Server
+                  <input
+                    aria-label="Server ID MLBB"
+                    type="text"
+                    inputMode="numeric"
+                    autoComplete="off"
+                    value={zoneId}
+                    onChange={(event) => onZoneIdChange(event.target.value.replace(/\\D/g, ''))}
+                    placeholder="Server ID"
+                    style={{ width: 170, height: 64, boxSizing: 'border-box', border: '2px solid rgba(182,223,245,.85)', borderRadius: 10, background: 'rgba(5,18,35,.96)', color: '#f8fdff', padding: '0 12px', fontFamily: FONT, fontSize: 38, outline: 'none', pointerEvents: 'auto', touchAction: 'manipulation' }}
+                  />
+                </label>
+              </>
+            ) : (
+              <button
+                type="button"
+                onClick={() => setEditingIds(true)}
+                aria-label="Klik untuk mengubah User ID dan Server ID"
+                style={{ border: 0, padding: 0, background: 'transparent', color: '#b6dff5', font: 'inherit', cursor: 'pointer', textAlign: 'left', pointerEvents: 'auto', touchAction: 'manipulation' }}
+              >
+                ID: {gameId} ({displayZoneId})
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => { void onRead(); setEditingIds(false); }}
+              disabled={loading}
+              aria-label="Muat profil dari API MLBB"
+              style={{ flex: '0 0 auto', border: '2px solid rgba(182,223,245,.9)', borderRadius: 10, padding: '10px 18px', color: '#071b2b', background: loading ? '#8da7b5' : 'linear-gradient(180deg,#9ee7ff,#48b9ed)', fontFamily: FONT, fontSize: 38, fontWeight: 800, lineHeight: 1, cursor: loading ? 'wait' : 'pointer', pointerEvents: 'auto', touchAction: 'manipulation', opacity: loading ? 0.8 : 1 }}
+            >
+              {loading ? 'Memuat…' : 'Muat Profile'}
+            </button>
+          </div>
+          {error && (
+            <div style={{ position: 'absolute', left: 180, top: 240, zIndex: 50, color: '#ffb4b4', fontFamily: FONT, fontSize: 30, maxWidth: 1100, whiteSpace: 'normal' }}>
+              {error}
+            </div>
+          )}
 
           {/* ikon level (tidak ada di XML, posisi dari screenshot) */}
           <div style={shape(94, 265, 330, 330)}>
