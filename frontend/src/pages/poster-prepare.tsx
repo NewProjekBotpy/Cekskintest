@@ -22,7 +22,7 @@ import { getSkinTagImage } from '@/lib/skin-tags';
 import { loadDraft, saveDraft } from '@/lib/mlbb-session';
 import { fetchMlbbProfile } from '@/lib/mlbb-stalk';
 import type { MlbbStalkResponse } from '@/lib/mlbb-stalk';
-import { matchSkins, recognizeImages } from '@/lib/skin-ocr';
+import { composeScreenshotSheet, matchSkins, recognizeCombinedImage } from '@/lib/skin-ocr';
 import { GOLD_PALETTE, canvasToPng, makePalette, renderPoster } from '@/lib/poster-render';
 import type { Palette, PosterSkin } from '@/lib/poster-render';
 
@@ -94,6 +94,9 @@ export default function PreparePage() {
   const [catalog, setCatalog] = useState<Skin[]>(localSkins);
   const [catalogStatus, setCatalogStatus] = useState<'loading' | 'live' | 'fallback'>('loading');
   const [scanning, setScanning] = useState(false);
+  const [combinedFile, setCombinedFile] = useState<File | null>(null);
+  const [combinedPreviewUrl, setCombinedPreviewUrl] = useState('');
+  const [preparingPreview, setPreparingPreview] = useState(false);
   const [dragging, setDragging] = useState(false);
   const [frameId, setFrameId] = useState(() => initialDraft && FRAMES.some((frame) => frame.id === initialDraft.frameId) ? initialDraft.frameId : FRAMES[0].id);
   const [manualHero, setManualHero] = useState('');
@@ -115,6 +118,40 @@ export default function PreparePage() {
 
   // Bersihkan object URL saat halaman ditutup.
   useEffect(() => () => shotsRef.current.forEach((s) => URL.revokeObjectURL(s.url)), []);
+
+  // Buat satu contact sheet untuk ditinjau. OCR baru boleh berjalan setelah
+  // pengguna mengonfirmasi file gabungan yang persis sama dengan preview.
+  const shotIdsKey = shots.map((shot) => shot.id).join('|');
+  useEffect(() => {
+    let cancelled = false;
+    let previewUrl = '';
+    setCombinedFile(null);
+    setCombinedPreviewUrl('');
+    if (!shots.length) {
+      setPreparingPreview(false);
+      return;
+    }
+    setPreparingPreview(true);
+    composeScreenshotSheet(shots.map((shot) => shot.file))
+      .then((file) => {
+        if (cancelled) return;
+        previewUrl = URL.createObjectURL(file);
+        setCombinedFile(file);
+        setCombinedPreviewUrl(previewUrl);
+      })
+      .catch((error) => {
+        if (!cancelled) setNotice(error instanceof Error ? error.message : 'Gagal membuat preview gabungan.');
+      })
+      .finally(() => {
+        if (!cancelled) setPreparingPreview(false);
+      });
+    return () => {
+      cancelled = true;
+      if (previewUrl) URL.revokeObjectURL(previewUrl);
+    };
+  // File berubah hanya saat screenshot ditambah atau dihapus, bukan saat progres OCR berubah.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [shotIdsKey]);
 
   // Ambil katalog penuh dari MLBBDex; sampel lokal hanya fallback bila API gagal.
   useEffect(() => {
@@ -158,6 +195,7 @@ export default function PreparePage() {
   /* ---------------- upload ---------------- */
 
   const addFiles = (list: FileList | File[]) => {
+    if (scanning) return;
     const allowedTypes = new Set(['image/png', 'image/jpeg', 'image/webp']);
     const candidates = Array.from(list);
     const images = candidates.filter((file) => allowedTypes.has(file.type));
@@ -211,58 +249,43 @@ export default function PreparePage() {
   /* ---------------- OCR ---------------- */
 
   const runScan = async () => {
-    const queue = shots.filter((s) => s.status === 'menunggu' || s.status === 'gagal');
-    if (!queue.length || scanning) return;
+    if (!shots.length || !combinedFile || scanning || preparingPreview) return;
     if (catalogStatus !== 'live') {
-      setNotice(catalogStatus === 'loading' ? 'Tunggu sampai katalog skin lengkap selesai dimuat sebelum memindai.' : 'Katalog lengkap gagal dimuat. Muat ulang halaman dan pastikan koneksi ke MLBBDex tersedia; pemindaian dihentikan agar hasil tidak hanya memakai 6 skin contoh.');
+      setNotice(catalogStatus === 'loading' ? 'Tunggu sampai katalog skin lengkap selesai dimuat sebelum memindai.' : 'Katalog lengkap gagal dimuat. Muat ulang halaman dan pastikan koneksi ke MLBBDex tersedia; pemindaian dihentikan agar hasil tidak hanya memakai skin contoh.');
       return;
     }
     setScanning(true);
     setNotice('');
-    setShots((prev) => prev.map((s) => (queue.some((q) => q.id === s.id) ? { ...s, status: 'menunggu', progress: 0 } : s)));
+    setShots((prev) => prev.map((shot) => ({ ...shot, status: 'menunggu', progress: 0 })));
     try {
-      await recognizeImages(
-        queue.map((s) => ({ id: s.id, file: s.file })),
-        (_id, progress) => setShots((prev) => prev.map((s) => (
-          queue.some((item) => item.id === s.id)
-            ? { ...s, status: 'membaca', progress }
-            : s
-        ))),
-        (_id, text) => {
-          if (text === null) {
-            setShots((prev) => prev.map((s) => (
-              queue.some((item) => item.id === s.id) ? { ...s, status: 'gagal' } : s
-            )));
-            return;
-          }
-
-          // Seluruh screenshot sudah menjadi satu gambar; cocokkan hasil OCR satu kali.
-          const result = matchSkins(text, catalog);
-          setShots((prev) => prev.map((s) => (
-            queue.some((item) => item.id === s.id) ? { ...s, status: 'selesai', progress: 1 } : s
-          )));
-          setOwned((prev) => {
-            const known = new Set(prev.map((p) => p.key));
-            const added = result.matches
-              .filter((m) => !known.has(m.id))
-              .map<OwnedSkin>((m) => ({
-                key: m.id,
-                heroName: m.heroName,
-                skinName: m.skinName,
-                rarity: m.rarity,
-                tag: m.tag,
-                imageUrl: m.imageUrl,
-                source: 'ocr',
-                // OCR hanya menghasilkan kandidat; pengguna harus mengonfirmasi sendiri.
-                checked: false,
-              }));
-            return added.length ? [...prev, ...added] : prev;
-          });
-        },
-      );
+      // OCR menerima satu file saja: contact sheet yang sudah dilihat dan dikonfirmasi.
+      const text = await recognizeCombinedImage(combinedFile, (progress) => {
+        setShots((prev) => prev.map((shot) => ({ ...shot, status: 'membaca', progress })));
+      });
+      const result = matchSkins(text, catalog);
+      setShots((prev) => prev.map((shot) => ({ ...shot, status: 'selesai', progress: 1 })));
+      setOwned((prev) => {
+        const known = new Set(prev.map((item) => item.key));
+        const added = result.matches
+          .filter((match) => !known.has(match.id))
+          .map<OwnedSkin>((match) => ({
+            key: match.id,
+            heroName: match.heroName,
+            skinName: match.skinName,
+            rarity: match.rarity,
+            tag: match.tag,
+            imageUrl: match.imageUrl,
+            source: 'ocr',
+            checked: false,
+          }));
+        return added.length ? [...prev, ...added] : prev;
+      });
+      setNotice(result.matches.length
+        ? `Selesai. OCR membaca satu gambar gabungan dan menemukan ${result.matches.length} kandidat skin. Periksa lalu konfirmasi pilihanmu.`
+        : 'OCR selesai, tetapi belum menemukan pasangan nama hero dan skin. Coba screenshot yang lebih jelas.');
     } catch {
-      setNotice('Pembaca teks gagal dimuat. Periksa koneksi internet lalu coba lagi.');
-      setShots((prev) => prev.map((s) => (s.status === 'membaca' || s.status === 'menunggu' ? { ...s, status: 'gagal' } : s)));
+      setNotice('Pembaca teks gagal. Periksa koneksi internet lalu coba lagi.');
+      setShots((prev) => prev.map((shot) => ({ ...shot, status: 'gagal' })));
     } finally {
       setScanning(false);
     }
@@ -443,36 +466,53 @@ export default function PreparePage() {
           </label>
 
           {shots.length > 0 && (
-            <ul className="mt-5 grid grid-cols-3 gap-3 sm:grid-cols-4 md:grid-cols-6">
-              {shots.map((shot) => (
-                <li key={shot.id} className="relative aspect-[.6] overflow-hidden rounded-[14px] border-2 border-[#005b2e] bg-[#141414]">
-                  <img src={shot.url} alt={`Screenshot ${shot.file.name}`} className="h-full w-full object-cover" />
-                  <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 to-transparent p-1.5 text-[9px] font-bold">
-                    {shot.status === 'selesai' && <span className="flex items-center gap-1 text-[#26d45f]"><Check size={11} /> Terbaca</span>}
-                    {shot.status === 'membaca' && <span className="flex items-center gap-1"><Loader2 size={11} className="animate-spin" /> {Math.round(shot.progress * 100)}%</span>}
-                    {shot.status === 'menunggu' && <span className="text-[#b3b3b3]">Menunggu</span>}
-                    {shot.status === 'gagal' && <span className="text-[#ef4444]">Gagal</span>}
+            <div className="mt-5 space-y-4">
+              <div className="rounded-[18px] border border-[#005b2e] bg-[#141414] p-3">
+                <div className="mb-2 flex items-center justify-between gap-3">
+                  <div>
+                    <p className="text-sm font-bold">Preview gabungan</p>
+                    <p className="text-[11px] text-[#8c8c8c]">{shots.length} screenshot · satu gambar untuk OCR</p>
                   </div>
-                  <button type="button" onClick={() => removeShot(shot.id)} disabled={scanning} aria-label="Hapus screenshot" className="absolute right-1 top-1 grid h-6 w-6 place-items-center rounded-full bg-black/70 hover:bg-[#ef4444] disabled:opacity-40">
-                    <X size={13} />
-                  </button>
-                </li>
-              ))}
-            </ul>
+                  {preparingPreview ? <Loader2 size={18} className="animate-spin text-[#26d45f]" /> : combinedFile ? <Check size={18} className="text-[#26d45f]" /> : <span className="text-xs text-[#ef7777]">Gagal</span>}
+                </div>
+                {combinedPreviewUrl ? (
+                  <div className="max-h-[65vh] overflow-auto rounded-xl bg-black/40 p-2">
+                    <img src={combinedPreviewUrl} alt="Preview seluruh screenshot yang telah digabung" className="mx-auto h-auto w-full max-w-[520px] object-contain" />
+                  </div>
+                ) : (
+                  <div className="grid min-h-32 place-items-center rounded-xl bg-black/30 text-xs text-[#8c8c8c]">
+                    {preparingPreview ? 'Menyusun seluruh screenshot…' : 'Preview gabungan belum tersedia.'}
+                  </div>
+                )}
+                <p className="mt-2 text-[10px] leading-4 text-[#8c8c8c]">Periksa apakah semua screenshot terlihat dan urutannya benar. Hapus gambar yang keliru sebelum konfirmasi.</p>
+              </div>
+
+              <ul className="grid grid-cols-4 gap-2 sm:grid-cols-6 md:grid-cols-8">
+                {shots.map((shot, index) => (
+                  <li key={shot.id} className="relative aspect-[.6] overflow-hidden rounded-lg border border-[#005b2e] bg-[#141414]">
+                    <img src={shot.url} alt={`Screenshot ${index + 1}`} className="h-full w-full object-cover" />
+                    <span className="absolute left-1 top-1 rounded bg-black/75 px-1.5 py-0.5 text-[9px] font-bold">{index + 1}</span>
+                    <button type="button" onClick={() => removeShot(shot.id)} disabled={scanning} aria-label={`Hapus screenshot ${index + 1}`} className="absolute right-1 top-1 grid h-6 w-6 place-items-center rounded-full bg-black/80 hover:bg-[#ef4444] disabled:opacity-40">
+                      <X size={13} />
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </div>
           )}
 
           <div className="mt-5 flex flex-wrap items-center gap-3">
             <button
               type="button"
               onClick={runScan}
-              disabled={!pendingShots.length || scanning || catalogStatus !== 'live'}
+              disabled={!shots.length || !combinedFile || preparingPreview || scanning || catalogStatus !== 'live'}
               className="inline-flex items-center gap-2 rounded-[14px] border-2 border-[#005b2e] bg-[#26d45f] px-5 py-3.5 text-sm font-bold text-[#0a0a0a] shadow-[4px_4px_0_#005b2e] transition hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-[2px_2px_0_#005b2e] disabled:cursor-not-allowed disabled:opacity-50"
               data-testid="button-scan"
             >
-              {scanning ? <Loader2 size={16} className="animate-spin" /> : <ScanText size={16} />}
-              {scanning ? 'Membaca teks…' : catalogStatus === 'loading' ? 'Menunggu katalog…' : catalogStatus === 'fallback' ? 'Katalog gagal dimuat' : `Baca skin dari gambar${pendingShots.length ? ` (${pendingShots.length})` : ''}`}
+              {scanning || preparingPreview ? <Loader2 size={16} className="animate-spin" /> : <ScanText size={16} />}
+              {scanning ? 'Membaca gambar gabungan…' : preparingPreview ? 'Menyusun preview…' : catalogStatus === 'loading' ? 'Menunggu katalog…' : catalogStatus === 'fallback' ? 'Katalog gagal dimuat' : 'Konfirmasi & baca OCR'}
             </button>
-            <span className="flex items-center gap-2 text-[11px] text-[#8c8c8c]"><LockKeyhole size={13} /> Gambar diproses di browsermu, tidak diunggah; data bahasa OCR diunduh dari CDN saat pertama dipakai.</span>
+            <span className="flex items-center gap-2 text-[11px] text-[#8c8c8c]"><LockKeyhole size={13} /> Hanya satu gambar gabungan yang dikirim ke OCR. Semua gambar tetap diproses di browser dan tidak diunggah ke server.</span>
           </div>
           {notice && <p role="status" className="mt-3 text-xs font-bold text-[#f6a00c]">{notice}</p>}
         </section>
