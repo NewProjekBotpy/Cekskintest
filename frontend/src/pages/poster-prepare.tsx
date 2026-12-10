@@ -867,35 +867,12 @@ function ProfileCard({ profile, skinCount }: { profile: MlbbStalkResponse | null
 
   return (
     <section className="mt-4 overflow-hidden rounded-[22px] border border-[#2d4539] bg-[#0d1212] shadow-[0_18px_55px_rgba(0,0,0,.3)]" aria-label="Rincian profil akun MLBB">
-      <div className="relative isolate overflow-hidden border-b border-[#365b48] bg-[radial-gradient(ellipse_at_12%_0%,rgba(38,212,95,.20),transparent_48%),linear-gradient(115deg,#103f30_0%,#10271f_58%,#111b1a_100%)] px-4 py-5 sm:px-6 sm:py-6">
-        <div className="pointer-events-none absolute -right-10 -top-16 h-48 w-48 rounded-full border border-white/[0.06] sm:h-60 sm:w-60" />
-        <div className="pointer-events-none absolute -right-2 -top-8 h-36 w-36 rounded-full border border-white/[0.05] sm:h-44 sm:w-44" />
-        <div className="relative flex min-w-0 items-center gap-3.5 sm:gap-5">
-          <div className="grid h-[68px] w-[68px] shrink-0 place-items-center overflow-hidden rounded-[19px] border border-[#d9b56a]/80 bg-[#071c19] p-1 shadow-[0_8px_24px_rgba(0,0,0,.28)] sm:h-[88px] sm:w-[88px]">
-            <img src="/poster/avatar-default.svg" alt="Emblem avatar akun" className="h-full w-full rounded-[14px] object-cover" />
-          </div>
-          <div className="min-w-0 flex-1">
-            <div className="mb-1.5 flex flex-wrap items-center gap-2">
-              <span className="text-[9px] font-bold uppercase tracking-[.18em] text-[#8ee7ad]">Mobile Legends · Account</span>
-              {p && <span className="rounded-full border border-[#d9b56a]/35 bg-[#d9b56a]/10 px-2 py-0.5 text-[9px] font-bold text-[#f1d69e]">DATA DARI API</span>}
-            </div>
-            <h3 className="break-words text-xl font-black leading-tight tracking-[-.035em] text-white sm:text-2xl">{p?.nickname ?? 'Profil Pemain'}</h3>
-            <p className="mt-1.5 break-words font-mono text-[10px] leading-relaxed text-[#d1e1d7]/80 sm:text-xs">
-              {p ? 'ID ' + p.userId + ' · ' + p.zoneId + ' · ' + p.region.display : 'IDENTITAS AKUN MOBILE LEGENDS'}
-            </p>
-            <div className="mt-2 flex flex-wrap items-center gap-2">
-              {p ? (
-                <>
-                  <span className="rounded-md border border-white/10 bg-black/20 px-2 py-1 text-[10px] font-semibold text-[#e3eee7]">{p.level.display}</span>
-                  <span className="rounded-md border border-[#26d45f]/20 bg-[#26d45f]/10 px-2 py-1 text-[10px] font-semibold text-[#75e39a]">Rank {p.rankSekarang.display}</span>
-                </>
-              ) : (
-                <span className="text-[10px] text-[#a9bbb0]">Masukkan ID akun untuk menampilkan data lengkap.</span>
-              )}
-            </div>
-            {p?.bio && <p className="mt-2 line-clamp-2 text-xs italic text-[#e8d4a2]">{p.bio}</p>}
-          </div>
+      <div className="flex items-center justify-between gap-3 border-b border-[#365b48] bg-gradient-to-r from-[#103f30] via-[#10271f] to-[#111b1a] px-4 py-3 sm:px-6">
+        <div className="flex min-w-0 items-center gap-2.5">
+          <span className="h-2 w-2 shrink-0 rounded-full bg-[#55dc83] shadow-[0_0_10px_rgba(85,220,131,.7)]" />
+          <h3 className="truncate text-[10px] font-extrabold tracking-[.16em] text-[#e5f4e9] sm:text-xs">DATA & STATISTIK AKUN</h3>
         </div>
+        <span className="shrink-0 text-[9px] font-semibold tracking-[.12em] text-[#83b99a]">NXE SKINPOST</span>
       </div>
 
       {!p || !c || !st ? (
