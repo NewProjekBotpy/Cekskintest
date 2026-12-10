@@ -113,11 +113,17 @@ export default function MlbbProfileHeader({
   const nickname = p?.nickname ?? 'Faxml Store';
   const gameId = p?.userId ?? (userId || 192303771);
   const displayZoneId = p?.zoneId ?? (zoneId || 2005);
-  const level = String(p?.level.display ?? '').match(/\d+/)?.[0] ?? '110';
-  const starsNow = String(p?.rankSekarang.stars ?? 520);
-  const starsTop = String(p?.rankTertinggi.stars ?? 520);
-  const matches = (career?.totalMatch ?? 423).toLocaleString('id-ID');
-  const winRate = `${Number(career?.winRate ?? 62.88).toFixed(2)}%`;
+  const level = p
+    ? String(p.level?.display ?? '').match(/\d+/)?.[0] ?? '—'
+    : '110';
+  const starsNow = p ? (p.rankSekarang?.stars == null ? '—' : String(p.rankSekarang.stars)) : '520';
+  const starsTop = p ? (p.rankTertinggi?.stars == null ? '—' : String(p.rankTertinggi.stars)) : '520';
+  const matches = career
+    ? (career.totalMatch == null ? '—' : career.totalMatch.toLocaleString('id-ID'))
+    : '423';
+  const winRate = career
+    ? (career.winRate == null ? '—' : `${Number(career.winRate).toFixed(2)}%`)
+    : '62.88%';
 
   const wrapRef = useRef<HTMLDivElement>(null);
   const [scale, setScale] = useState(1);
