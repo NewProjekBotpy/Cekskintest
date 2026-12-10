@@ -659,6 +659,37 @@ function ProfileCard({ profile, skinCount }: { profile: MlbbStalkResponse | null
             </dl>
           </section>
           <section>
+            <h4 className="mb-3 text-xs font-extrabold tracking-widest text-[#26d45f]">RINCIAN STATISTIK</h4>
+            <dl className="grid grid-cols-2 gap-2 md:grid-cols-4">
+              {stat('Savage', number(st.multiKill.savage))}
+              {stat('Maniac', number(st.multiKill.maniac))}
+              {stat('Triple kill', number(st.multiKill.triple))}
+              {stat('Double kill', number(st.multiKill.double))}
+              {stat('Legendary', number(st.multiKill.legendary))}
+              {stat('Rata-rata gold', number(st.rataRata.gold))}
+              {stat('Hero damage', number(st.rataRata.heroDmg))}
+              {stat('Damage diterima', number(st.rataRata.taken))}
+              {stat('Turret damage', number(st.rataRata.turret))}
+            </dl>
+          </section>
+          <section>
+            <h4 className="mb-3 text-xs font-extrabold tracking-widest text-[#26d45f]">RINCIAN KOLEKSI</h4>
+            <dl className="grid grid-cols-2 gap-2 md:grid-cols-4">
+              {stat('Skin dalam pertandingan', number(c.rincianKoleksi.koleksiDalamPertandingan))}
+              {stat('Skin luar pertandingan', number(c.rincianKoleksi.koleksiLuarPertandingan))}
+              {stat('Skin koleksi', number(c.rincianKoleksi.koleksiSkin))}
+              {stat('Poin skin', number(c.collector.skinPoints))}
+              {stat('Poin kosmetik', number(c.collector.cosmeticPoints))}
+              {stat('Level skin', number(c.collector.skinLevel))}
+              {stat('Hero set lengkap', number(c.collector.heroSetLengkap))}
+              {stat('Seri skin lengkap', number(c.collector.skinSeriesLengkap))}
+            </dl>
+            <h5 className="mb-2 mt-4 text-[10px] font-bold uppercase tracking-wider text-[#8c8c8c]">Tier skin</h5>
+            <dl className="grid grid-cols-3 gap-2 md:grid-cols-7">
+              {Object.entries(c.tierSkin).map(([tier, count]) => stat(tier, number(count)))}
+            </dl>
+          </section>
+          <section>
             <h4 className="mb-3 text-xs font-extrabold tracking-widest text-[#26d45f]">SOSIAL</h4>
             <dl className="grid grid-cols-2 gap-2 md:grid-cols-5">
               {stat('Followers', number(p.sosial.followers))}
