@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import type { MlbbStalkResponse } from '@/lib/mlbb-stalk';
 
 type Props = {
@@ -121,7 +121,21 @@ export default function MlbbProfileHeader({
   const winRate = `${Number(career?.winRate ?? 62.88).toFixed(2)}%`;
 
   const wrapRef = useRef<HTMLDivElement>(null);
+  const controlsRef = useRef<HTMLDivElement>(null);
   const [scale, setScale] = useState(1);
+
+  // Saat sedang mengedit, sentuhan/klik di luar baris kontrol menutup mode edit.
+  useEffect(() => {
+    if (!editingIds) return;
+    const closeOnOutsidePointer = (event: PointerEvent) => {
+      const target = event.target;
+      if (target instanceof Node && !controlsRef.current?.contains(target)) {
+        setEditingIds(false);
+      }
+    };
+    document.addEventListener('pointerdown', closeOnOutsidePointer, true);
+    return () => document.removeEventListener('pointerdown', closeOnOutsidePointer, true);
+  }, [editingIds]);
 
   // Skala kanvas 1920x1080 mengikuti lebar kartu
   useLayoutEffect(() => {
@@ -227,98 +241,78 @@ export default function MlbbProfileHeader({
             </div>
           </div>
 
-          {/* Kontrol ID/Server memakai koordinat hasil pemetaan persis dari grup profil asli. */}
-          {editingIds ? (
-            <div
-              style={{
-                position: 'absolute',
-                left: 166.98,
-                top: 177.48,
-                transform: 'translateY(-50%)',
-                zIndex: 50,
-                display: 'flex',
-                alignItems: 'center',
-                gap: 12,
-                whiteSpace: 'nowrap',
-                pointerEvents: 'auto',
-                fontFamily: FONT,
-                color: '#b6dff5',
-                fontSize: 28,
-              }}
-            >
-              <label style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                ID
-                <input
-                  aria-label="User ID MLBB"
-                  type="text"
-                  inputMode="numeric"
-                  autoComplete="off"
-                  value={userId}
-                  onChange={(event) => onUserIdChange(event.target.value.replace(/\D/g, ''))}
-                  placeholder="User ID"
-                  style={{ width: 280, height: 76, boxSizing: 'border-box', border: '2px solid rgba(182,223,245,.85)', borderRadius: 10, background: 'rgba(5,18,35,.96)', color: '#f8fdff', padding: '0 10px', fontFamily: FONT, fontSize: 30, outline: 'none', pointerEvents: 'auto', touchAction: 'manipulation' }}
-                />
-              </label>
-              <label style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                Server
-                <input
-                  aria-label="Server ID MLBB"
-                  type="text"
-                  inputMode="numeric"
-                  autoComplete="off"
-                  value={zoneId}
-                  onChange={(event) => onZoneIdChange(event.target.value.replace(/\D/g, ''))}
-                  placeholder="Server ID"
-                  style={{ width: 170, height: 76, boxSizing: 'border-box', border: '2px solid rgba(182,223,245,.85)', borderRadius: 10, background: 'rgba(5,18,35,.96)', color: '#f8fdff', padding: '0 10px', fontFamily: FONT, fontSize: 30, outline: 'none', pointerEvents: 'auto', touchAction: 'manipulation' }}
-                />
-              </label>
-              <button
-                type="button"
-                onClick={() => { void onRead(); setEditingIds(false); }}
-                disabled={loading}
-                aria-label="Muat profil dari API MLBB"
-                style={{ flex: '0 0 auto', border: '2px solid rgba(182,223,245,.9)', borderRadius: 10, padding: '10px 16px', color: '#071b2b', background: loading ? '#8da7b5' : 'linear-gradient(180deg,#9ee7ff,#48b9ed)', fontFamily: FONT, fontSize: 30, fontWeight: 800, lineHeight: 1, cursor: loading ? 'wait' : 'pointer', pointerEvents: 'auto', touchAction: 'manipulation', opacity: loading ? 0.8 : 1 }}
-              >
-                {loading ? 'Memuat…' : 'Muat Profile'}
-              </button>
-            </div>
-          ) : (
-            <>
+          {/* Kontrol ID/Server: koordinat kanvas dan tipografi diselaraskan dengan desain asli. */}
+          <div
+            ref={controlsRef}
+            data-profile-id-controls
+            style={{
+              position: 'absolute',
+              left: 122,
+              top: 177,
+              transform: 'translateY(-50%)',
+              zIndex: 50,
+              display: 'flex',
+              alignItems: 'center',
+              gap: 18,
+              whiteSpace: 'nowrap',
+              pointerEvents: 'auto',
+              fontFamily: FONT,
+              color: '#b6dff5',
+              fontSize: 60,
+              lineHeight: 1,
+            }}
+          >
+            {editingIds ? (
+              <>
+                <label style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 48 }}>
+                  ID
+                  <input
+                    aria-label="User ID MLBB"
+                    type="text"
+                    inputMode="numeric"
+                    autoComplete="off"
+                    value={userId}
+                    onChange={(event) => onUserIdChange(event.target.value.replace(/\D/g, ''))}
+                    placeholder="User ID"
+                    style={{ width: 330, height: 76, boxSizing: 'border-box', border: '2px solid rgba(182,223,245,.85)', borderRadius: 10, background: 'rgba(5,18,35,.96)', color: '#f8fdff', padding: '0 12px', fontFamily: FONT, fontSize: 44, lineHeight: 1, outline: 'none', pointerEvents: 'auto', touchAction: 'manipulation' }}
+                  />
+                </label>
+                <label style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 48 }}>
+                  Server
+                  <input
+                    aria-label="Server ID MLBB"
+                    type="text"
+                    inputMode="numeric"
+                    autoComplete="off"
+                    value={zoneId}
+                    onChange={(event) => onZoneIdChange(event.target.value.replace(/\D/g, ''))}
+                    placeholder="Server ID"
+                    style={{ width: 190, height: 76, boxSizing: 'border-box', border: '2px solid rgba(182,223,245,.85)', borderRadius: 10, background: 'rgba(5,18,35,.96)', color: '#f8fdff', padding: '0 12px', fontFamily: FONT, fontSize: 44, lineHeight: 1, outline: 'none', pointerEvents: 'auto', touchAction: 'manipulation' }}
+                  />
+                </label>
+              </>
+            ) : (
               <button
                 type="button"
                 onClick={() => setEditingIds(true)}
                 aria-label="Klik untuk mengubah User ID dan Server ID"
-                style={{ ...text(303.565032, 177.478305, 610, 0.447188, { color: '#b6dff5', border: 0, padding: 0, background: 'transparent', cursor: 'pointer', textAlign: 'left', zIndex: 50, pointerEvents: 'auto' }) }}
+                style={{ border: 0, padding: 0, background: 'transparent', color: '#b6dff5', font: 'inherit', cursor: 'pointer', textAlign: 'left', pointerEvents: 'auto', touchAction: 'manipulation' }}
               >
                 ID: {gameId} ({displayZoneId})
               </button>
-              <button
-                type="button"
-                onClick={() => { void onRead(); }}
-                disabled={loading}
-                aria-label="Muat profil dari API MLBB"
-                style={{
-                  ...text(680.909005, 177.478305, 330, 0.447188, {
-                    zIndex: 50,
-                    color: '#071b2b',
-                    fontSize: 54,
-                    fontWeight: 800,
-                    textAlign: 'center',
-                    padding: '15px 24px',
-                    border: '2px solid rgba(182,223,245,.9)',
-                    borderRadius: 14,
-                    background: loading ? '#8da7b5' : 'linear-gradient(180deg,#9ee7ff,#48b9ed)',
-                    cursor: loading ? 'wait' : 'pointer',
-                    opacity: loading ? 0.8 : 1,
-                  }),
-                }}
-              >
-                {loading ? 'Memuat…' : 'Muat Profile'}
-              </button>
-            </>
-          )}
+            )}
+            <button
+              type="button"
+              onClick={() => { void onRead(); setEditingIds(false); }}
+              disabled={loading}
+              aria-label="Muat profil dari API MLBB"
+              style={{ flex: '0 0 auto', border: '2px solid rgba(182,223,245,.9)', borderRadius: 10, padding: '10px 16px', color: '#071b2b', background: loading ? '#8da7b5' : 'linear-gradient(180deg,#9ee7ff,#48b9ed)', fontFamily: FONT, fontSize: 38, fontWeight: 800, lineHeight: 1, cursor: loading ? 'wait' : 'pointer', pointerEvents: 'auto', touchAction: 'manipulation', opacity: loading ? 0.8 : 1 }}
+            >
+              {loading ? 'Memuat…' : 'Muat Profile'}
+            </button>
+          </div>
           {error && (
-            <div style={{ position: 'absolute', left: 166.98, top: 230, zIndex: 50, color: '#ffb4b4', fontFamily: FONT, fontSize: 28, maxWidth: 1100, whiteSpace: 'normal' }}>
+            <div style={{ position: 'absolute', left: 122, top: 230, zIndex: 50, color: '#ffb4b4', fontFamily: FONT, fontSize: 28, maxWidth: 1100, whiteSpace: 'normal' }}>
               {error}
             </div>
           )}
