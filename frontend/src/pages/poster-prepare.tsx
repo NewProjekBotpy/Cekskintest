@@ -634,7 +634,7 @@ export default function PreparePage() {
                             title={`Hapus screenshot ${index + 1}`}
                             style={{
                               left: `calc(${((tile.x + tile.width) / combinedLayout.width) * 100}% - 30px)`,
-                              top: `calc(${(tile.y / combinedLayout.height) * 100}% + 4px)`,
+                              top: `calc(${(tile.y / combinedLayout.height) * 100}% + 1px)`,
                               clipPath: "polygon(100% 0, 100% 100%, 0 0)",
                             }}
                             className="absolute z-10 grid h-[30px] w-[30px] place-items-start justify-items-end border-0 bg-[#b92f35] pr-[4px] pt-[4px] text-white shadow-[0_1px_5px_rgba(0,0,0,.45)] transition-colors duration-150 hover:bg-[#8f2028] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#26d45f] disabled:opacity-40"
