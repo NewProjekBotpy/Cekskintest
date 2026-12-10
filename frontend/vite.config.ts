@@ -29,6 +29,14 @@ export default defineConfig({
     strictPort: true,
     host: '0.0.0.0',
     proxy: {
+      // Match this before the generic backend /api proxy so local development
+      // follows the same same-origin MLBBDex route as production.
+      '/api/mlbbdex': {
+        target: 'https://mlbbdex.com',
+        changeOrigin: true,
+        secure: true,
+        rewrite: (path) => path.replace(/^\/api\/mlbbdex/, '/api/v1'),
+      },
       '/api': {
         target: process.env.API_URL || 'http://127.0.0.1:3000',
         changeOrigin: true,
