@@ -106,20 +106,21 @@ export default function MlbbProfileHeader({
 }: Props) {
   const p = profile?.profil;
   const career = profile?.statistikKarier;
-  const nickname = p?.nickname ?? 'Faxml Store';
-  const gameId = p?.userId ?? (userId || 192303771);
-  const displayZoneId = p?.zoneId ?? (zoneId || 2005);
+  const showDemo = !profile && !userId.trim() && !zoneId.trim();
+  const nickname = p?.nickname ?? (showDemo ? 'Faxml Store' : '—');
+  const gameId = p?.userId ?? userId || (showDemo ? 192303771 : '—');
+  const displayZoneId = p?.zoneId ?? zoneId || (showDemo ? 2005 : '—');
   const level = p
     ? String(p.level?.display ?? '').match(/\d+/)?.[0] ?? '—'
-    : '110';
-  const starsNow = p ? (p.rankSekarang?.stars == null ? '—' : String(p.rankSekarang.stars)) : '520';
-  const starsTop = p ? (p.rankTertinggi?.stars == null ? '—' : String(p.rankTertinggi.stars)) : '520';
+    : showDemo ? '110' : '—';
+  const starsNow = p ? (p.rankSekarang?.stars == null ? '—' : String(p.rankSekarang.stars)) : showDemo ? '520' : '—';
+  const starsTop = p ? (p.rankTertinggi?.stars == null ? '—' : String(p.rankTertinggi.stars)) : showDemo ? '520' : '—';
   const matches = career
     ? (career.totalMatch == null ? '—' : career.totalMatch.toLocaleString('id-ID'))
-    : '423';
+    : showDemo ? '423' : '—';
   const winRate = career
     ? (career.winRate == null ? '—' : `${Number(career.winRate).toFixed(2)}%`)
-    : '62.88%';
+    : showDemo ? '62.88%' : '—';
 
   const wrapRef = useRef<HTMLDivElement>(null);
   const [scale, setScale] = useState(1);
