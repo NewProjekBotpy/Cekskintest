@@ -229,9 +229,9 @@ export default function MlbbProfileHeader({
 
           {/* Profil — embedScene 20004571 (C = 1061, 401) */}
           <div style={{ ...group(890.401367, 521.033081, 1.775359, 1.775359, 1061, 401), zIndex: 10 }}>
-            <div style={text(791.16272, 257.430267, 512, 0.527344, { color: '#b6dff5' })}>{level}</div>
+            <div style={text(721.16272, 257.430267, 512, 0.527344, { color: '#b6dff5' })}>{level}</div>
             <div
-              style={text(1035, 257.430267, 900, 0.527344, {
+              style={text(965, 257.430267, 900, 0.527344, {
                 color: '#b6dff5',
                 fontFamily: FONT,
                 fontWeight: 400,
