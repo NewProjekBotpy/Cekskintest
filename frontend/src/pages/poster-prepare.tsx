@@ -633,12 +633,13 @@ export default function PreparePage() {
                             aria-label={`Hapus screenshot ${index + 1}`}
                             title={`Hapus screenshot ${index + 1}`}
                             style={{
-                              left: `calc(${((tile.x + tile.width) / combinedLayout.width) * 100}% - 26px)`,
-                              top: `calc(${(tile.y / combinedLayout.height) * 100}% + 26px)`,
+                              left: `calc(${((tile.x + tile.width) / combinedLayout.width) * 100}% - 30px)`,
+                              top: `calc(${(tile.y / combinedLayout.height) * 100}% + 4px)`,
+                              clipPath: "polygon(100% 0, 100% 100%, 0 0)",
                             }}
-                            className="absolute z-10 grid h-8 w-8 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border border-[#101411] bg-[#17231b]/95 text-white shadow-[0_2px_10px_rgba(0,0,0,.55)] backdrop-blur-sm transition duration-150 hover:scale-110 hover:bg-[#9f2525] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#26d45f] disabled:opacity-40 sm:h-9 sm:w-9"
+                            className="absolute z-10 grid h-[30px] w-[30px] place-items-start justify-items-end border-0 bg-[#b92f35] pr-[4px] pt-[4px] text-white shadow-[0_1px_5px_rgba(0,0,0,.45)] transition-colors duration-150 hover:bg-[#8f2028] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#26d45f] disabled:opacity-40"
                           >
-                            <Trash2 size={15} strokeWidth={2.4} />
+                            <Trash2 size={11} strokeWidth={2.7} />
                           </button>
                         );
                       })}
