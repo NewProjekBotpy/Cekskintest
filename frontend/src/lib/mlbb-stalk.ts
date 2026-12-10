@@ -34,7 +34,7 @@ export type MlbbStalkResponse = {
 export async function fetchMlbbProfile(userId: string, zoneId: string, signal?: AbortSignal): Promise<MlbbStalkResponse> {
   const id = userId.trim();
   const zone = zoneId.trim();
-  if (!/^\\d+$/.test(id) || !/^\\d+$/.test(zone)) throw new Error('User ID dan Zone ID harus berupa angka.');
+  if (!/^\d+$/.test(id) || !/^\d+$/.test(zone)) throw new Error('User ID dan Zone ID harus berupa angka.');
   const url = new URL('https://api.sansekai.my.id/api/mlbb/stalk');
   url.searchParams.set('userId', id);
   url.searchParams.set('zoneId', zone);
