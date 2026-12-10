@@ -236,7 +236,7 @@ export default function MlbbProfileHeader({
                     aria-label="User ID MLBB"
                     inputMode="numeric"
                     value={userId}
-                    onChange={(event) => onUserIdChange(event.target.value.replace(/\\D/g, ''))}
+                    onChange={(event) => onUserIdChange(event.target.value.replace(/\D/g, ''))}
                     placeholder="User ID"
                     style={{ width: 340, height: 72, boxSizing: 'border-box', border: '2px solid rgba(182,223,245,.75)', borderRadius: 12, background: 'rgba(5,18,35,.88)', color: '#f8fdff', padding: '0 18px', fontFamily: FONT, fontSize: 34, outline: 'none' }}
                   />
@@ -247,7 +247,7 @@ export default function MlbbProfileHeader({
                     aria-label="Server ID MLBB"
                     inputMode="numeric"
                     value={zoneId}
-                    onChange={(event) => onZoneIdChange(event.target.value.replace(/\\D/g, ''))}
+                    onChange={(event) => onZoneIdChange(event.target.value.replace(/\D/g, ''))}
                     placeholder="Server ID"
                     style={{ width: 250, height: 72, boxSizing: 'border-box', border: '2px solid rgba(182,223,245,.75)', borderRadius: 12, background: 'rgba(5,18,35,.88)', color: '#f8fdff', padding: '0 18px', fontFamily: FONT, fontSize: 34, outline: 'none' }}
                   />
