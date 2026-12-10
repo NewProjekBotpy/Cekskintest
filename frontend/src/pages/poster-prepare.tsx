@@ -499,7 +499,7 @@ export default function PreparePage() {
 
   return (
     <main className="page-grain min-h-[100dvh] bg-[#0a0a0a] text-[#fafafa]">
-      <header className="profile-page-header relative z-10 mx-auto flex max-w-[1100px] items-center justify-between px-5 py-5 md:px-10">
+      <header className="relative z-10 mx-auto flex max-w-[1100px] items-center justify-between px-5 py-5 md:px-10">
         <button type="button" onClick={() => navigate('/')} className="inline-flex items-center gap-2 text-sm font-bold text-[#b3b3b3] transition hover:text-[#26d45f]" data-testid="button-back-home">
           <ArrowLeft size={16} /> Beranda
         </button>
