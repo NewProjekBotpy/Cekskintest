@@ -280,6 +280,12 @@ html { scroll-behavior: smooth; }
 body { background: #0A0A0A; font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
 ::selection { color: #FAFAFA; background: #007A3D; }
 .display-font, .mono-font { font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+
+/* Profile preparation area uses the supplied Ascender Sans family consistently. */
+.profile-page-section .display-font,
+.profile-page-section .mono-font {
+  font-family: 'AscenderSansW01-Regular', 'Ascender Sans W01', Arial, sans-serif !important;
+}
 #root { min-height: 100vh; }
 .nxe-glass { background: rgba(20, 20, 20, 0.82); border: 1px solid rgba(0, 122, 61, 0.3); backdrop-filter: blur(14px); }
 .page-grain { position: relative; isolation: isolate; }
