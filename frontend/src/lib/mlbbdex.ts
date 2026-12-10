@@ -1,6 +1,12 @@
 import type { Skin } from '@workspace/api-client-react';
 
 const API = 'https://mlbbdex.com/api/v1';
+
+class HttpResponseError extends Error {
+  constructor(readonly status: number, url: string) {
+    super(`MLBBDex HTTP ${status} untuk ${url}`);
+  }
+}
 const ASSET_ORIGIN = 'https://mlbbdex.com';
 
 const asRecord = (value: unknown): Record<string, unknown> =>
@@ -58,11 +64,11 @@ async function fetchJson(url: string, signal?: AbortSignal): Promise<unknown> {
         if (!payload || typeof payload !== 'object') throw new Error('Respons MLBBDex bukan JSON objek.');
         return payload;
       }
-      const error = new Error(`MLBBDex HTTP ${response.status} untuk ${url}`);
+      const error = new HttpResponseError(response.status, url);
       if (response.status < 500 && response.status !== 429) throw error;
       lastError = error;
     } catch (error) {
-      if (signal?.aborted || (error instanceof DOMException && error.name === 'AbortError')) throw error;
+      if (signal?.aborted || (error instanceof DOMException && error.name === 'AbortError') || (error instanceof HttpResponseError && error.status < 500 && error.status !== 429)) throw error;
       if (error instanceof SyntaxError) throw new Error('Respons MLBBDex bukan JSON yang valid.');
       lastError = error;
     }
