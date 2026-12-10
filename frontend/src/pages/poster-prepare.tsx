@@ -12,7 +12,6 @@ import {
   LockKeyhole,
   Plus,
   ScanText,
-  UserRound,
   Trash2,
   X,
 } from 'lucide-react';
@@ -844,79 +843,114 @@ function ProfileCard({ profile, skinCount }: { profile: MlbbStalkResponse | null
   const c = profile?.koleksiHeroDanSkin;
   const st = profile?.statistikKarier;
   const number = (value: number) => value.toLocaleString('id-ID');
-  const stat = (label: string, value: string | number) => (
-    <div className="rounded-xl border border-[#303030] bg-[#101010] p-3">
-      <dt className="text-[10px] uppercase tracking-wider text-[#8c8c8c]">{label}</dt>
-      <dd className="mt-1 text-base font-extrabold text-white">{value}</dd>
+
+  const stat = (label: string, value: string | number, featured = false) => (
+    <div className={'min-w-0 rounded-xl border p-3 sm:p-3.5 ' + (featured ? 'border-[#b98e43]/35 bg-[#251e12]' : 'border-white/[0.08] bg-[#111719]')}>
+      <dt className="text-[9px] font-semibold uppercase leading-4 tracking-[.12em] text-[#91a29b] sm:text-[10px]">{label}</dt>
+      <dd className={'mt-1.5 break-words text-[14px] font-extrabold leading-snug sm:text-base ' + (featured ? 'text-[#f2d49a]' : 'text-[#f4f7f5]')}>{value}</dd>
     </div>
   );
+
+  const section = (index: string, title: string, children: ReactNode, note?: string) => (
+    <section className="min-w-0">
+      <div className="mb-3 flex items-center gap-2.5">
+        <span className="grid h-6 w-6 shrink-0 place-items-center rounded-md border border-[#26d45f]/25 bg-[#26d45f]/10 font-mono text-[9px] font-bold text-[#55dc83]">{index}</span>
+        <div className="min-w-0">
+          <h4 className="text-[11px] font-extrabold tracking-[.13em] text-[#e6eee9] sm:text-xs">{title}</h4>
+          {note && <p className="mt-0.5 text-[10px] text-[#728078]">{note}</p>}
+        </div>
+        <div className="ml-auto h-px min-w-4 flex-1 bg-gradient-to-r from-white/10 to-transparent" />
+      </div>
+      {children}
+    </section>
+  );
+
   return (
-    <div className="mt-4 overflow-hidden rounded-[24px] border-2 border-[#005b2e] bg-[#141414] shadow-[5px_5px_0_#005b2e]">
-      <div className="flex items-center gap-4 bg-[#134d37] p-5 md:p-6">
-        <div className="grid h-16 w-16 shrink-0 place-items-center rounded-full border-2 border-[#26d45f] bg-[#0a0a0a] text-[#26d45f] md:h-20 md:w-20"><UserRound size={30} /></div>
-        <div className="min-w-0 flex-1">
-          <h3 className="display-font truncate text-xl font-extrabold tracking-[-.03em] md:text-2xl">{p?.nickname ?? 'Profil Pemain'}</h3>
-          <p className="mono-font mt-1 text-xs text-[#fafafa]/80">{p ? 'ID ' + p.userId + ' · ' + p.zoneId + ' · ' + p.region.display : 'IDENTITAS AKUN MOBILE LEGENDS'}</p>
-          <p className="mt-0.5 text-[11px] text-[#fafafa]/60">{p ? p.level.display : 'Masukkan Game ID dan Zone ID untuk membaca profil.'}</p>
-          {p?.bio && <p className="mt-1 text-xs italic text-[#e8d4a2]">{p.bio}</p>}
+    <section className="mt-4 overflow-hidden rounded-[22px] border border-[#2d4539] bg-[#0d1212] shadow-[0_18px_55px_rgba(0,0,0,.3)]" aria-label="Rincian profil akun MLBB">
+      <div className="relative isolate overflow-hidden border-b border-[#365b48] bg-[radial-gradient(ellipse_at_12%_0%,rgba(38,212,95,.20),transparent_48%),linear-gradient(115deg,#103f30_0%,#10271f_58%,#111b1a_100%)] px-4 py-5 sm:px-6 sm:py-6">
+        <div className="pointer-events-none absolute -right-10 -top-16 h-48 w-48 rounded-full border border-white/[0.06] sm:h-60 sm:w-60" />
+        <div className="pointer-events-none absolute -right-2 -top-8 h-36 w-36 rounded-full border border-white/[0.05] sm:h-44 sm:w-44" />
+        <div className="relative flex min-w-0 items-center gap-3.5 sm:gap-5">
+          <div className="grid h-[68px] w-[68px] shrink-0 place-items-center overflow-hidden rounded-[19px] border border-[#d9b56a]/80 bg-[#071c19] p-1 shadow-[0_8px_24px_rgba(0,0,0,.28)] sm:h-[88px] sm:w-[88px]">
+            <img src="/poster/avatar-default.svg" alt="Emblem avatar akun" className="h-full w-full rounded-[14px] object-cover" />
+          </div>
+          <div className="min-w-0 flex-1">
+            <div className="mb-1.5 flex flex-wrap items-center gap-2">
+              <span className="text-[9px] font-bold uppercase tracking-[.18em] text-[#8ee7ad]">Mobile Legends · Account</span>
+              {p && <span className="rounded-full border border-[#d9b56a]/35 bg-[#d9b56a]/10 px-2 py-0.5 text-[9px] font-bold text-[#f1d69e]">DATA TERVERIFIKASI API</span>}
+            </div>
+            <h3 className="break-words text-xl font-black leading-tight tracking-[-.035em] text-white sm:text-2xl">{p?.nickname ?? 'Profil Pemain'}</h3>
+            <p className="mt-1.5 break-words font-mono text-[10px] leading-relaxed text-[#d1e1d7]/80 sm:text-xs">
+              {p ? 'ID ' + p.userId + ' · ' + p.zoneId + ' · ' + p.region.display : 'IDENTITAS AKUN MOBILE LEGENDS'}
+            </p>
+            <div className="mt-2 flex flex-wrap items-center gap-2">
+              {p ? (
+                <>
+                  <span className="rounded-md border border-white/10 bg-black/20 px-2 py-1 text-[10px] font-semibold text-[#e3eee7]">{p.level.display}</span>
+                  <span className="rounded-md border border-[#26d45f]/20 bg-[#26d45f]/10 px-2 py-1 text-[10px] font-semibold text-[#75e39a]">Rank {p.rankSekarang.display}</span>
+                </>
+              ) : (
+                <span className="text-[10px] text-[#a9bbb0]">Masukkan ID akun untuk menampilkan data lengkap.</span>
+              )}
+            </div>
+            {p?.bio && <p className="mt-2 line-clamp-2 text-xs italic text-[#e8d4a2]">{p.bio}</p>}
+          </div>
         </div>
       </div>
+
       {!p || !c || !st ? (
-        <p className="p-5 text-sm text-[#8c8c8c]">Data profil belum dimuat. Gunakan form di atas untuk mengambil data akun.</p>
+        <div className="flex items-start gap-3 p-4 sm:p-5">
+          <div className="grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-[#26d45f]/20 bg-[#26d45f]/10 text-[#55dc83]"><ScanText size={17} /></div>
+          <div>
+            <p className="text-xs font-bold text-[#e6eee9]">Statistik akun belum tersedia</p>
+            <p className="mt-1 text-[11px] leading-5 text-[#84938b]">Masukkan Game ID dan Zone ID pada form di atas, lalu baca profil untuk memuat rank, statistik pertandingan, koleksi, dan data sosial.</p>
+          </div>
+        </div>
       ) : (
-        <div className="space-y-5 p-4 md:p-5">
-          <section>
-            <h4 className="mb-3 text-xs font-extrabold tracking-widest text-[#26d45f]">RANK & AKUN</h4>
-            <dl className="grid grid-cols-2 gap-2 md:grid-cols-4">
-              {stat('Rank sekarang', p.rankSekarang.display)}
-              {stat('Rank tertinggi', p.rankTertinggi.display)}
-              {stat('Credit score', p.creditScore)}
-              {stat('Login terakhir (WIB)', p.loginTerakhir.wib)}
-            </dl>
-          </section>
-          <section>
-            <h4 className="mb-3 text-xs font-extrabold tracking-widest text-[#26d45f]">STATISTIK KARIER</h4>
-            <dl className="grid grid-cols-2 gap-2 md:grid-cols-4">
-              {stat('Total match', number(st.totalMatch))}
-              {stat('Menang', number(st.win))}
-              {stat('Kalah', number(st.lose))}
-              {stat('Win rate', st.winRate + '%')}
-              {stat('MVP', number(st.mvp))}
-              {stat('Lose MVP', number(st.loseMvp))}
-              {stat('KDA rata-rata', st.rataRata.kda == null ? '—' : st.rataRata.kda)}
-              {stat('Teamfight', st.rataRata.teamfight == null ? '—' : st.rataRata.teamfight + '%')}
-            </dl>
-          </section>
-          <section>
-            <h4 className="mb-3 text-xs font-extrabold tracking-widest text-[#26d45f]">KOLEKSI HERO & SKIN</h4>
-            <dl className="grid grid-cols-2 gap-2 md:grid-cols-4">
-              {stat('Total hero', number(c.totalHero))}
-              {stat('Total skin', number(c.totalSkin))}
-              {stat('Skin dasar', number(c.rincianKoleksi.skinDasar))}
-              {stat('Painted skin', number(c.rincianKoleksi.paintedSkin))}
-              {stat('Level kolektor', c.collector.level + ' · ' + c.collector.tier)}
-              {stat('Poin kolektor', number(c.collector.points))}
-              {stat('Estimasi diamond', number(c.estimasiNilai.diamond))}
-              {stat('Estimasi nilai', 'Rp' + number(c.estimasiNilai.rupiah))}
-            </dl>
-          </section>
-          <section>
-            <h4 className="mb-3 text-xs font-extrabold tracking-widest text-[#26d45f]">RINCIAN STATISTIK</h4>
-            <dl className="grid grid-cols-2 gap-2 md:grid-cols-4">
-              {stat('Savage', number(st.multiKill.savage))}
-              {stat('Maniac', number(st.multiKill.maniac))}
-              {stat('Triple kill', number(st.multiKill.triple))}
-              {stat('Double kill', number(st.multiKill.double))}
-              {stat('Legendary', number(st.multiKill.legendary))}
-              {stat('Rata-rata gold', number(st.rataRata.gold))}
-              {stat('Hero damage', number(st.rataRata.heroDmg))}
-              {stat('Damage diterima', number(st.rataRata.taken))}
-              {stat('Turret damage', number(st.rataRata.turret))}
-            </dl>
-          </section>
-          <section>
-            <h4 className="mb-3 text-xs font-extrabold tracking-widest text-[#26d45f]">RINCIAN KOLEKSI</h4>
-            <dl className="grid grid-cols-2 gap-2 md:grid-cols-4">
+        <div className="space-y-6 p-4 sm:space-y-7 sm:p-6">
+          {section('01', 'RANK & AKUN', <dl className="grid grid-cols-2 gap-2 sm:gap-3">
+            {stat('Rank sekarang', p.rankSekarang.display, true)}
+            {stat('Rank tertinggi', p.rankTertinggi.display, true)}
+            {stat('Credit score', number(p.creditScore))}
+            {stat('Login terakhir · WIB', p.loginTerakhir.wib)}
+          </dl>)}
+
+          {section('02', 'STATISTIK KARIER', <dl className="grid grid-cols-2 gap-2 sm:grid-cols-4 sm:gap-3">
+            {stat('Total pertandingan', number(st.totalMatch))}
+            {stat('Menang', number(st.win))}
+            {stat('Kalah', number(st.lose))}
+            {stat('Win rate', st.winRate + '%', true)}
+            {stat('MVP', number(st.mvp))}
+            {stat('Lose MVP', number(st.loseMvp))}
+            {stat('KDA rata-rata', st.rataRata.kda == null ? '—' : st.rataRata.kda)}
+            {stat('Teamfight', st.rataRata.teamfight == null ? '—' : st.rataRata.teamfight + '%')}
+          </dl>)}
+
+          {section('03', 'KOLEKSI HERO & SKIN', <dl className="grid grid-cols-2 gap-2 sm:grid-cols-4 sm:gap-3">
+            {stat('Total hero', number(c.totalHero))}
+            {stat('Total skin', number(c.totalSkin), true)}
+            {stat('Skin dasar', number(c.rincianKoleksi.skinDasar))}
+            {stat('Painted skin', number(c.rincianKoleksi.paintedSkin))}
+            {stat('Level kolektor', c.collector.level + ' · ' + c.collector.tier)}
+            {stat('Poin kolektor', number(c.collector.points))}
+            {stat('Estimasi diamond', number(c.estimasiNilai.diamond))}
+            {stat('Estimasi nilai akun', 'Rp' + number(c.estimasiNilai.rupiah), true)}
+          </dl>)}
+
+          {section('04', 'PERFORMA & MULTIKILL', <dl className="grid grid-cols-2 gap-2 sm:grid-cols-4 sm:gap-3">
+            {stat('Savage', number(st.multiKill.savage))}
+            {stat('Maniac', number(st.multiKill.maniac))}
+            {stat('Triple kill', number(st.multiKill.triple))}
+            {stat('Double kill', number(st.multiKill.double))}
+            {stat('Legendary', number(st.multiKill.legendary))}
+            {stat('Rata-rata gold', number(st.rataRata.gold))}
+            {stat('Hero damage', number(st.rataRata.heroDmg))}
+            {stat('Damage diterima', number(st.rataRata.taken))}
+            {stat('Turret damage', number(st.rataRata.turret))}
+          </dl>)}
+
+          {section('05', 'RINCIAN KOLEKSI', <>
+            <dl className="grid grid-cols-2 gap-2 sm:grid-cols-4 sm:gap-3">
               {stat('Skin dalam pertandingan', number(c.rincianKoleksi.koleksiDalamPertandingan))}
               {stat('Skin luar pertandingan', number(c.rincianKoleksi.koleksiLuarPertandingan))}
               {stat('Skin koleksi', number(c.rincianKoleksi.koleksiSkin))}
@@ -926,25 +960,26 @@ function ProfileCard({ profile, skinCount }: { profile: MlbbStalkResponse | null
               {stat('Hero set lengkap', number(c.collector.heroSetLengkap))}
               {stat('Seri skin lengkap', number(c.collector.skinSeriesLengkap))}
             </dl>
-            <h5 className="mb-2 mt-4 text-[10px] font-bold uppercase tracking-wider text-[#8c8c8c]">Tier skin</h5>
-            <dl className="grid grid-cols-3 gap-2 md:grid-cols-7">
-              {Object.entries(c.tierSkin).map(([tier, count]) => stat(tier, number(count)))}
+            <h5 className="mb-2 mt-4 text-[9px] font-bold uppercase tracking-[.14em] text-[#829188]">Distribusi tier skin</h5>
+            <dl className="grid grid-cols-3 gap-2 sm:grid-cols-4 lg:grid-cols-7">
+              {Object.entries(c.tierSkin).map(([tier, count]) => <div key={tier}>{stat(tier, number(count))}</div>)}
             </dl>
-          </section>
-          <section>
-            <h4 className="mb-3 text-xs font-extrabold tracking-widest text-[#26d45f]">SOSIAL</h4>
-            <dl className="grid grid-cols-2 gap-2 md:grid-cols-5">
-              {stat('Followers', number(p.sosial.followers))}
-              {stat('Following', number(p.sosial.following))}
-              {stat('Likes', number(p.sosial.likes))}
-              {stat('Popularitas live', number(p.sosial.popularitasLive))}
-              {stat('Watchers', number(p.sosial.watchers))}
-            </dl>
-          </section>
+          </>)}
+
+          {section('06', 'AKTIVITAS SOSIAL', <dl className="grid grid-cols-2 gap-2 sm:grid-cols-5 sm:gap-3">
+            {stat('Followers', number(p.sosial.followers))}
+            {stat('Following', number(p.sosial.following))}
+            {stat('Likes', number(p.sosial.likes), true)}
+            {stat('Popularitas live', number(p.sosial.popularitasLive))}
+            {stat('Watchers', number(p.sosial.watchers))}
+          </dl>)}
         </div>
       )}
-      <div className="border-t border-[#303030] px-4 py-3 text-[11px] text-[#8c8c8c]">Skin terpilih untuk poster: {skinCount}. Kepemilikan skin pada poster tetap berasal dari pilihan atau screenshot, bukan otomatis dari jumlah koleksi API.</div>
-    </div>
+      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/[0.07] bg-black/20 px-4 py-3 sm:px-6">
+        <span className="text-[10px] text-[#87948d]">Koleksi poster berdasarkan pilihan screenshot / input pengguna.</span>
+        <span className="rounded-full border border-[#26d45f]/20 bg-[#26d45f]/10 px-2.5 py-1 text-[10px] font-bold text-[#6bdd91]">{skinCount} skin dipilih</span>
+      </div>
+    </section>
   );
 }
 
