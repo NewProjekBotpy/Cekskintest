@@ -224,33 +224,32 @@ export default function MlbbProfileHeader({
             )}
           </div>
 
-          {/* Identity layer: independent layout container on the 1920x1080 card canvas. */}
+          {/* Stable identity panel: one 16:9 canvas container with independent rows. */}
           <div
             data-profile-identity
             style={{
               position: 'absolute',
-              left: 70,
-              top: 74,
-              width: 900,
-              height: 345,
+              left: 64,
+              top: 62,
+              width: 980,
+              minHeight: 256,
               zIndex: 40,
               display: 'grid',
-              gridTemplateRows: '70px 104px 48px 112px',
-              justifyItems: 'stretch',
+              gridTemplateRows: '64px 100px auto 92px',
               alignItems: 'center',
               color: '#eaf6ff',
               fontFamily: FONT,
             }}
           >
-            {/* Username centered in the left identity panel */}
+            {/* Username centered to the same identity-panel axis as the ID/server row. */}
             <div
               style={{
                 width: '100%',
                 display: 'grid',
                 placeItems: 'center',
                 overflow: 'hidden',
-                padding: '0 18px',
                 boxSizing: 'border-box',
+                padding: '0 24px',
                 fontFamily: FONT,
                 fontSize: 54,
                 fontWeight: 800,
@@ -263,19 +262,19 @@ export default function MlbbProfileHeader({
               {nickname}
             </div>
 
-            {/* Editable ID + Server fields remain visible and focusable at all times. */}
+            {/* ID + server + action: fixed, predictable columns prevent shrinking/wrapping. */}
             <div
               style={{
                 width: '100%',
                 display: 'grid',
-                gridTemplateColumns: 'minmax(0, 1.15fr) minmax(0, .92fr) 178px',
+                gridTemplateColumns: 'minmax(0, 1.08fr) minmax(0, .92fr) 190px',
                 alignItems: 'center',
-                gap: 14,
+                gap: 12,
                 boxSizing: 'border-box',
                 padding: '0 8px',
               }}
             >
-              <label style={{ minWidth: 0, display: 'grid', gridTemplateColumns: '58px minmax(0,1fr)', alignItems: 'center', gap: 8, fontSize: 42, fontFamily: FONT }}>
+              <label style={{ minWidth: 0, display: 'grid', gridTemplateColumns: '52px minmax(0,1fr)', alignItems: 'center', gap: 8, fontSize: 38, fontFamily: FONT }}>
                 ID
                 <input
                   data-profile-input
@@ -291,16 +290,16 @@ export default function MlbbProfileHeader({
                     display: 'block',
                     width: '100%',
                     minWidth: 0,
-                    height: 100,
+                    height: 88,
                     boxSizing: 'border-box',
                     border: '2px solid rgba(182,223,245,.85)',
-                    borderRadius: 10,
-                    background: 'rgba(5,18,35,.82)',
+                    borderRadius: 9,
+                    background: 'rgba(5,18,35,.88)',
                     color: '#f8fdff',
                     caretColor: '#ffffff',
-                    padding: '0 14px',
+                    padding: '0 12px',
                     fontFamily: FONT,
-                    fontSize: 43,
+                    fontSize: 38,
                     lineHeight: 1,
                     outline: '2px solid transparent',
                     cursor: 'text',
@@ -310,7 +309,7 @@ export default function MlbbProfileHeader({
                 />
               </label>
 
-              <label style={{ minWidth: 0, display: 'grid', gridTemplateColumns: '112px minmax(0,1fr)', alignItems: 'center', gap: 8, fontSize: 42, fontFamily: FONT }}>
+              <label style={{ minWidth: 0, display: 'grid', gridTemplateColumns: '96px minmax(0,1fr)', alignItems: 'center', gap: 8, fontSize: 38, fontFamily: FONT }}>
                 Server
                 <input
                   data-profile-input
@@ -326,16 +325,16 @@ export default function MlbbProfileHeader({
                     display: 'block',
                     width: '100%',
                     minWidth: 0,
-                    height: 100,
+                    height: 88,
                     boxSizing: 'border-box',
                     border: '2px solid rgba(182,223,245,.85)',
-                    borderRadius: 10,
-                    background: 'rgba(5,18,35,.82)',
+                    borderRadius: 9,
+                    background: 'rgba(5,18,35,.88)',
                     color: '#f8fdff',
                     caretColor: '#ffffff',
-                    padding: '0 12px',
+                    padding: '0 10px',
                     fontFamily: FONT,
-                    fontSize: 43,
+                    fontSize: 38,
                     lineHeight: 1,
                     outline: '2px solid transparent',
                     cursor: 'text',
@@ -353,18 +352,19 @@ export default function MlbbProfileHeader({
                 style={{
                   width: '100%',
                   minWidth: 0,
-                  height: 100,
+                  height: 88,
                   border: '2px solid rgba(182,223,245,.9)',
-                  borderRadius: 10,
-                  padding: '0 10px',
+                  borderRadius: 9,
+                  padding: '0 8px',
                   color: '#071b2b',
                   background: loading || !userId.trim() || !zoneId.trim()
                     ? 'linear-gradient(180deg,#829dad,#5c7d91)'
                     : 'linear-gradient(180deg,#9ee7ff,#48b9ed)',
                   fontFamily: FONT,
-                  fontSize: 38,
+                  fontSize: 34,
                   fontWeight: 800,
                   lineHeight: 1,
+                  whiteSpace: 'nowrap',
                   cursor: loading || !userId.trim() || !zoneId.trim() ? 'not-allowed' : 'pointer',
                   pointerEvents: 'auto',
                   touchAction: 'manipulation',
@@ -375,14 +375,14 @@ export default function MlbbProfileHeader({
               </button>
             </div>
 
-            {/* Error message reserves its own row; it can no longer cover the level emblem/text. */}
+            {/* Validation message appears only when present; it does not reserve blank space. */}
             <div
               role={error ? 'alert' : undefined}
               aria-live="polite"
               style={{
+                display: error ? 'flex' : 'none',
                 width: '100%',
-                minHeight: 38,
-                display: 'flex',
+                minHeight: 40,
                 alignItems: 'center',
                 justifyContent: 'center',
                 boxSizing: 'border-box',
@@ -393,36 +393,37 @@ export default function MlbbProfileHeader({
                 lineHeight: 1.15,
                 textAlign: 'center',
                 whiteSpace: 'normal',
-                overflow: 'hidden',
               }}
             >
-              {error || ''}
+              {error}
             </div>
 
-            {/* Level emblem, numeric level and collector title share one centered flex row. */}
+            {/* Level emblem is cropped to its visible artwork, so the number/title sit beside it. */}
             <div
               style={{
                 width: '100%',
-                height: '112px',
+                height: 92,
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                gap: 22,
+                gap: 18,
                 overflow: 'hidden',
                 fontFamily: FONT,
                 whiteSpace: 'nowrap',
               }}
             >
-              <img
-                src={`${T}/level-icon.png`}
-                alt=""
-                style={{ display: 'block', flex: '0 0 250px', width: 250, height: 250, objectFit: 'contain' }}
-              />
+              <div style={{ position: 'relative', flex: '0 0 125px', width: 125, height: 82, overflow: 'hidden' }}>
+                <img
+                  src={`${T}/level-icon.png`}
+                  alt=""
+                  style={{ position: 'absolute', left: -42, top: -64, display: 'block', width: 250, height: 250, objectFit: 'contain' }}
+                />
+              </div>
               <span style={{ flex: '0 0 auto', color: '#b6dff5', fontFamily: FONT, fontSize: 58, fontWeight: 400, lineHeight: 1 }}>
                 {level}
               </span>
               {profile && (
-                <span style={{ flex: '0 1 auto', minWidth: 0, color: '#b6dff5', fontFamily: FONT, fontSize: 43, fontWeight: 400, lineHeight: 1, overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                <span style={{ flex: '0 1 auto', minWidth: 0, color: '#b6dff5', fontFamily: FONT, fontSize: 40, fontWeight: 400, lineHeight: 1, overflow: 'hidden', textOverflow: 'ellipsis' }}>
                   (Kolektor Ahli III)
                 </span>
               )}
