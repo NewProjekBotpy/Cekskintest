@@ -108,8 +108,8 @@ export default function MlbbProfileHeader({
   const career = profile?.statistikKarier;
   const showDemo = !profile && !userId.trim() && !zoneId.trim();
   const nickname = p?.nickname ?? (showDemo ? 'Faxml Store' : '—');
-  const gameId = p?.userId ?? userId || (showDemo ? 192303771 : '—');
-  const displayZoneId = p?.zoneId ?? zoneId || (showDemo ? 2005 : '—');
+  const gameId = p?.userId ?? (userId || (showDemo ? 192303771 : '—'));
+  const displayZoneId = p?.zoneId ?? (zoneId || (showDemo ? 2005 : '—'));
   const level = p
     ? String(p.level?.display ?? '').match(/\d+/)?.[0] ?? '—'
     : showDemo ? '110' : '—';
