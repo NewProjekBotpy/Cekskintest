@@ -70,78 +70,71 @@ export function matchSkins(text: string, catalog: Skin[]): OcrResult {
 }
 
 /**
- * Menggabungkan seluruh screenshot menjadi satu contact sheet beresolusi tinggi,
- * kemudian menjalankan satu kali OCR pada gambar gabungan tersebut.
+ * Membuat satu gambar gabungan yang sama untuk preview dan OCR.
+ * Skala dibatasi berdasarkan jumlah piksel agar aman untuk perangkat mobile.
  */
-export async function recognizeImages(
-  files: { id: string; file: File }[],
-  onProgress: (id: string, progress: number) => void,
-  onResult: (id: string, text: string | null) => void,
-) {
-  const { createWorker } = await import('tesseract.js');
-  const ids = files.map((item) => item.id);
-  let bitmaps: ImageBitmap[] = [];
-  let worker: Awaited<ReturnType<typeof createWorker>> | null = null;
-
+export async function composeScreenshotSheet(files: File[]): Promise<File> {
+  if (!files.length) throw new Error('Pilih minimal satu screenshot.');
+  const bitmaps: ImageBitmap[] = [];
   try {
-    bitmaps = await Promise.all(files.map((item) => createImageBitmap(item.file)));
-    if (!bitmaps.length) return;
-
-    // Dua kolom menjaga setiap screenshot tetap cukup besar untuk dibaca.
+    for (const file of files) bitmaps.push(await createImageBitmap(file));
     const columns = Math.min(2, bitmaps.length);
     const rows = Math.ceil(bitmaps.length / columns);
-    const gap = 32;
-    const initialScale = 2;
-    const cellWidth = Math.max(...bitmaps.map((bitmap) => bitmap.width)) * initialScale;
-    const cellHeight = Math.max(...bitmaps.map((bitmap) => bitmap.height)) * initialScale;
-    const maxPixels = 30_000_000;
-    const rawWidth = columns * cellWidth + (columns + 1) * gap;
-    const rawHeight = rows * cellHeight + (rows + 1) * gap;
-    const scale = initialScale * Math.min(1, Math.sqrt(maxPixels / (rawWidth * rawHeight)));
-    const scaledCellWidth = Math.ceil(cellWidth * scale / initialScale);
-    const scaledCellHeight = Math.ceil(cellHeight * scale / initialScale);
-    const padding = Math.max(12, Math.round(gap * scale / initialScale));
-
+    const gap = 24;
+    const maxPixels = 24_000_000;
+    const sourceWidth = Math.max(...bitmaps.map((item) => item.width));
+    const sourceHeight = Math.max(...bitmaps.map((item) => item.height));
+    const baseWidth = columns * sourceWidth + (columns + 1) * gap;
+    const baseHeight = rows * sourceHeight + (rows + 1) * gap;
+    const scale = Math.min(1, Math.sqrt(maxPixels / (baseWidth * baseHeight)));
+    const cellWidth = Math.max(1, Math.floor(sourceWidth * scale));
+    const cellHeight = Math.max(1, Math.floor(sourceHeight * scale));
+    const padding = Math.max(8, Math.round(gap * scale));
     const canvas = document.createElement('canvas');
-    canvas.width = columns * scaledCellWidth + (columns + 1) * padding;
-    canvas.height = rows * scaledCellHeight + (rows + 1) * padding;
+    canvas.width = columns * cellWidth + (columns + 1) * padding;
+    canvas.height = rows * cellHeight + (rows + 1) * padding;
     const context = canvas.getContext('2d');
-    if (!context) throw new Error('Canvas OCR tidak tersedia.');
+    if (!context) throw new Error('Canvas tidak tersedia untuk menggabungkan screenshot.');
 
     context.fillStyle = '#ffffff';
     context.fillRect(0, 0, canvas.width, canvas.height);
     context.imageSmoothingEnabled = true;
     context.imageSmoothingQuality = 'high';
-
     bitmaps.forEach((bitmap, index) => {
-      const column = index % columns;
+      const col = index % columns;
       const row = Math.floor(index / columns);
-      const x = padding + column * (scaledCellWidth + padding);
-      const y = padding + row * (scaledCellHeight + padding);
-      const ratio = Math.min(
-        scaledCellWidth / bitmap.width,
-        scaledCellHeight / bitmap.height,
-      );
+      const ratio = Math.min(cellWidth / bitmap.width, cellHeight / bitmap.height);
       const width = Math.round(bitmap.width * ratio);
       const height = Math.round(bitmap.height * ratio);
+      const x = padding + col * (cellWidth + padding);
+      const y = padding + row * (cellHeight + padding);
       context.drawImage(bitmap, x, y, width, height);
     });
 
-    worker = await createWorker('eng', 1, {
-      logger: (message: { status: string; progress: number }) => {
-        if (message.status === 'recognizing text') {
-          ids.forEach((id) => onProgress(id, message.progress));
-        }
-      },
+    const blob = await new Promise<Blob>((resolve, reject) => {
+      canvas.toBlob((value) => value ? resolve(value) : reject(new Error('Gagal membuat gambar gabungan.')), 'image/jpeg', 0.92);
     });
-
-    const { data } = await worker.recognize(canvas);
-    // Satu hasil OCR dibagikan sebagai satu batch; pemanggil melakukan pencocokan sekali.
-    onResult(ids[0] ?? '', data.text);
-  } catch {
-    ids.forEach((id) => onResult(id, null));
+    return new File([blob], 'screenshot-gabungan.jpg', { type: 'image/jpeg' });
   } finally {
     bitmaps.forEach((bitmap) => bitmap.close());
-    if (worker) await worker.terminate();
+  }
+}
+
+/** Membaca tepat satu file gabungan yang sudah ditinjau pengguna. */
+export async function recognizeCombinedImage(
+  file: File,
+  onProgress: (progress: number) => void,
+): Promise<string> {
+  const { createWorker } = await import('tesseract.js');
+  const worker = await createWorker('eng', 1, {
+    logger: (message: { status: string; progress: number }) => {
+      if (message.status === 'recognizing text') onProgress(message.progress);
+    },
+  });
+  try {
+    const { data } = await worker.recognize(file);
+    return data.text;
+  } finally {
+    await worker.terminate();
   }
 }
