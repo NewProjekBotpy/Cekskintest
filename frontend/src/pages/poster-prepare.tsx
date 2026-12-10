@@ -190,6 +190,10 @@ export default function PreparePage() {
   const runScan = async () => {
     const queue = shots.filter((s) => s.status === 'menunggu' || s.status === 'gagal');
     if (!queue.length || scanning) return;
+    if (catalogStatus !== 'live') {
+      setNotice(catalogStatus === 'loading' ? 'Tunggu sampai katalog skin lengkap selesai dimuat sebelum memindai.' : 'Katalog lengkap gagal dimuat. Muat ulang halaman dan pastikan koneksi ke MLBBDex tersedia; pemindaian dihentikan agar hasil tidak hanya memakai 6 skin contoh.');
+      return;
+    }
     setScanning(true);
     setNotice('');
     setShots((prev) => prev.map((s) => (queue.some((q) => q.id === s.id) ? { ...s, status: 'menunggu', progress: 0 } : s)));
@@ -429,12 +433,12 @@ export default function PreparePage() {
             <button
               type="button"
               onClick={runScan}
-              disabled={!pendingShots.length || scanning || catalogStatus === 'loading'}
+              disabled={!pendingShots.length || scanning || catalogStatus !== 'live'}
               className="inline-flex items-center gap-2 rounded-[14px] border-2 border-[#005b2e] bg-[#26d45f] px-5 py-3.5 text-sm font-bold text-[#0a0a0a] shadow-[4px_4px_0_#005b2e] transition hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-[2px_2px_0_#005b2e] disabled:cursor-not-allowed disabled:opacity-50"
               data-testid="button-scan"
             >
               {scanning ? <Loader2 size={16} className="animate-spin" /> : <ScanText size={16} />}
-              {scanning ? 'Membaca teks…' : catalogStatus === 'loading' ? 'Menunggu katalog…' : `Baca skin dari gambar${pendingShots.length ? ` (${pendingShots.length})` : ''}`}
+              {scanning ? 'Membaca teks…' : catalogStatus === 'loading' ? 'Menunggu katalog…' : catalogStatus === 'fallback' ? 'Katalog gagal dimuat' : `Baca skin dari gambar${pendingShots.length ? ` (${pendingShots.length})` : ''}`}
             </button>
             <span className="flex items-center gap-2 text-[11px] text-[#8c8c8c]"><LockKeyhole size={13} /> Gambar diproses di browsermu, tidak diunggah; data bahasa OCR diunduh dari CDN saat pertama dipakai.</span>
           </div>
