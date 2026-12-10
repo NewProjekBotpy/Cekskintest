@@ -69,52 +69,85 @@ export function matchSkins(text: string, catalog: Skin[]): OcrResult {
   return { matches };
 }
 
+export type ScreenshotSheetTile = { x: number; y: number; width: number; height: number };
+export type ScreenshotSheetLayout = { width: number; height: number; tiles: ScreenshotSheetTile[] };
+export type ScreenshotSheet = ScreenshotSheetLayout & { file: File };
+
 /**
- * Membuat satu gambar gabungan yang sama untuk preview dan OCR.
- * Skala dibatasi berdasarkan jumlah piksel agar aman untuk perangkat mobile.
+ * Menyatukan screenshot secara edge-to-edge dalam dua kolom.
+ * Tidak ada padding/gutter, dan ukuran tiap tile dihitung agar rasio gambar
+ * tetap utuh. Metadata tile dipakai hanya untuk meletakkan tombol hapus di UI.
  */
-export async function composeScreenshotSheet(files: File[]): Promise<File> {
+export async function composeScreenshotSheet(files: File[]): Promise<ScreenshotSheet> {
   if (!files.length) throw new Error('Pilih minimal satu screenshot.');
   const bitmaps: ImageBitmap[] = [];
   try {
     for (const file of files) bitmaps.push(await createImageBitmap(file));
+
     const columns = Math.min(2, bitmaps.length);
-    const rows = Math.ceil(bitmaps.length / columns);
-    const gap = 24;
-    const maxPixels = 24_000_000;
     const sourceWidth = Math.max(...bitmaps.map((item) => item.width));
-    const sourceHeight = Math.max(...bitmaps.map((item) => item.height));
-    const baseWidth = columns * sourceWidth + (columns + 1) * gap;
-    const baseHeight = rows * sourceHeight + (rows + 1) * gap;
-    const scale = Math.min(1, Math.sqrt(maxPixels / (baseWidth * baseHeight)));
-    const cellWidth = Math.max(1, Math.floor(sourceWidth * scale));
-    const cellHeight = Math.max(1, Math.floor(sourceHeight * scale));
-    const padding = Math.max(8, Math.round(gap * scale));
+    const baseWidth = sourceWidth * columns;
+    const rows: Array<{ images: ImageBitmap[]; height: number; widths: number[] }> = [];
+
+    for (let index = 0; index < bitmaps.length; index += columns) {
+      const images = bitmaps.slice(index, index + columns);
+      const aspectSum = images.reduce((sum, image) => sum + image.width / image.height, 0);
+      const height = baseWidth / aspectSum;
+      const widths = images.map((image) => height * image.width / image.height);
+      rows.push({ images, height, widths });
+    }
+
+    const baseHeight = rows.reduce((sum, row) => sum + row.height, 0);
+    const maxPixels = 24_000_000;
+    const maxDimension = 16_000;
+    const scale = Math.min(
+      1,
+      Math.sqrt(maxPixels / (baseWidth * baseHeight)),
+      maxDimension / baseWidth,
+      maxDimension / baseHeight,
+    );
     const canvas = document.createElement('canvas');
-    canvas.width = columns * cellWidth + (columns + 1) * padding;
-    canvas.height = rows * cellHeight + (rows + 1) * padding;
+    canvas.width = Math.max(1, Math.round(baseWidth * scale));
+    const rowHeights = rows.map((row) => Math.max(1, Math.round(row.height * scale)));
+    canvas.height = rowHeights.reduce((sum, height) => sum + height, 0);
+
     const context = canvas.getContext('2d');
     if (!context) throw new Error('Canvas tidak tersedia untuk menggabungkan screenshot.');
-
-    context.fillStyle = '#ffffff';
+    context.fillStyle = '#111111';
     context.fillRect(0, 0, canvas.width, canvas.height);
     context.imageSmoothingEnabled = true;
     context.imageSmoothingQuality = 'high';
-    bitmaps.forEach((bitmap, index) => {
-      const col = index % columns;
-      const row = Math.floor(index / columns);
-      const ratio = Math.min(cellWidth / bitmap.width, cellHeight / bitmap.height);
-      const width = Math.round(bitmap.width * ratio);
-      const height = Math.round(bitmap.height * ratio);
-      const x = padding + col * (cellWidth + padding);
-      const y = padding + row * (cellHeight + padding);
-      context.drawImage(bitmap, x, y, width, height);
+
+    const tiles: ScreenshotSheetTile[] = [];
+    let y = 0;
+    rows.forEach((row, rowIndex) => {
+      const height = rowHeights[rowIndex];
+      let x = 0;
+      row.images.forEach((bitmap, columnIndex) => {
+        const width = columnIndex === row.images.length - 1
+          ? canvas.width - x
+          : Math.max(1, Math.round(row.widths[columnIndex] * scale));
+        context.drawImage(bitmap, x, y, width, height);
+        tiles.push({ x, y, width, height });
+        x += width;
+      });
+      y += height;
     });
 
     const blob = await new Promise<Blob>((resolve, reject) => {
-      canvas.toBlob((value) => value ? resolve(value) : reject(new Error('Gagal membuat gambar gabungan.')), 'image/jpeg', 0.92);
+      canvas.toBlob(
+        (value) => value ? resolve(value) : reject(new Error('Gagal membuat gambar gabungan.')),
+        'image/jpeg',
+        0.92,
+      );
     });
-    return new File([blob], 'screenshot-gabungan.jpg', { type: 'image/jpeg' });
+
+    return {
+      file: new File([blob], 'screenshot-gabungan.jpg', { type: 'image/jpeg' }),
+      width: canvas.width,
+      height: canvas.height,
+      tiles,
+    };
   } finally {
     bitmaps.forEach((bitmap) => bitmap.close());
   }
