@@ -1,4 +1,4 @@
-import { Loader2, ScanText, UserRound } from 'lucide-react';
+import { Loader2, ScanText } from 'lucide-react';
 import type { MlbbStalkResponse } from '@/lib/mlbb-stalk';
 
 type Props = {
@@ -38,7 +38,7 @@ export default function MlbbProfileHeader({ userId, zoneId, onUserIdChange, onZo
       <style>{HEADER_CSS}</style>
 
       <div className="absolute left-[1.8%] top-[4.6%] grid aspect-square w-[13.5%] place-items-center overflow-hidden rounded-[18%] border-2 border-[#d9a441] bg-[#0b2a4a] text-[#7fd0ff]" aria-hidden="true">
-        <UserRound className="h-[55%] w-[55%]" />
+        <img src="/poster/avatar-default.svg" alt="Emblem default" className="h-full w-full object-cover" />
       </div>
 
       <div className="absolute left-[17.5%] top-[5.5%] flex w-[36%] flex-col gap-[2.2%]">
