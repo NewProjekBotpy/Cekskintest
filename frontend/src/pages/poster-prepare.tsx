@@ -265,7 +265,7 @@ export default function PreparePage() {
   const runScan = async () => {
     if (!shots.length || !combinedFile || combinedFileKey !== shotIdsKey || scanning || preparingPreview) return;
     if (catalogStatus !== 'live') {
-      setNotice(catalogStatus === 'loading' ? 'Tunggu sampai katalog skin lengkap selesai dimuat sebelum memindai.' : 'Katalog lengkap gagal dimuat: ${catalogError || 'kesalahan tidak diketahui'}. Coba tombol Muat ulang katalog; OCR dihentikan agar tidak memakai data contoh.');
+      setNotice(catalogStatus === 'loading' ? 'Tunggu sampai katalog skin lengkap selesai dimuat sebelum memindai.' : `Katalog lengkap gagal dimuat: ${catalogError || 'kesalahan tidak diketahui'}. Coba tombol Muat ulang katalog; OCR dihentikan agar tidak memakai data contoh.`);
       return;
     }
     setScanning(true);
