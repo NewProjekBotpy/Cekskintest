@@ -13,7 +13,7 @@ export const POSTER_W = 1080;
 export const POSTER_H = 1920;
 
 // Emblem NXE yang sama dengan avatar profil digunakan pada semua poster.
-const DEFAULT_AVATAR_SRC = '/poster/avatar-default.png';
+const DEFAULT_AVATAR_SRC = '/poster/avatar-default.svg';
 
 type Box = { x: number; y: number; width: number; height: number };
 type Layout = { width: number; height: number; profile: Box; slots: Box[] };
