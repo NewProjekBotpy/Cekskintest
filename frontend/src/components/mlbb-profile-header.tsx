@@ -23,7 +23,6 @@ type Props = {
 
 const T = '/profile-template';
 const FONT = "'AscenderSansW01-Regular', 'Ascender Sans W01', Arial, sans-serif";
-const FONT_CSS = `@font-face{font-family:'AscenderSansW01-Regular';src:url('/fonts/Ascender_Sans_W01_Regular.ttf') format('truetype');font-display:swap;}`;
 
 // Default lobby banner is rendered once below the skin artwork.
 
@@ -167,7 +166,7 @@ export default function MlbbProfileHeader({
       data-testid="mlbb-profile-header"
       aria-label="Pratinjau profil Mobile Legends"
     >
-      <style>{`${FONT_CSS}
+      <style>{`
           [data-profile-input]:focus {
             outline: 3px solid rgba(255,255,255,.98) !important;
             outline-offset: 2px;
@@ -268,36 +267,70 @@ export default function MlbbProfileHeader({
 
             {/* The ID row is compact by default; tap it to expose fixed-width edit fields. */}
             {!editingIds ? (
-              <button
-                type="button"
-                onClick={() => setEditingIds(true)}
-                aria-label="Edit Game ID dan Server ID"
+              <div
                 style={{
                   position: 'absolute',
                   left: 24,
                   top: 82,
-                  width: 900,
+                  width: 1120,
                   height: 76,
                   display: 'flex',
                   alignItems: 'center',
-                  justifyContent: 'flex-start',
-                  border: 0,
-                  padding: 0,
-                  background: 'transparent',
-                  color: '#b6dff5',
-                  fontFamily: FONT,
-                  fontSize: 50,
-                  fontWeight: 400,
-                  lineHeight: 1,
-                  textAlign: 'left',
-                  whiteSpace: 'nowrap',
-                  cursor: 'text',
+                  gap: 26,
+                  overflow: 'hidden',
                   pointerEvents: 'auto',
-                  touchAction: 'manipulation',
                 }}
               >
-                ID: {gameId} ({displayZoneId})
-              </button>
+                <button
+                  type="button"
+                  onClick={() => setEditingIds(true)}
+                  aria-label="Edit Game ID dan Server ID"
+                  style={{
+                    display: 'block',
+                    flex: '0 1 auto',
+                    minWidth: 0,
+                    maxWidth: profile ? 'calc(100% - 320px)' : '100%',
+                    overflow: 'hidden',
+                    textOverflow: 'ellipsis',
+                    border: 0,
+                    padding: 0,
+                    background: 'transparent',
+                    color: '#b6dff5',
+                    fontFamily: FONT,
+                    fontSize: 50,
+                    fontWeight: 400,
+                    lineHeight: 1,
+                    textAlign: 'left',
+                    whiteSpace: 'nowrap',
+                    cursor: 'text',
+                    pointerEvents: 'auto',
+                    touchAction: 'manipulation',
+                  }}
+                >
+                  ID: {gameId} ({displayZoneId})
+                </button>
+                {profile && (
+                  <span
+                    data-collector-title
+                    style={{
+                      display: 'block',
+                      flex: '0 1 auto',
+                      minWidth: 0,
+                      maxWidth: 300,
+                      overflow: 'hidden',
+                      textOverflow: 'ellipsis',
+                      color: '#b6dff5',
+                      fontFamily: FONT,
+                      fontSize: 38,
+                      fontWeight: 400,
+                      lineHeight: 1,
+                      whiteSpace: 'nowrap',
+                    }}
+                  >
+                    (Kolektor Ahli III)
+                  </span>
+                )}
+              </div>
             ) : (
               <div
                 style={{
@@ -414,34 +447,32 @@ export default function MlbbProfileHeader({
             )}
           </div>
 
-          {/* Level artwork and text use canvas coordinates from the reference, not the identity grid. */}
-          <div style={{ ...shape(94, 265, 330, 330), zIndex: 41, overflow: 'visible', pointerEvents: 'none' }}>
-            <img src={`${T}/level-icon.png`} alt="" style={{ display: 'block', width: '100%', height: '100%', objectFit: 'contain' }} />
+          {/* Level icon and numeric level stay independent from the collector title. */}
+          <div style={{ ...shape(94, 246, 280, 280), zIndex: 41, overflow: 'visible', pointerEvents: 'none' }}>
+            <img
+              src={`${T}/level-icon.png`}
+              alt=""
+              style={{ display: 'block', width: '100%', height: '100%', objectFit: 'contain' }}
+            />
           </div>
           <div
+            data-level-number
             style={{
               position: 'absolute',
               left: 176,
               top: 265,
               transform: 'translateY(-50%)',
               zIndex: 42,
-              display: 'flex',
-              alignItems: 'center',
-              gap: 22,
-              maxWidth: 720,
+              color: '#b6dff5',
+              fontFamily: FONT,
+              fontSize: 50,
+              fontWeight: 400,
+              lineHeight: 1,
               whiteSpace: 'nowrap',
               pointerEvents: 'none',
-              fontFamily: FONT,
             }}
           >
-            <span style={{ color: '#b6dff5', fontFamily: FONT, fontSize: 60, fontWeight: 400, lineHeight: 1 }}>
-              {level}
-            </span>
-            {profile && (
-              <span style={{ color: '#b6dff5', fontFamily: FONT, fontSize: 38, fontWeight: 400, lineHeight: 1, overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                (Kolektor Ahli III)
-              </span>
-            )}
+            {level}
           </div>
 
           {/* RANK SKARANG & RANK TERTINGGI — embedScene 20004594 / 20004605 */}
