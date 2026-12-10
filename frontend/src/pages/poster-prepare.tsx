@@ -508,7 +508,7 @@ export default function PreparePage() {
 
       <div className="mx-auto max-w-[1100px] space-y-14 px-5 pb-24 pt-4 md:px-10">
         {/* ============ 1. PROFIL AKUN MLBB ============ */}
-        <section aria-labelledby="sec-profil">
+        <section className="profile-page-section" aria-labelledby="sec-profil">
           <p className="mono-font text-[11px] font-medium tracking-[.14em] text-[#26d45f]">01 / PROFIL AKUN</p>
           <h1 id="sec-profil" className="display-font mt-3 text-3xl font-extrabold leading-none tracking-[-.05em] md:text-5xl">Persiapan poster</h1>
           <MlbbProfileHeader
