@@ -633,10 +633,10 @@ export default function PreparePage() {
                             aria-label={`Hapus screenshot ${index + 1}`}
                             title={`Hapus screenshot ${index + 1}`}
                             style={{
-                              left: `${((tile.x + tile.width - 20) / combinedLayout.width) * 100}%`,
-                              top: `${((tile.y + 20) / combinedLayout.height) * 100}%`,
+                              left: `${((tile.x + tile.width - 32) / combinedLayout.width) * 100}%`,
+                              top: `${((tile.y + 32) / combinedLayout.height) * 100}%`,
                             }}
-                            className="absolute z-10 grid h-8 w-8 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border-2 border-[#101411] bg-[#17231b]/95 text-white shadow-[0_2px_12px_rgba(0,0,0,.65)] ring-1 ring-white/80 backdrop-blur-sm transition duration-150 hover:scale-110 hover:bg-[#9f2525] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#26d45f] disabled:opacity-40 sm:h-9 sm:w-9"
+                            className="absolute z-10 grid h-8 w-8 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border border-[#101411] bg-[#17231b]/95 text-white shadow-[0_2px_10px_rgba(0,0,0,.55)] backdrop-blur-sm transition duration-150 hover:scale-110 hover:bg-[#9f2525] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#26d45f] disabled:opacity-40 sm:h-9 sm:w-9"
                           >
                             <Trash2 size={15} strokeWidth={2.4} />
                           </button>
@@ -673,7 +673,7 @@ export default function PreparePage() {
                       data-testid="button-add-to-queue"
                     >
                       {preparingPreview ? <Loader2 size={16} className="animate-spin" /> : <Plus size={17} strokeWidth={2.8} />}
-                      {preparingPreview ? 'Menyusun…' : 'Tambahkan ke daftar'}
+                      {preparingPreview ? 'Menyusun…' : 'OK'}
                     </button>
                   </div>
                   <p className="mt-2 text-right text-[9px] text-[#6f7d73]">Maksimal {MAX_SHOTS} gambar per batch · PNG / JPG / WEBP · Pemrosesan berjalan satu batch setiap kali</p>
