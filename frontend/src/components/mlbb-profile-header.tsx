@@ -114,7 +114,7 @@ export default function MlbbProfileHeader({
   const nickname = p?.nickname ?? 'Faxml Store';
   const gameId = p?.userId ?? (userId || 192303771);
   const displayZoneId = p?.zoneId ?? (zoneId || 2005);
-  const level = p?.level.display ?? 'Lv.110 Celestial (Total Lv.110)';
+  const level = String(p?.level.display ?? '').match(/\\d+/)?.[0] ?? '110';
   const starsNow = String(p?.rankSekarang.stars ?? 520);
   const starsTop = String(p?.rankTertinggi.stars ?? 520);
   const matches = (career?.totalMatch ?? 423).toLocaleString('id-ID');
@@ -251,11 +251,10 @@ export default function MlbbProfileHeader({
               top: 177,
               transform: 'translateY(-50%)',
               zIndex: 50,
-              width: 1560,
-              display: 'grid',
-              gridTemplateColumns: 'minmax(0, 1fr) auto',
+              width: 1320,
+              display: 'flex',
               alignItems: 'center',
-              gap: 24,
+              gap: 18,
               pointerEvents: 'auto',
               fontFamily: FONT,
               color: '#b6dff5',
@@ -264,8 +263,8 @@ export default function MlbbProfileHeader({
             }}
           >
             {editingIds ? (
-              <div style={{ minWidth: 0, display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) minmax(0, .65fr)', gap: 18, alignItems: 'center' }}>
-                <label style={{ minWidth: 0, display: 'flex', alignItems: 'center', gap: 8, fontSize: 48 }}>
+              <>
+                <label style={{ display: 'flex', flex: '0 0 480px', minWidth: 0, alignItems: 'center', gap: 8, fontSize: 48 }}>
                   ID
                   <input
                     aria-label="User ID MLBB"
@@ -273,12 +272,12 @@ export default function MlbbProfileHeader({
                     inputMode="numeric"
                     autoComplete="off"
                     value={userId}
-                    onChange={(event) => onUserIdChange(event.target.value.replace(/\D/g, ''))}
+                    onChange={(event) => onUserIdChange(event.target.value.replace(/\\D/g, ''))}
                     placeholder="User ID"
-                    style={{ minWidth: 0, width: '100%', height: 76, boxSizing: 'border-box', border: '2px solid rgba(182,223,245,.85)', borderRadius: 10, background: 'rgba(5,18,35,.96)', color: '#f8fdff', padding: '0 12px', fontFamily: FONT, fontSize: 44, lineHeight: 1, outline: 'none', pointerEvents: 'auto', touchAction: 'manipulation' }}
+                    style={{ width: 380, minWidth: 0, height: 76, boxSizing: 'border-box', border: '2px solid rgba(182,223,245,.85)', borderRadius: 10, background: 'rgba(5,18,35,.96)', color: '#f8fdff', padding: '0 12px', fontFamily: FONT, fontSize: 44, lineHeight: 1, outline: 'none', pointerEvents: 'auto', touchAction: 'manipulation' }}
                   />
                 </label>
-                <label style={{ minWidth: 0, display: 'flex', alignItems: 'center', gap: 8, fontSize: 48 }}>
+                <label style={{ display: 'flex', flex: '0 0 390px', minWidth: 0, alignItems: 'center', gap: 8, fontSize: 48 }}>
                   Server
                   <input
                     aria-label="Server ID MLBB"
@@ -286,18 +285,18 @@ export default function MlbbProfileHeader({
                     inputMode="numeric"
                     autoComplete="off"
                     value={zoneId}
-                    onChange={(event) => onZoneIdChange(event.target.value.replace(/\D/g, ''))}
+                    onChange={(event) => onZoneIdChange(event.target.value.replace(/\\D/g, ''))}
                     placeholder="Server ID"
-                    style={{ minWidth: 0, width: '100%', height: 76, boxSizing: 'border-box', border: '2px solid rgba(182,223,245,.85)', borderRadius: 10, background: 'rgba(5,18,35,.96)', color: '#f8fdff', padding: '0 12px', fontFamily: FONT, fontSize: 44, lineHeight: 1, outline: 'none', pointerEvents: 'auto', touchAction: 'manipulation' }}
+                    style={{ width: 260, minWidth: 0, height: 76, boxSizing: 'border-box', border: '2px solid rgba(182,223,245,.85)', borderRadius: 10, background: 'rgba(5,18,35,.96)', color: '#f8fdff', padding: '0 12px', fontFamily: FONT, fontSize: 44, lineHeight: 1, outline: 'none', pointerEvents: 'auto', touchAction: 'manipulation' }}
                   />
                 </label>
-              </div>
+              </>
             ) : (
               <button
                 type="button"
                 onClick={() => setEditingIds(true)}
                 aria-label="Klik untuk mengubah User ID dan Server ID"
-                style={{ display: 'block', minWidth: 0, maxWidth: '100%', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', border: 0, padding: 0, background: 'transparent', color: '#b6dff5', font: 'inherit', cursor: 'pointer', textAlign: 'left', pointerEvents: 'auto', touchAction: 'manipulation' }}
+                style={{ display: 'block', flex: '0 1 auto', minWidth: 0, maxWidth: 780, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', border: 0, padding: 0, background: 'transparent', color: '#b6dff5', font: 'inherit', cursor: 'pointer', textAlign: 'left', pointerEvents: 'auto', touchAction: 'manipulation' }}
               >
                 ID: {gameId} ({displayZoneId})
               </button>
@@ -307,7 +306,7 @@ export default function MlbbProfileHeader({
               onClick={() => { void onRead(); setEditingIds(false); }}
               disabled={loading}
               aria-label="Muat profil dari API MLBB"
-              style={{ justifySelf: 'end', flex: '0 0 auto', border: '2px solid rgba(182,223,245,.9)', borderRadius: 10, padding: '10px 16px', color: '#071b2b', background: loading ? '#8da7b5' : 'linear-gradient(180deg,#9ee7ff,#48b9ed)', fontFamily: FONT, fontSize: 38, fontWeight: 800, lineHeight: 1, cursor: loading ? 'wait' : 'pointer', pointerEvents: 'auto', touchAction: 'manipulation', opacity: loading ? 0.8 : 1 }}
+              style={{ flex: '0 0 auto', border: '2px solid rgba(182,223,245,.9)', borderRadius: 10, padding: '10px 16px', color: '#071b2b', background: loading ? '#8da7b5' : 'linear-gradient(180deg,#9ee7ff,#48b9ed)', fontFamily: FONT, fontSize: 38, fontWeight: 800, lineHeight: 1, cursor: loading ? 'wait' : 'pointer', pointerEvents: 'auto', touchAction: 'manipulation', opacity: loading ? 0.8 : 1 }}
             >
               {loading ? 'Memuat…' : 'Muat Profile'}
             </button>
