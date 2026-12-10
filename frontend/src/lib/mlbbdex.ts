@@ -56,7 +56,7 @@ async function fetchJson(url: string, signal?: AbortSignal): Promise<unknown> {
       if (response.ok) {
         const payload: unknown = await response.json();
         if (!payload || typeof payload !== 'object') throw new Error('Respons MLBBDex bukan JSON objek.');
-        return unwrap(payload);
+        return payload;
       }
       const error = new Error(`MLBBDex HTTP ${response.status} untuk ${url}`);
       if (response.status < 500 && response.status !== 429) throw error;
@@ -76,9 +76,10 @@ async function fetchJson(url: string, signal?: AbortSignal): Promise<unknown> {
  * jika semua detail hero lolos validasi; tidak pernah mengembalikan katalog parsial.
  */
 export async function loadMlbbDexSkins(signal?: AbortSignal): Promise<Skin[]> {
-  const heroPayload = await fetchJson(`${API}/heroes`, signal);
+  const heroResponse = await fetchJson(`${API}/heroes`, signal);
+  const heroPayload = unwrap(heroResponse);
   const heroes = asArray(heroPayload);
-  const declaredTotal = Number(asRecord(heroPayload).total);
+  const declaredTotal = Number(asRecord(heroResponse).total);
   if (!heroes.length) throw new Error('Daftar hero MLBBDex kosong atau format respons berubah.');
   if (Number.isFinite(declaredTotal) && declaredTotal > 0 && heroes.length !== declaredTotal) {
     throw new Error(`Roster MLBBDex tidak lengkap: ${heroes.length} dari ${declaredTotal} hero.`);
@@ -101,8 +102,8 @@ export async function loadMlbbDexSkins(signal?: AbortSignal): Promise<Skin[]> {
       const heroName = firstString(hero.name, hero.heroName, hero.title);
       if (!slug || !heroName) throw new Error(`Identitas hero ke-${index + 1} tidak valid.`);
 
-      const rawPayload = await fetchJson(`${API}/heroes/${encodeURIComponent(slug)}`, controller.signal);
-      const payload = asRecord(rawPayload);
+      const rawResponse = await fetchJson(`${API}/heroes/${encodeURIComponent(slug)}`, controller.signal);
+      const payload = asRecord(unwrap(rawResponse));
       const detailHero = asRecord(payload.hero ?? payload);
       const resolvedHeroName = firstString(detailHero.name, detailHero.heroName, heroName);
       const rawSkins = payload.skins ?? detailHero.skins;
