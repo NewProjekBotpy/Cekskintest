@@ -62,7 +62,7 @@ OCR hanya mencari dua informasi: nama hero dan nama skin. Hasil harus cocok seba
 - Pengecekan kepemilikan skin otomatis berdasarkan Game ID belum tersedia. Aplikasi tidak meminta Game ID, password, atau kode verifikasi.
 - OCR screenshot hanya menghasilkan kandidat nama hero + nama skin. Pengguna harus mengonfirmasi sendiri karena teks pada halaman Shop tidak membuktikan kepemilikan.
 - Pembelian paket kredit masih berupa UI informasi dan belum terhubung ke payment gateway.
-- Profil dan statistik yang tampil adalah data demo, bukan data pemain sungguhan.
+- Halaman persiapan poster dapat membaca profil dan statistik pemain melalui API Sansekai MLBB Stalk menggunakan Game ID dan Zone ID. Data koleksi per-skin individual tetap tidak disediakan oleh endpoint stalk.
 
 ## Sumber data dan katalog skin
 
@@ -111,3 +111,18 @@ Preview dan ekspor PNG kini memakai satu mesin canvas: `frontend/src/lib/poster-
 ## Artwork tag skin
 
 Artwork tag lokal dari paket aset proyek disimpan di `frontend/public/skin-tags/` dan dipetakan melalui `frontend/src/lib/skin-tags.ts`. Gambar ditampilkan pada badge tag kartu katalog dan judul kelompok skin saat persiapan poster. Tag yang tidak memiliki pemetaan tetap ditampilkan sebagai teks.
+
+
+## Deploy ke Vercel
+
+Repository ini menyertakan `vercel.json` untuk deployment frontend sebagai aplikasi Vite statis dari monorepo.
+
+1. Import repository `NewProjekBotpy/Cekskintest` di Vercel.
+2. Biarkan **Root Directory** pada direktori repository (`./`), bukan `frontend`.
+3. Framework Preset: Vite.
+4. Install Command: `pnpm install --frozen-lockfile`.
+5. Build Command: `pnpm --filter @nxe/frontend build`.
+6. Output Directory: `frontend/dist`.
+7. Deploy.
+
+Konfigurasi tersebut hanya menerbitkan frontend. Backend Express dan PostgreSQL tidak ikut dijalankan sebagai bagian deployment ini. Fitur profil Sansekai memanggil endpoint publik dari browser; keberhasilannya bergantung pada ketersediaan API dan kebijakan CORS penyedia. Endpoint backend aplikasi yang menggunakan `/api` memerlukan deployment backend terpisah dan konfigurasi proxy/rewrite yang sesuai.

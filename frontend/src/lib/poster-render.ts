@@ -26,8 +26,7 @@ export type Palette = { hi: string; mid: string; lo: string; glow: string };
 
 export type PosterOptions = {
   skins: PosterSkin[];
-  /** key skin untuk banner; default skin pertama */
-  bannerKey?: string;
+  player?: { nickname: string; userId: number; zoneId: number; rank: string; level: string; region: string };
   palette: Palette;
   contact: string;
   title: string;
@@ -432,7 +431,7 @@ function drawSkinCard(ctx: CanvasRenderingContext2D, input: CardInput, allowTain
   return failed;
 }
 
-function drawBanner(ctx: CanvasRenderingContext2D, skin: PosterSkin | null, art: Art | null, pal: Palette, allowTainted: boolean): boolean {
+function drawBanner(ctx: CanvasRenderingContext2D, pal: Palette, player?: PosterOptions['player']): void {
   const r = rectOf(layout.profile);
   const inset = 5;
   const win: Rect = { x: r.x + inset, y: r.y + inset, w: r.w - inset * 2, h: r.h - inset * 2 };
@@ -440,41 +439,29 @@ function drawBanner(ctx: CanvasRenderingContext2D, skin: PosterSkin | null, art:
   ctx.save();
   rr(ctx, win.x, win.y, win.w, win.h, 15);
   ctx.clip();
-  let failed = false;
-  const usable = art && (art.clean || allowTainted) ? art : null;
-  if (usable) {
-    ctx.fillStyle = '#111116';
-    ctx.fillRect(win.x, win.y, win.w, win.h);
-    const aspect = usable.img.naturalWidth / usable.img.naturalHeight;
-    // Banner sangat lebar: untuk gambar tegak, arahkan crop ke area wajah (bagian atas).
-    const fy = aspect < 1.3 ? clamp(usable.fy * 0.35 + 0.22 * 0.65, 0.12, 0.5) : clamp(usable.fy * 0.6 + 0.3 * 0.4, 0, 1);
-    drawCover(ctx, usable.img, win.x, win.y, win.w, win.h, usable.fx, fy);
-    // vinyet halus agar caption terbaca
-    const g = ctx.createLinearGradient(0, win.y + win.h * 0.55, 0, win.y + win.h);
-    g.addColorStop(0, 'rgba(0,0,0,0)');
-    g.addColorStop(1, 'rgba(0,0,0,.72)');
-    ctx.fillStyle = g;
-    ctx.fillRect(win.x, win.y, win.w, win.h);
-    if (skin) {
-      ctx.textAlign = 'left';
-      ctx.textBaseline = 'alphabetic';
-      setFont(ctx, 600, 20);
-      ctx.fillStyle = '#e8d4a2';
-      ctx.fillText(ellipsize(ctx, skin.heroName.toUpperCase(), win.w * 0.6), win.x + 28, win.y + win.h - 52);
-      setFont(ctx, 800, 34);
-      ctx.fillStyle = '#ffffff';
-      ctx.fillText(ellipsize(ctx, skin.skinName, win.w * 0.7), win.x + 28, win.y + win.h - 16);
-    }
-  } else {
-    // banner kosong seperti template asli
-    const g = ctx.createLinearGradient(0, win.y, 0, win.y + win.h);
-    g.addColorStop(0, '#4a4947');
-    g.addColorStop(0.45, '#2a2a2c');
-    g.addColorStop(1, '#202022');
-    ctx.fillStyle = g;
-    ctx.fillRect(win.x, win.y, win.w, win.h);
-    failed = !!skin?.imageUrl;
-  }
+  const g = ctx.createLinearGradient(win.x, win.y, win.x + win.w, win.y + win.h);
+  g.addColorStop(0, '#26352d');
+  g.addColorStop(0.5, '#171d19');
+  g.addColorStop(1, '#101311');
+  ctx.fillStyle = g;
+  ctx.fillRect(win.x, win.y, win.w, win.h);
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'alphabetic';
+  setFont(ctx, 700, 24);
+  ctx.fillStyle = '#e8d4a2';
+  ctx.fillText('MOBILE LEGENDS: BANG BANG', win.x + 30, win.y + win.h * 0.35);
+  const headline = player?.nickname?.trim() || 'PLAYER PROFILE';
+  const headlineSize = fitPx(ctx, headline, win.w - 60, 800, 54, 26);
+  setFont(ctx, 800, headlineSize);
+  ctx.fillStyle = '#ffffff';
+  ctx.fillText(ellipsize(ctx, headline, win.w - 60), win.x + 30, win.y + win.h * 0.63);
+  const details = player
+    ? 'ID ' + player.userId + ' · ' + player.zoneId + '  |  ' + player.rank + '  |  ' + player.level + '  |  ' + player.region
+    : 'ACCOUNT SHOWCASE';
+  const detailSize = fitPx(ctx, details, win.w - 60, 600, 22, 12);
+  setFont(ctx, 600, detailSize);
+  ctx.fillStyle = '#e8d4a2';
+  ctx.fillText(ellipsize(ctx, details, win.w - 60), win.x + 30, win.y + win.h * 0.82);
   ctx.restore();
   ctx.save();
   rr(ctx, win.x + 0.5, win.y + 0.5, win.w - 1, win.h - 1, 15);
@@ -482,7 +469,6 @@ function drawBanner(ctx: CanvasRenderingContext2D, skin: PosterSkin | null, art:
   ctx.strokeStyle = 'rgba(255,244,220,.22)';
   ctx.stroke();
   ctx.restore();
-  return failed;
 }
 
 /* ------------------------------------------------------------------ */
@@ -492,7 +478,7 @@ function drawBanner(ctx: CanvasRenderingContext2D, skin: PosterSkin | null, art:
 function drawFooter(ctx: CanvasRenderingContext2D, opts: PosterOptions) {
   const contact = opts.contact.trim();
   const price = opts.price ? `Rp${Number(opts.price).toLocaleString('id-ID')}` : '';
-  const sub = [opts.title.trim().toUpperCase(), price].filter(Boolean).join('  ·  ') || 'SEASON 2026  ·  MYTHICAL IMMORTAL';
+  const sub = [opts.title.trim().toUpperCase(), price].filter(Boolean).join('  ·  ') || 'PLAYER PROFILE  ·  ACCOUNT SHOWCASE';
   const maxW = 760;
   ctx.save();
   ctx.textAlign = 'center';
@@ -519,7 +505,6 @@ function drawFooter(ctx: CanvasRenderingContext2D, opts: PosterOptions) {
 
 export async function renderPoster(canvas: HTMLCanvasElement, opts: PosterOptions, scale = 1): Promise<RenderReport> {
   const skins = opts.skins.slice(0, layout.slots.length);
-  const banner = skins.find((s) => s.key === opts.bannerKey) ?? skins[0] ?? null;
 
   const [, bg, ornament, arts] = await Promise.all([
     ensureFonts(),
@@ -539,7 +524,7 @@ export async function renderPoster(canvas: HTMLCanvasElement, opts: PosterOption
   ctx.drawImage(bg, 0, 0, POSTER_W, POSTER_H);
 
   const failedUrls = new Set<string>();
-  if (drawBanner(ctx, banner, banner ? arts.get(banner.imageUrl) ?? null : null, opts.palette, opts.allowTainted) && banner) failedUrls.add(banner.imageUrl);
+  drawBanner(ctx, opts.palette, opts.player);
 
   skins.forEach((skin, i) => {
     const box = layout.slots[i];
