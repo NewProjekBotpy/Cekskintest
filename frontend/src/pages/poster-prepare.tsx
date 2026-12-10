@@ -302,7 +302,8 @@ export default function PreparePage() {
 
   const runScan = async (batchId: string) => {
     const batch = queuedBatches.find((item) => item.id === batchId);
-    if (!batch?.file || scanning || batch.status === 'done') return;
+    const batchFile = batch?.file;
+    if (!batch || !batchFile || scanning || batch.status === 'done') return;
     if (catalogStatus !== 'live') {
       setNotice(catalogStatus === 'loading'
         ? 'Katalog lengkap masih dimuat. Batch tetap tersimpan dan bisa dibaca setelah katalog siap.'
@@ -315,7 +316,7 @@ export default function PreparePage() {
     setNotice('');
     try {
       // Setiap klik membaca tepat SATU file gabungan. Batch lain menunggu di antrean.
-      const text = await recognizeCombinedImage(batch.file, (progress) => {
+      const text = await recognizeCombinedImage(batchFile, (progress) => {
         setQueuedBatches((prev) => prev.map((item) => item.id === batchId ? { ...item, progress } : item));
       });
       const result = matchSkins(text, catalog);
@@ -669,7 +670,7 @@ export default function PreparePage() {
                       onClick={addCombinedBatch}
                       disabled={!shots.length || !combinedFile || combinedFileKey !== shotIdsKey || !combinedLayout || preparingPreview || scanning}
                       className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border-2 border-[#005b2e] bg-[#26d45f] px-4 py-2.5 text-xs font-extrabold text-[#08140b] shadow-[3px_3px_0_#005b2e] transition hover:translate-x-[1px] hover:translate-y-[1px] hover:shadow-[2px_2px_0_#005b2e] disabled:cursor-not-allowed disabled:opacity-40 sm:px-5"
-                      data-testid="button-scan"
+                      data-testid="button-add-to-queue"
                     >
                       {preparingPreview ? <Loader2 size={16} className="animate-spin" /> : <Plus size={17} strokeWidth={2.8} />}
                       {preparingPreview ? 'Menyusun…' : 'Tambahkan ke daftar'}
