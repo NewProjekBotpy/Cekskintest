@@ -26,6 +26,7 @@ export type Palette = { hi: string; mid: string; lo: string; glow: string };
 
 export type PosterOptions = {
   skins: PosterSkin[];
+  player?: { nickname: string; userId: number; zoneId: number; rank: string; level: string; region: string };
   palette: Palette;
   contact: string;
   title: string;
@@ -430,7 +431,7 @@ function drawSkinCard(ctx: CanvasRenderingContext2D, input: CardInput, allowTain
   return failed;
 }
 
-function drawBanner(ctx: CanvasRenderingContext2D, pal: Palette): void {
+function drawBanner(ctx: CanvasRenderingContext2D, pal: Palette, player?: PosterOptions['player']): void {
   const r = rectOf(layout.profile);
   const inset = 5;
   const win: Rect = { x: r.x + inset, y: r.y + inset, w: r.w - inset * 2, h: r.h - inset * 2 };
@@ -448,10 +449,19 @@ function drawBanner(ctx: CanvasRenderingContext2D, pal: Palette): void {
   ctx.textBaseline = 'alphabetic';
   setFont(ctx, 700, 24);
   ctx.fillStyle = '#e8d4a2';
-  ctx.fillText('MOBILE LEGENDS: BANG BANG', win.x + 30, win.y + win.h * 0.48);
-  setFont(ctx, 800, 46);
+  ctx.fillText('MOBILE LEGENDS: BANG BANG', win.x + 30, win.y + win.h * 0.35);
+  const headline = player?.nickname?.trim() || 'PLAYER PROFILE';
+  const headlineSize = fitPx(ctx, headline, win.w - 60, 800, 54, 26);
+  setFont(ctx, 800, headlineSize);
   ctx.fillStyle = '#ffffff';
-  ctx.fillText('PLAYER PROFILE', win.x + 30, win.y + win.h * 0.72);
+  ctx.fillText(ellipsize(ctx, headline, win.w - 60), win.x + 30, win.y + win.h * 0.63);
+  const details = player
+    ? 'ID ' + player.userId + ' · ' + player.zoneId + '  |  ' + player.rank + '  |  ' + player.level + '  |  ' + player.region
+    : 'ACCOUNT SHOWCASE';
+  const detailSize = fitPx(ctx, details, win.w - 60, 600, 22, 12);
+  setFont(ctx, 600, detailSize);
+  ctx.fillStyle = '#e8d4a2';
+  ctx.fillText(ellipsize(ctx, details, win.w - 60), win.x + 30, win.y + win.h * 0.82);
   ctx.restore();
   ctx.save();
   rr(ctx, win.x + 0.5, win.y + 0.5, win.w - 1, win.h - 1, 15);
@@ -514,7 +524,7 @@ export async function renderPoster(canvas: HTMLCanvasElement, opts: PosterOption
   ctx.drawImage(bg, 0, 0, POSTER_W, POSTER_H);
 
   const failedUrls = new Set<string>();
-  drawBanner(ctx, opts.palette);
+  drawBanner(ctx, opts.palette, opts.player);
 
   skins.forEach((skin, i) => {
     const box = layout.slots[i];
