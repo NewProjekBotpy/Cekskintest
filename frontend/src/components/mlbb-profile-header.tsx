@@ -23,12 +23,10 @@ export default function MlbbProfileHeader({
   return (
     <div
       className="relative mt-6 w-full overflow-hidden rounded-2xl border border-[#53b8ff]/50 bg-[#073b75] shadow-[0_12px_38px_rgba(15,91,170,.24)]"
-      style={{ aspectRatio: '16 / 9', backgroundImage: "url('/poster/profile-default.svg')", backgroundSize: 'cover', backgroundPosition: 'center' }}
+      style={{ aspectRatio: '16 / 9', backgroundImage: "url('/poster/profile-background.jpg')", backgroundSize: '100% 100%', backgroundPosition: 'center' }}
       data-testid="mlbb-profile-header"
     >
-      
-
-      <div className="absolute left-[17.5%] top-[5.5%] flex w-[37%] flex-col gap-[1.8%] sm:w-[39%]">
+      <div className="absolute left-[18%] top-[5.5%] flex w-[39%] flex-col gap-[1.8%] sm:w-[41%]">
         <h3 className="truncate text-[clamp(13px,2.4vw,34px)] font-bold leading-tight text-white drop-shadow-md" style={{ fontFamily: FONT }}>
           {p?.nickname ?? 'Nama Pemain'}
         </h3>
@@ -48,13 +46,6 @@ export default function MlbbProfileHeader({
         </button>
         {error && <p role="alert" className="max-w-full text-[clamp(8px,1vw,13px)] text-[#ffe0e0] drop-shadow" style={{ fontFamily: FONT }}>{error}</p>}
       </div>
-
-      {p && (
-        <>
-          <div className="absolute left-[2%] top-[37%] w-[9.5%] text-center text-[clamp(8px,1.05vw,14px)] font-semibold text-white drop-shadow" style={{ fontFamily: FONT }}>{p.rankSekarang.display}</div>
-          <div className="absolute left-[23%] top-[37%] w-[9.5%] text-center text-[clamp(8px,1.05vw,14px)] font-semibold text-white drop-shadow" style={{ fontFamily: FONT }}>{p.rankTertinggi.display}</div>
-        </>
-      )}
     </div>
   );
 }
