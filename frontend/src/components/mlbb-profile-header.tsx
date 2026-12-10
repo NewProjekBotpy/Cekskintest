@@ -13,65 +13,77 @@ type Props = {
 };
 
 const FONT = "'AscenderSansW01-Regular', sans-serif";
+const HEADER_CSS = "@font-face { font-family: 'AscenderSansW01-Regular'; src: url('/fonts/Ascender_Sans_W01_Regular.ttf') format('truetype'); font-display: swap; }";
 
-const HEADER_CSS = `
-@font-face {
-  font-family: 'AscenderSansW01-Regular';
-  src: url('/fonts/Ascender_Sans_W01_Regular.ttf') format('truetype');
-  font-display: swap;
-}`;
-
-/**
- * Header profil gaya in-game MLBB: avatar di kiri, nama dan ID (Game ID + Zone ID)
- * di kanan avatar. Latar memakai profile-default.png (16:9); posisi memakai persen.
- */
 export default function MlbbProfileHeader({ userId, zoneId, onUserIdChange, onZoneIdChange, onRead, loading, error, profile }: Props) {
   const p = profile?.profil;
-  const canRead = !loading && userId.length > 0 && zoneId.length > 0;
+  const canRead = !loading && userId.trim().length > 0 && zoneId.trim().length > 0;
+
+  const inputClass = "min-w-0 rounded-[5px] border border-[#7fd0ff]/45 bg-[#06223d]/75 px-2 py-1.5 text-[clamp(10px,1.5vw,17px)] text-white outline-none placeholder:text-[#a8c9e4]/65 focus:border-[#a8e5ff] focus:ring-1 focus:ring-[#7fd0ff]/40";
 
   return (
-    <div
-      className="relative mt-6 w-full overflow-hidden rounded-[14px] border border-[#3b82c4]/50 bg-[#1d4f85] shadow-[0_0_40px_rgba(56,130,230,.35)]"
+    <section
+      className="relative mt-6 w-full overflow-hidden rounded-[14px] border border-[#3b82c4]/55 bg-[#1d4f85] shadow-[0_0_34px_rgba(56,130,230,.22)]"
       style={{ aspectRatio: '16 / 9', backgroundImage: "url('/poster/profile-default.png')", backgroundSize: 'cover', backgroundPosition: 'center' }}
       data-testid="mlbb-profile-header"
+      aria-label="Profil akun Mobile Legends"
     >
       <style>{HEADER_CSS}</style>
+      <div className="absolute inset-0 bg-gradient-to-r from-[#061a30]/75 via-[#092b4b]/42 to-transparent" />
+      <div className="absolute inset-0 bg-gradient-to-t from-[#06182b]/45 via-transparent to-white/[0.04]" />
 
-      <div className="absolute left-[1.8%] top-[4.6%] grid aspect-square w-[13.5%] place-items-center overflow-hidden rounded-[18%] border-2 border-[#d9a441] bg-[#0b2a4a] text-[#7fd0ff]" aria-hidden="true">
-        <img src="/poster/avatar-default.svg" alt="Emblem default" className="h-full w-full object-cover" />
+      <div className="absolute left-[2%] top-[5%] grid aspect-square w-[13.5%] place-items-center overflow-hidden rounded-[18%] border-[2px] border-[#d9a441] bg-[#0b2a4a] shadow-[0_3px_12px_rgba(0,0,0,.45)]">
+        <img src="/poster/avatar-default.svg" alt="Emblem avatar default" className="h-full w-full object-cover" />
       </div>
 
-      <div className="absolute left-[17.5%] top-[5.5%] flex w-[36%] flex-col gap-[2.2%]">
-        <h3 className="truncate text-[clamp(14px,2.4vw,34px)] font-bold leading-none text-white" style={{ fontFamily: FONT }}>
+      <div className="absolute left-[17.5%] top-[6%] flex w-[57%] flex-col gap-[1.8%]" style={{ fontFamily: FONT }}>
+        <h2 className="truncate text-[clamp(14px,2.5vw,30px)] font-extrabold leading-tight text-white drop-shadow-md">
           {p?.nickname ?? 'Nama Pemain'}
-        </h3>
-
-        <div className="flex flex-wrap items-center gap-[0.5em] text-[clamp(10px,1.5vw,20px)] text-[#cfe8ff]" style={{ fontFamily: FONT }}>
-          <span className="opacity-80">ID:</span>
+        </h2>
+        <div className="mt-[1%] grid grid-cols-[minmax(0,1fr)_minmax(0,.62fr)] gap-[1.5%]">
           <label className="sr-only" htmlFor="mlbb-game-id">Game ID</label>
-          <input id="mlbb-game-id" inputMode="numeric" value={userId} onChange={(e) => onUserIdChange(e.target.value.replace(/\D/g, '').slice(0, 20))} placeholder="Game ID" className="w-[11ch] rounded-[4px] border border-[#7fd0ff]/40 bg-[#06223d]/70 px-[0.4em] py-[0.15em] text-white outline-none placeholder:text-[#7fd0ff]/50 focus:border-[#7fd0ff]" style={{ fontFamily: FONT }} data-testid="input-game-id" />
-          <span>(</span>
+          <input id="mlbb-game-id" inputMode="numeric" autoComplete="off" value={userId}
+            onChange={(e) => onUserIdChange(e.target.value.replace(/\D/g, '').slice(0, 20))}
+            onKeyDown={(e) => { if (e.key === 'Enter' && canRead) onRead(); }}
+            placeholder="Game ID" className={inputClass} data-testid="input-game-id" />
           <label className="sr-only" htmlFor="mlbb-zone-id">Zone ID</label>
-          <input id="mlbb-zone-id" inputMode="numeric" value={zoneId} onChange={(e) => onZoneIdChange(e.target.value.replace(/\D/g, '').slice(0, 10))} placeholder="Zone" className="w-[6ch] rounded-[4px] border border-[#7fd0ff]/40 bg-[#06223d]/70 px-[0.4em] py-[0.15em] text-white outline-none placeholder:text-[#7fd0ff]/50 focus:border-[#7fd0ff]" style={{ fontFamily: FONT }} data-testid="input-zone-id" />
-          <span>)</span>
+          <input id="mlbb-zone-id" inputMode="numeric" autoComplete="off" value={zoneId}
+            onChange={(e) => onZoneIdChange(e.target.value.replace(/\D/g, '').slice(0, 10))}
+            onKeyDown={(e) => { if (e.key === 'Enter' && canRead) onRead(); }}
+            placeholder="Zone ID" className={inputClass} data-testid="input-zone-id" />
         </div>
-
-        {p && <p className="text-[clamp(9px,1.2vw,16px)] text-[#9fc4e6]" style={{ fontFamily: FONT }}>{p.region.display}</p>}
-
-        <button type="button" onClick={onRead} disabled={!canRead} className="mt-[1%] inline-flex w-fit items-center gap-2 rounded-[6px] border border-[#7fd0ff]/60 bg-[#0b3a63]/80 px-[1.2em] py-[0.45em] text-[clamp(10px,1.4vw,18px)] font-bold text-[#e6f5ff] backdrop-blur-sm transition hover:bg-[#124b7d] disabled:cursor-not-allowed disabled:opacity-40" style={{ fontFamily: FONT }} data-testid="button-read-profile">
-          {loading ? <Loader2 className="h-[1.1em] w-[1.1em] animate-spin" /> : <ScanText className="h-[1.1em] w-[1.1em]" />}
-          {loading ? 'Membuat…' : 'Baca Profil'}
-        </button>
-
-        {error && <p role="alert" className="text-[clamp(9px,1.2vw,14px)] text-[#ffb4b4]" style={{ fontFamily: FONT }}>{error}</p>}
+        <div className="mt-[1%] flex flex-wrap items-center gap-[2%]">
+          <span className="text-[clamp(9px,1.25vw,15px)] text-[#d6eaff]">
+            {p ? p.region.display : 'ID Akun · Server'}
+          </span>
+          <button type="button" onClick={onRead} disabled={!canRead}
+            className="inline-flex items-center gap-1 rounded-[5px] border border-[#7fd0ff]/65 bg-[#0b3a63]/85 px-[1.1em] py-[.35em] text-[clamp(9px,1.3vw,16px)] font-bold text-[#eff9ff] shadow-sm backdrop-blur-sm transition hover:bg-[#145184] disabled:cursor-not-allowed disabled:opacity-45"
+            style={{ fontFamily: FONT }} data-testid="button-read-profile">
+            {loading ? <Loader2 className="h-[1em] w-[1em] animate-spin" /> : <ScanText className="h-[1em] w-[1em]" />}
+            {loading ? 'Membaca…' : 'Baca Profil'}
+          </button>
+        </div>
+        {error && <p role="alert" className="mt-1 max-w-full break-words text-[clamp(8px,1.05vw,13px)] text-[#ffd0d0]">{error}</p>}
       </div>
 
-      {p && (
-        <>
-          <div className="absolute left-[2%] top-[37%] w-[9.5%] text-center text-[clamp(8px,1.1vw,14px)] text-[#e6f5ff]" style={{ fontFamily: FONT }}>{p.rankSekarang.display}</div>
-          <div className="absolute left-[23%] top-[37%] w-[9.5%] text-center text-[clamp(8px,1.1vw,14px)] text-[#e6f5ff]" style={{ fontFamily: FONT }}>{p.rankTertinggi.display}</div>
-        </>
+      {p ? (
+        <div className="absolute left-[2%] top-[38%] flex w-[34%] flex-col gap-[5%] text-[clamp(8px,1.15vw,14px)] text-[#e6f5ff]" style={{ fontFamily: FONT }}>
+          <div className="flex items-center gap-[5%]">
+            <span className="w-[43%] text-center leading-tight">{p.rankSekarang.display}</span>
+            <span className="w-[43%] text-center leading-tight">{p.rankTertinggi.display}</span>
+          </div>
+          <div className="flex flex-wrap gap-1">
+            <span className="rounded border border-white/20 bg-[#082b4a]/65 px-1.5 py-1">{p.level.display}</span>
+            <span className="rounded border border-white/20 bg-[#082b4a]/65 px-1.5 py-1">{p.creditScore} Credit</span>
+          </div>
+        </div>
+      ) : (
+        <div className="absolute left-[2%] top-[39%] w-[13.5%] text-center text-[clamp(8px,1.05vw,13px)] text-[#d8edff]/80" style={{ fontFamily: FONT }}>RANK</div>
       )}
-    </div>
+
+      <div className="absolute bottom-[3%] left-[2%] text-[clamp(7px,.9vw,11px)] font-semibold tracking-[.12em] text-white/55" style={{ fontFamily: FONT }}>
+        MOBILE LEGENDS · BANG BANG
+      </div>
+    </section>
   );
 }
