@@ -238,7 +238,7 @@ export default function MlbbProfileHeader({
               height: 345,
               zIndex: 40,
               display: 'grid',
-              gridTemplateRows: '70px 64px 34px 37px 80px',
+              gridTemplateRows: '70px 100px 37px 80px',
               alignItems: 'center',
               color: '#eaf6ff',
               fontFamily: FONT,
@@ -268,15 +268,18 @@ export default function MlbbProfileHeader({
             </div>
 
             {/* ID / Server row: compact by default, fixed four-column editor when activated. */}
+                        {/* ID + collector are one natural-width stack; collector shares the exact right edge. */}
             {!editingIds ? (
               <div
-                data-profile-id-row
+                data-profile-id-stack
                 style={{
                   marginLeft: 24,
                   width: 'max-content',
                   maxWidth: 900,
-                  height: 64,
-                  display: 'block',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  alignItems: 'stretch',
+                  gap: 6,
                   overflow: 'visible',
                   pointerEvents: 'auto',
                 }}
@@ -309,129 +312,152 @@ export default function MlbbProfileHeader({
                 >
                   ID: {gameId} ({displayZoneId})
                 </button>
+                {profile && (
+                  <span
+                    data-collector-title
+                    style={{
+                      display: 'block',
+                      width: '100%',
+                      color: '#b6dff5',
+                      fontFamily: FONT,
+                      fontSize: 38,
+                      fontWeight: 400,
+                      lineHeight: 1,
+                      textAlign: 'right',
+                      whiteSpace: 'nowrap',
+                    }}
+                  >
+                    (Kolektor Ahli III)
+                  </span>
+                )}
               </div>
             ) : (
               <div
-                data-profile-id-editor
+                data-profile-id-stack
                 style={{
                   marginLeft: 24,
                   width: 1272,
-                  height: 64,
-                  display: 'grid',
-                  gridTemplateColumns: '470px 390px 220px 150px',
-                  columnGap: 14,
-                  alignItems: 'center',
-                  boxSizing: 'border-box',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  alignItems: 'flex-start',
+                  gap: 6,
                   pointerEvents: 'auto',
                 }}
               >
-                <label style={{ minWidth: 0, display: 'grid', gridTemplateColumns: '52px minmax(0,1fr)', alignItems: 'center', gap: 8, fontSize: 40, fontFamily: FONT }}>
-                  ID
-                  <input
-                    autoFocus
-                    data-profile-input
-                    aria-label="User ID MLBB"
-                    type="text"
-                    inputMode="numeric"
-                    pattern="[0-9]*"
-                    autoComplete="off"
-                    value={userId}
-                    onChange={(event) => onUserIdChange(event.target.value.replace(/\D/g, ''))}
-                    placeholder="User ID"
-                    style={{
-                      display: 'block', width: '100%', minWidth: 0, height: 78,
-                      boxSizing: 'border-box', border: '2px solid rgba(182,223,245,.9)',
-                      borderRadius: 9, background: 'rgba(5,18,35,.92)', color: '#f8fdff',
-                      caretColor: '#ffffff', padding: '0 12px', fontFamily: FONT,
-                      fontSize: 39, lineHeight: 1, outline: '2px solid transparent',
-                      cursor: 'text', pointerEvents: 'auto', touchAction: 'manipulation',
-                    }}
-                  />
-                </label>
-
-                <label style={{ minWidth: 0, display: 'grid', gridTemplateColumns: '96px minmax(0,1fr)', alignItems: 'center', gap: 8, fontSize: 40, fontFamily: FONT }}>
-                  Server
-                  <input
-                    data-profile-input
-                    aria-label="Server ID MLBB"
-                    type="text"
-                    inputMode="numeric"
-                    pattern="[0-9]*"
-                    autoComplete="off"
-                    value={zoneId}
-                    onChange={(event) => onZoneIdChange(event.target.value.replace(/\D/g, ''))}
-                    placeholder="Zone ID"
-                    style={{
-                      display: 'block', width: '100%', minWidth: 0, height: 78,
-                      boxSizing: 'border-box', border: '2px solid rgba(182,223,245,.9)',
-                      borderRadius: 9, background: 'rgba(5,18,35,.92)', color: '#f8fdff',
-                      caretColor: '#ffffff', padding: '0 10px', fontFamily: FONT,
-                      fontSize: 39, lineHeight: 1, outline: '2px solid transparent',
-                      cursor: 'text', pointerEvents: 'auto', touchAction: 'manipulation',
-                    }}
-                  />
-                </label>
-
-                <button
-                  type="button"
-                  onClick={() => { void onRead(); }}
-                  disabled={loading || !userId.trim() || !zoneId.trim()}
-                  aria-label="Muat profil dari API MLBB"
+                <div
+                  data-profile-id-editor
                   style={{
-                    display: 'block', width: '100%', minWidth: 0, height: 78,
-                    boxSizing: 'border-box', border: '2px solid rgba(182,223,245,.95)',
-                    borderRadius: 9, padding: '0 8px', color: '#071b2b',
-                    background: 'linear-gradient(180deg,#9ee7ff,#48b9ed)',
-                    fontFamily: FONT, fontSize: 34, fontWeight: 800,
-                    lineHeight: 1, whiteSpace: 'nowrap',
-                    cursor: loading || !userId.trim() || !zoneId.trim() ? 'not-allowed' : 'pointer',
-                    pointerEvents: 'auto', touchAction: 'manipulation',
-                    opacity: loading || !userId.trim() || !zoneId.trim() ? 0.68 : 1,
+                    width: '100%',
+                    height: 64,
+                    display: 'grid',
+                    gridTemplateColumns: '470px 390px 220px 150px',
+                    columnGap: 14,
+                    alignItems: 'center',
+                    boxSizing: 'border-box',
                   }}
                 >
-                  {loading ? 'Memuat…' : 'Muat Profil'}
-                </button>
+                  <label style={{ minWidth: 0, display: 'grid', gridTemplateColumns: '52px minmax(0,1fr)', alignItems: 'center', gap: 8, fontSize: 40, fontFamily: FONT }}>
+                    ID
+                    <input
+                      autoFocus
+                      data-profile-input
+                      aria-label="User ID MLBB"
+                      type="text"
+                      inputMode="numeric"
+                      pattern="[0-9]*"
+                      autoComplete="off"
+                      value={userId}
+                      onChange={(event) => onUserIdChange(event.target.value.replace(/\\D/g, ''))}
+                      placeholder="User ID"
+                      style={{
+                        display: 'block', width: '100%', minWidth: 0, height: 78,
+                        boxSizing: 'border-box', border: '2px solid rgba(182,223,245,.9)',
+                        borderRadius: 9, background: 'rgba(5,18,35,.92)', color: '#f8fdff',
+                        caretColor: '#ffffff', padding: '0 12px', fontFamily: FONT,
+                        fontSize: 39, lineHeight: 1, outline: '2px solid transparent',
+                        cursor: 'text', pointerEvents: 'auto', touchAction: 'manipulation',
+                      }}
+                    />
+                  </label>
 
-                <button
-                  type="button"
-                  onClick={() => setEditingIds(false)}
-                  aria-label="Tutup editor ID dan Server"
-                  style={{
-                    display: 'block', width: '100%', minWidth: 0, height: 78,
-                    boxSizing: 'border-box', border: '1px solid rgba(182,223,245,.55)',
-                    borderRadius: 9, padding: '0 8px', color: '#d9efff',
-                    background: 'rgba(5,18,35,.82)', fontFamily: FONT,
-                    fontSize: 34, fontWeight: 700, lineHeight: 1,
-                    whiteSpace: 'nowrap', cursor: 'pointer',
-                    pointerEvents: 'auto', touchAction: 'manipulation',
-                  }}
-                >
-                  Tutup
-                </button>
-              </div>
-            )}
+                  <label style={{ minWidth: 0, display: 'grid', gridTemplateColumns: '96px minmax(0,1fr)', alignItems: 'center', gap: 8, fontSize: 40, fontFamily: FONT }}>
+                    Server
+                    <input
+                      data-profile-input
+                      aria-label="Server ID MLBB"
+                      type="text"
+                      inputMode="numeric"
+                      pattern="[0-9]*"
+                      autoComplete="off"
+                      value={zoneId}
+                      onChange={(event) => onZoneIdChange(event.target.value.replace(/\\D/g, ''))}
+                      placeholder="Zone ID"
+                      style={{
+                        display: 'block', width: '100%', minWidth: 0, height: 78,
+                        boxSizing: 'border-box', border: '2px solid rgba(182,223,245,.9)',
+                        borderRadius: 9, background: 'rgba(5,18,35,.92)', color: '#f8fdff',
+                        caretColor: '#ffffff', padding: '0 10px', fontFamily: FONT,
+                        fontSize: 39, lineHeight: 1, outline: '2px solid transparent',
+                        cursor: 'text', pointerEvents: 'auto', touchAction: 'manipulation',
+                      }}
+                    />
+                  </label>
 
-            {/* Collector row stays separate and right-aligns to the ID text or server input. */}
-            {profile && (
-              <div
-                data-collector-title
-                style={{
-                  marginLeft: editingIds ? 24 : 24,
-                  width: editingIds ? 874 : 'max-content',
-                  maxWidth: 900,
-                  justifySelf: editingIds ? 'start' : 'start',
-                  textAlign: 'right',
-                  color: '#b6dff5',
-                  fontFamily: FONT,
-                  fontSize: 38,
-                  fontWeight: 400,
-                  lineHeight: 1,
-                  whiteSpace: 'nowrap',
-                  overflow: 'hidden',
-                  textOverflow: 'ellipsis',
-                }}
-              >
-                (Kolektor Ahli III)
+                  <button
+                    type="button"
+                    onClick={() => { void onRead(); }}
+                    disabled={loading || !userId.trim() || !zoneId.trim()}
+                    aria-label="Muat profil dari API MLBB"
+                    style={{
+                      display: 'block', width: '100%', minWidth: 0, height: 78,
+                      boxSizing: 'border-box', border: '2px solid rgba(182,223,245,.95)',
+                      borderRadius: 9, padding: '0 8px', color: '#071b2b',
+                      background: 'linear-gradient(180deg,#9ee7ff,#48b9ed)',
+                      fontFamily: FONT, fontSize: 34, fontWeight: 800,
+                      lineHeight: 1, whiteSpace: 'nowrap',
+                      cursor: loading || !userId.trim() || !zoneId.trim() ? 'not-allowed' : 'pointer',
+                      pointerEvents: 'auto', touchAction: 'manipulation',
+                      opacity: loading || !userId.trim() || !zoneId.trim() ? 0.68 : 1,
+                    }}
+                  >
+                    {loading ? 'Memuat…' : 'Muat Profil'}
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => setEditingIds(false)}
+                    aria-label="Tutup editor ID dan Server"
+                    style={{
+                      display: 'block', width: '100%', minWidth: 0, height: 78,
+                      boxSizing: 'border-box', border: '1px solid rgba(182,223,245,.55)',
+                      borderRadius: 9, padding: '0 8px', color: '#d9efff',
+                      background: 'rgba(5,18,35,.82)', fontFamily: FONT,
+                      fontSize: 34, fontWeight: 700, lineHeight: 1,
+                      whiteSpace: 'nowrap', cursor: 'pointer',
+                      pointerEvents: 'auto', touchAction: 'manipulation',
+                    }}
+                  >
+                    Tutup
+                  </button>
+                </div>
+                {profile && (
+                  <div
+                    data-collector-title
+                    style={{
+                      width: 874,
+                      marginLeft: 0,
+                      color: '#b6dff5',
+                      fontFamily: FONT,
+                      fontSize: 38,
+                      fontWeight: 400,
+                      lineHeight: 1,
+                      textAlign: 'right',
+                      whiteSpace: 'nowrap',
+                    }}
+                  >
+                    (Kolektor Ahli III)
+                  </div>
+                )}
               </div>
             )}
 
