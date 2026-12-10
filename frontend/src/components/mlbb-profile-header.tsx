@@ -478,7 +478,7 @@ export default function MlbbProfileHeader({
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'flex-start',
-              gap: 12,
+              gap: 10,
               overflow: 'visible',
               pointerEvents: 'none',
               fontFamily: FONT,
@@ -490,9 +490,9 @@ export default function MlbbProfileHeader({
               alt=""
               style={{
                 display: 'block',
-                flex: '0 0 96px',
-                width: 96,
-                height: 66,
+                flex: '0 0 84px',
+                width: 84,
+                height: 63,
                 objectFit: 'contain',
               }}
             />
@@ -503,7 +503,7 @@ export default function MlbbProfileHeader({
                 flex: '0 0 auto',
                 color: '#b6dff5',
                 fontFamily: FONT,
-                fontSize: 46,
+                fontSize: 40,
                 fontWeight: 400,
                 lineHeight: 1,
                 whiteSpace: 'nowrap',
