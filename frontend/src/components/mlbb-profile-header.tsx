@@ -229,23 +229,36 @@ export default function MlbbProfileHeader({
 
           {/* Profil — embedScene 20004571 (C = 1061, 401) */}
           <div style={{ ...group(890.401367, 521.033081, 1.775359, 1.775359, 1061, 401), zIndex: 10 }}>
-            <div style={text(721.16272, 257.430267, 512, 0.527344, { color: '#b6dff5' })}>{level}</div>
-            {profile && (
-              <div
-                style={text(965, 257.430267, 900, 0.527344, {
-                  color: '#b6dff5',
-                  fontFamily: FONT,
-                  fontWeight: 400,
-                })}
-              >
-                (Kolektor Ahli III)
-              </div>
-            )}
             <div
-              style={text(929.55426, 156.117538, 1200, 0.474513, {
+              style={{
+                position: 'absolute',
+                left: 843,
+                top: 257.430267,
+                transform: 'translate(-50%,-50%) scale(0.527344)',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: 28,
+                width: 920,
+                whiteSpace: 'nowrap',
+                color: '#b6dff5',
+                fontFamily: FONT,
+                lineHeight: 1,
+              }}
+            >
+              <span style={{ fontSize: 60, fontFamily: FONT, fontWeight: 400 }}>{level}</span>
+              {profile && (
+                <span style={{ fontSize: 46, fontFamily: FONT, fontWeight: 400 }}>
+                  (Kolektor Ahli III)
+                </span>
+              )}
+            </div>
+            <div
+              style={text(843, 156.117538, 1200, 0.474513, {
                 color: '#f8fdff',
-                fontFamily: "'Open Sans', Arial, sans-serif",
+                fontFamily: FONT,
                 fontWeight: 800,
+                textAlign: 'center',
               })}
             >
               {nickname}
@@ -280,12 +293,13 @@ export default function MlbbProfileHeader({
                   <input
                     aria-label="User ID MLBB"
                     type="text"
+                    autoFocus
                     inputMode="numeric"
                     autoComplete="off"
                     value={userId}
                     onChange={(event) => onUserIdChange(event.target.value.replace(/\D/g, ''))}
-                    placeholder="User ID"
-                    style={{ width: 380, minWidth: 0, height: 76, boxSizing: 'border-box', border: '2px solid rgba(182,223,245,.85)', borderRadius: 10, background: 'rgba(5,18,35,.96)', color: '#f8fdff', padding: '0 12px', fontFamily: FONT, fontSize: 44, lineHeight: 1, outline: 'none', pointerEvents: 'auto', touchAction: 'manipulation' }}
+                    placeholder="Masukkan ID"
+                    style={{ width: 380, minWidth: 0, height: 76, boxSizing: 'border-box', border: '2px solid rgba(182,223,245,.85)', borderRadius: 10, background: 'rgba(5,18,35,.96)', color: '#f8fdff', caretColor: '#ffffff', padding: '0 12px', fontFamily: FONT, fontSize: 44, lineHeight: 1, outline: '2px solid transparent', pointerEvents: 'auto', touchAction: 'manipulation' }}
                   />
                 </label>
                 <label style={{ display: 'flex', flex: '0 0 390px', minWidth: 0, alignItems: 'center', gap: 8, fontSize: 48 }}>
@@ -297,8 +311,8 @@ export default function MlbbProfileHeader({
                     autoComplete="off"
                     value={zoneId}
                     onChange={(event) => onZoneIdChange(event.target.value.replace(/\D/g, ''))}
-                    placeholder="Server ID"
-                    style={{ width: 260, minWidth: 0, height: 76, boxSizing: 'border-box', border: '2px solid rgba(182,223,245,.85)', borderRadius: 10, background: 'rgba(5,18,35,.96)', color: '#f8fdff', padding: '0 12px', fontFamily: FONT, fontSize: 44, lineHeight: 1, outline: 'none', pointerEvents: 'auto', touchAction: 'manipulation' }}
+                    placeholder="Masukkan Server"
+                    style={{ width: 260, minWidth: 0, height: 76, boxSizing: 'border-box', border: '2px solid rgba(182,223,245,.85)', borderRadius: 10, background: 'rgba(5,18,35,.96)', color: '#f8fdff', caretColor: '#ffffff', padding: '0 12px', fontFamily: FONT, fontSize: 44, lineHeight: 1, outline: '2px solid transparent', pointerEvents: 'auto', touchAction: 'manipulation' }}
                   />
                 </label>
               </>
