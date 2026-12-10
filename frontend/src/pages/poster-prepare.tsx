@@ -65,6 +65,23 @@ const MAX_SHOTS = 12;
 const uid = () => Math.random().toString(36).slice(2, 10);
 const money = (v: string) => (v ? `Rp${Number(v).toLocaleString('id-ID')}` : '');
 
+// Urutan koleksi poster: tier tertinggi lebih dahulu. Nilai tak dikenal
+// ditempatkan paling akhir; urutan skin dalam tier yang sama tetap stabil.
+const SKIN_TIER_ORDER = ['legend', 'collector', 'collaboration', 'epic', 'special', 'elite', 'basic'];
+const skinTierRank = (rarity: string) => {
+  const value = rarity.toLowerCase().normalize('NFKD').replace(/[^a-z]/g, '');
+  const aliases: Record<string, string> = {
+    legendary: 'legend',
+    collab: 'collaboration',
+    limitedcollaboration: 'collaboration',
+    normal: 'basic',
+    standard: 'basic',
+  };
+  const tier = aliases[value] ?? value;
+  const index = SKIN_TIER_ORDER.indexOf(tier);
+  return index < 0 ? SKIN_TIER_ORDER.length : index;
+};
+
 /* ------------------------------------------------------------------ */
 /* Halaman                                                             */
 /* ------------------------------------------------------------------ */
@@ -110,10 +127,16 @@ export default function PreparePage() {
 
   const frame = FRAMES.find((f) => f.id === frameId) ?? FRAMES[0];
   const selectedSkins = owned.filter((s) => s.checked);
-  const posterSkins = useMemo<PosterSkin[]>(
-    () => selectedSkins.slice(0, 50).map(({ key, heroName, skinName, imageUrl }) => ({ key, heroName, skinName, imageUrl })),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+  const sortedPosterSkins = useMemo(
+    () => selectedSkins
+      .map((skin, index) => ({ skin, index }))
+      .sort((a, b) => skinTierRank(a.skin.rarity) - skinTierRank(b.skin.rarity) || a.index - b.index)
+      .map(({ skin }) => skin),
     [owned],
+  );
+  const posterSkins = useMemo<PosterSkin[]>(
+    () => sortedPosterSkins.slice(0, 50).map(({ key, heroName, skinName, imageUrl }) => ({ key, heroName, skinName, imageUrl })),
+    [sortedPosterSkins],
   );
   const posterOptions = { skins: posterSkins, player: mlbbProfile ? { nickname: mlbbProfile.profil.nickname, userId: mlbbProfile.profil.userId, zoneId: mlbbProfile.profil.zoneId, rank: mlbbProfile.profil.rankSekarang.display, level: mlbbProfile.profil.level.display, region: mlbbProfile.profil.region.display } : undefined, palette: frame.palette, contact, title, price, allowTainted: true };
   const pendingShots = shots.filter((s) => s.status === 'menunggu' || s.status === 'gagal');
