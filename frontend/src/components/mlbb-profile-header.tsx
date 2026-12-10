@@ -234,7 +234,7 @@ export default function MlbbProfileHeader({
               position: 'absolute',
               left: 54,
               top: 60,
-              width: 1160,
+              width: 1320,
               height: 245,
               zIndex: 40,
               color: '#eaf6ff',
@@ -340,10 +340,10 @@ export default function MlbbProfileHeader({
                   position: 'absolute',
                   left: 0,
                   top: 78,
-                  width: 1120,
+                  width: 1280,
                   height: 82,
                   display: 'grid',
-                  gridTemplateColumns: '470px 390px 220px',
+                  gridTemplateColumns: '470px 390px 220px 150px',
                   columnGap: 14,
                   alignItems: 'center',
                   boxSizing: 'border-box',
@@ -400,9 +400,7 @@ export default function MlbbProfileHeader({
                 <button
                   type="button"
                   onClick={() => {
-                    void onRead().then((success) => {
-                      if (success) setEditingIds(false);
-                    });
+                    void onRead();
                   }}
                   disabled={loading || !userId.trim() || !zoneId.trim()}
                   aria-label="Muat profil dari API MLBB"
@@ -419,6 +417,23 @@ export default function MlbbProfileHeader({
                   }}
                 >
                   {loading ? 'Memuat…' : 'Muat Profil'}
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setEditingIds(false)}
+                  aria-label="Tutup editor ID dan Server"
+                  style={{
+                    display: 'block', width: '100%', minWidth: 0, height: 78,
+                    boxSizing: 'border-box', border: '1px solid rgba(182,223,245,.55)',
+                    borderRadius: 9, padding: '0 8px', color: '#d9efff',
+                    background: 'rgba(5,18,35,.82)', fontFamily: FONT,
+                    fontSize: 34, fontWeight: 700, lineHeight: 1,
+                    whiteSpace: 'nowrap', cursor: 'pointer',
+                    pointerEvents: 'auto', touchAction: 'manipulation',
+                  }}
+                >
+                  Tutup
                 </button>
               </div>
             )}
