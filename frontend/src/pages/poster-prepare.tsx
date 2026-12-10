@@ -209,15 +209,26 @@ export default function PreparePage() {
   const posterOptions = { skins: posterSkins, player: mlbbProfile ? { nickname: mlbbProfile.profil.nickname, userId: mlbbProfile.profil.userId, zoneId: mlbbProfile.profil.zoneId, rank: mlbbProfile.profil.rankSekarang.display, level: mlbbProfile.profil.level.display, region: mlbbProfile.profil.region.display } : undefined, palette: frame.palette, contact, title, price, allowTainted: true };
   const queuedScreenshotCount = queuedBatches.reduce((total, batch) => total + batch.count, 0);
 
-  const readProfile = async () => {
-    if (profileLoading) return;
+  const readProfile = async (): Promise<boolean> => {
+    if (profileLoading) return false;
+    const userId = profileUserId.trim();
+    const zoneId = profileZoneId.trim();
+    if (!/^\\d+$/.test(userId) || !/^\\d+$/.test(zoneId)) {
+      setProfileError('Isi User ID dan Zone ID dengan angka sebelum memuat profil.');
+      return false;
+    }
     setProfileLoading(true);
     setProfileError('');
+    // Jangan biarkan data akun lama tertinggal saat ID yang berbeda sedang dimuat.
+    setMlbbProfile(null);
     try {
-      const result = await fetchMlbbProfile(profileUserId, profileZoneId);
+      const result = await fetchMlbbProfile(userId, zoneId);
       setMlbbProfile(result);
+      return true;
     } catch (error) {
+      setMlbbProfile(null);
       setProfileError(error instanceof Error ? error.message : 'Gagal membaca profil MLBB.');
+      return false;
     } finally {
       setProfileLoading(false);
     }
@@ -490,10 +501,12 @@ export default function PreparePage() {
             onUserIdChange={(value) => {
               setProfileUserId(value);
               setProfileError('');
+              setMlbbProfile(null);
             }}
             onZoneIdChange={(value) => {
               setProfileZoneId(value);
               setProfileError('');
+              setMlbbProfile(null);
             }}
             onRead={readProfile}
             loading={profileLoading}
