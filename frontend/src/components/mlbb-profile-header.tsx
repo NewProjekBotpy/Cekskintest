@@ -219,18 +219,18 @@ export default function MlbbProfileHeader({
               <div
                 style={{
                   position: 'absolute',
-                  left: 730.454834,
+                  left: 180,
                   top: 207.487152,
-                  width: 1180,
-                  transform: 'translate(-50%,-50%) scale(0.447188)',
-                  transformOrigin: 'center',
+                  width: 740,
+                  transform: 'translateY(-50%) scale(0.447188)',
+                  transformOrigin: 'left center',
                   display: 'flex',
                   alignItems: 'center',
-                  gap: 18,
+                  gap: 14,
                   whiteSpace: 'nowrap',
                 }}
               >
-                <label style={{ display: 'flex', alignItems: 'center', gap: 10, color: '#b6dff5', fontFamily: FONT, fontSize: 40 }}>
+                <label style={{ display: 'flex', alignItems: 'center', gap: 8, color: '#b6dff5', fontFamily: FONT, fontSize: 34 }}>
                   ID
                   <input
                     aria-label="User ID MLBB"
@@ -238,7 +238,7 @@ export default function MlbbProfileHeader({
                     value={userId}
                     onChange={(event) => onUserIdChange(event.target.value.replace(/\D/g, ''))}
                     placeholder="User ID"
-                    style={{ width: 340, height: 72, boxSizing: 'border-box', border: '2px solid rgba(182,223,245,.75)', borderRadius: 12, background: 'rgba(5,18,35,.88)', color: '#f8fdff', padding: '0 18px', fontFamily: FONT, fontSize: 34, outline: 'none' }}
+                    style={{ width: 220, height: 62, boxSizing: 'border-box', border: '2px solid rgba(182,223,245,.75)', borderRadius: 12, background: 'rgba(5,18,35,.88)', color: '#f8fdff', padding: '0 12px', fontFamily: FONT, fontSize: 30, outline: 'none' }}
                   />
                 </label>
                 <label style={{ display: 'flex', alignItems: 'center', gap: 10, color: '#b6dff5', fontFamily: FONT, fontSize: 40 }}>
@@ -249,7 +249,7 @@ export default function MlbbProfileHeader({
                     value={zoneId}
                     onChange={(event) => onZoneIdChange(event.target.value.replace(/\D/g, ''))}
                     placeholder="Server ID"
-                    style={{ width: 250, height: 72, boxSizing: 'border-box', border: '2px solid rgba(182,223,245,.75)', borderRadius: 12, background: 'rgba(5,18,35,.88)', color: '#f8fdff', padding: '0 18px', fontFamily: FONT, fontSize: 34, outline: 'none' }}
+                    style={{ width: 160, height: 62, boxSizing: 'border-box', border: '2px solid rgba(182,223,245,.75)', borderRadius: 12, background: 'rgba(5,18,35,.88)', color: '#f8fdff', padding: '0 18px', fontFamily: FONT, fontSize: 34, outline: 'none' }}
                   />
                 </label>
               </div>
