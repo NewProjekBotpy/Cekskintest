@@ -95,6 +95,7 @@ export default function PreparePage() {
   const [catalogStatus, setCatalogStatus] = useState<'loading' | 'live' | 'fallback'>('loading');
   const [scanning, setScanning] = useState(false);
   const [combinedFile, setCombinedFile] = useState<File | null>(null);
+  const [combinedFileKey, setCombinedFileKey] = useState('');
   const [combinedPreviewUrl, setCombinedPreviewUrl] = useState('');
   const [preparingPreview, setPreparingPreview] = useState(false);
   const [dragging, setDragging] = useState(false);
@@ -126,6 +127,7 @@ export default function PreparePage() {
     let cancelled = false;
     let previewUrl = '';
     setCombinedFile(null);
+    setCombinedFileKey('');
     setCombinedPreviewUrl('');
     if (!shots.length) {
       setPreparingPreview(false);
@@ -137,6 +139,7 @@ export default function PreparePage() {
         if (cancelled) return;
         previewUrl = URL.createObjectURL(file);
         setCombinedFile(file);
+        setCombinedFileKey(shotIdsKey);
         setCombinedPreviewUrl(previewUrl);
       })
       .catch((error) => {
@@ -249,7 +252,7 @@ export default function PreparePage() {
   /* ---------------- OCR ---------------- */
 
   const runScan = async () => {
-    if (!shots.length || !combinedFile || scanning || preparingPreview) return;
+    if (!shots.length || !combinedFile || combinedFileKey !== shotIdsKey || scanning || preparingPreview) return;
     if (catalogStatus !== 'live') {
       setNotice(catalogStatus === 'loading' ? 'Tunggu sampai katalog skin lengkap selesai dimuat sebelum memindai.' : 'Katalog lengkap gagal dimuat. Muat ulang halaman dan pastikan koneksi ke MLBBDex tersedia; pemindaian dihentikan agar hasil tidak hanya memakai skin contoh.');
       return;
@@ -505,7 +508,7 @@ export default function PreparePage() {
             <button
               type="button"
               onClick={runScan}
-              disabled={!shots.length || !combinedFile || preparingPreview || scanning || catalogStatus !== 'live'}
+              disabled={!shots.length || !combinedFile || combinedFileKey !== shotIdsKey || preparingPreview || scanning || catalogStatus !== 'live'}
               className="inline-flex items-center gap-2 rounded-[14px] border-2 border-[#005b2e] bg-[#26d45f] px-5 py-3.5 text-sm font-bold text-[#0a0a0a] shadow-[4px_4px_0_#005b2e] transition hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-[2px_2px_0_#005b2e] disabled:cursor-not-allowed disabled:opacity-50"
               data-testid="button-scan"
             >
