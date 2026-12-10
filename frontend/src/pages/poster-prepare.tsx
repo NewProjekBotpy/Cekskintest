@@ -6,18 +6,14 @@ import {
   ArrowLeft,
   Check,
   CircleHelp,
-  Crown,
   Download,
   ImagePlus,
   Loader2,
   LockKeyhole,
   Plus,
   ScanText,
-  Shield,
-  Sparkles,
-  Swords,
+  UserRound,
   Trash2,
-  Trophy,
   X,
 } from 'lucide-react';
 import { localSkins } from '@/lib/local-skins';
@@ -106,15 +102,13 @@ export default function PreparePage() {
   }, []);
 
   const frame = FRAMES.find((f) => f.id === frameId) ?? FRAMES[0];
-  const profileAvatar = catalog.find((skin) => skin.imageUrl)?.imageUrl ?? localSkins[0].imageUrl;
   const selectedSkins = owned.filter((s) => s.checked);
-  const [bannerKey, setBannerKey] = useState('');
   const posterSkins = useMemo<PosterSkin[]>(
     () => selectedSkins.slice(0, 50).map(({ key, heroName, skinName, imageUrl }) => ({ key, heroName, skinName, imageUrl })),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [owned],
   );
-  const posterOptions = { skins: posterSkins, bannerKey, palette: frame.palette, contact, title, price, allowTainted: true };
+  const posterOptions = { skins: posterSkins, palette: frame.palette, contact, title, price, allowTainted: true };
   const pendingShots = shots.filter((s) => s.status === 'menunggu' || s.status === 'gagal');
 
   /* ---------------- upload ---------------- */
@@ -349,7 +343,7 @@ export default function PreparePage() {
         <section aria-labelledby="sec-profil">
           <p className="mono-font text-[11px] font-medium tracking-[.14em] text-[#26d45f]">01 / PROFIL AKUN</p>
           <h1 id="sec-profil" className="display-font mt-3 text-3xl font-extrabold leading-none tracking-[-.05em] md:text-5xl">Persiapan poster</h1>
-          <ProfileCard skinCount={selectedSkins.length} avatar={profileAvatar} />
+          <ProfileCard skinCount={selectedSkins.length} />
           <p className="mt-3 text-[11px] leading-5 text-[#8c8c8c]">{catalogStatus === 'loading' ? 'Memuat katalog skin…' : catalogStatus === 'live' ? `Katalog MLBBDex aktif: ${catalog.length.toLocaleString('id-ID')} skin.` : 'API katalog tidak terjangkau; memakai katalog contoh sementara.'} Artwork dan data katalog dimuat dari <a href="https://mlbbdex.com/id/api-doc" target="_blank" rel="noreferrer" className="text-[#26d45f] underline">API MLBB Dex</a>. Data teks bersumber dari Mobile Legends Wiki (CC BY-SA); artwork dan nama skin tetap milik Moonton/pemegang hak terkait.</p>
           <p className="mt-3 flex items-start gap-2 text-[11px] leading-5 text-[#8c8c8c]">
             <CircleHelp size={13} className="mt-0.5 shrink-0" />
@@ -576,38 +570,36 @@ function Field({ label, hint, children }: { label: string; hint?: string; childr
   );
 }
 
-function ProfileCard({ skinCount, avatar }: { skinCount: number; avatar: string }) {
-  const nick = 'NXE-Player';
-  const stats = [
-    { icon: Trophy, label: 'Rank', value: 'Mythical Glory' },
-    { icon: Swords, label: 'Match', value: '3.482' },
-    { icon: Shield, label: 'Win rate', value: '54,2%' },
-    { icon: Crown, label: 'Skin dipilih', value: String(skinCount) },
-  ];
+function ProfileCard({ skinCount }: { skinCount: number }) {
   return (
     <div className="mt-6 overflow-hidden rounded-[24px] border-2 border-[#005b2e] bg-[#141414] shadow-[5px_5px_0_#005b2e]">
       <div className="flex items-center gap-4 bg-[#134d37] p-5 md:p-6">
-        <img src={avatar} alt="" className="h-16 w-16 rounded-full border-2 border-[#26d45f] object-cover object-top md:h-20 md:w-20" />
-        <div className="min-w-0 flex-1">
-          <div className="flex items-center gap-2">
-            <h3 className="display-font truncate text-xl font-extrabold tracking-[-.03em] md:text-2xl">{nick}</h3>
-            <span className="rounded-full bg-[#26d45f] px-2 py-0.5 text-[9px] font-extrabold text-[#0a0a0a]">DEMO</span>
-          </div>
-          <p className="mono-font mt-1 text-xs text-[#fafafa]/80">PROFIL CONTOH · BUKAN DATA LIVE</p>
-          <p className="mt-0.5 text-[11px] text-[#fafafa]/60">Statistik demo</p>
+        <div className="grid h-16 w-16 shrink-0 place-items-center rounded-full border-2 border-[#26d45f] bg-[#0a0a0a] text-[#26d45f] md:h-20 md:w-20">
+          <UserRound size={30} />
         </div>
-        <Sparkles className="hidden text-[#26d45f] sm:block" />
+        <div className="min-w-0 flex-1">
+          <h3 className="display-font truncate text-xl font-extrabold tracking-[-.03em] md:text-2xl">Profil Pemain</h3>
+          <p className="mono-font mt-1 text-xs text-[#fafafa]/80">IDENTITAS AKUN MOBILE LEGENDS</p>
+          <p className="mt-0.5 text-[11px] text-[#fafafa]/60">Data akun belum diisi atau dihubungkan.</p>
+        </div>
       </div>
       <dl className="grid grid-cols-2 divide-[#404040] md:grid-cols-4 md:divide-x">
-        {stats.map(({ icon: Icon, label, value }) => (
-          <div key={label} className="flex items-center gap-3 border-t border-[#404040] p-4 md:border-t-0">
-            <Icon size={18} className="text-[#26d45f]" />
-            <div>
-              <dt className="text-[10px] uppercase tracking-wider text-[#8c8c8c]">{label}</dt>
-              <dd className="text-sm font-bold">{value}</dd>
-            </div>
-          </div>
-        ))}
+        <div className="flex items-center gap-3 border-t border-[#404040] p-4 md:border-t-0">
+          <UserRound size={18} className="text-[#26d45f]" />
+          <div><dt className="text-[10px] uppercase tracking-wider text-[#8c8c8c]">Nickname</dt><dd className="text-sm font-bold">Belum tersedia</dd></div>
+        </div>
+        <div className="flex items-center gap-3 border-t border-[#404040] p-4 md:border-t-0">
+          <UserRound size={18} className="text-[#26d45f]" />
+          <div><dt className="text-[10px] uppercase tracking-wider text-[#8c8c8c]">Game ID</dt><dd className="text-sm font-bold">Belum tersedia</dd></div>
+        </div>
+        <div className="flex items-center gap-3 border-t border-[#404040] p-4 md:border-t-0">
+          <UserRound size={18} className="text-[#26d45f]" />
+          <div><dt className="text-[10px] uppercase tracking-wider text-[#8c8c8c]">Rank</dt><dd className="text-sm font-bold">Belum tersedia</dd></div>
+        </div>
+        <div className="flex items-center gap-3 border-t border-[#404040] p-4 md:border-t-0">
+          <UserRound size={18} className="text-[#26d45f]" />
+          <div><dt className="text-[10px] uppercase tracking-wider text-[#8c8c8c]">Skin dipilih</dt><dd className="text-sm font-bold">${skinCount}</dd></div>
+        </div>
       </dl>
     </div>
   );
@@ -616,7 +608,7 @@ function ProfileCard({ skinCount, avatar }: { skinCount: number; avatar: string 
 function PosterMock({ frame, options, selected }: { frame: Frame; options: Parameters<typeof renderPoster>[1]; selected: boolean }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [state, setState] = useState<'loading' | 'ok' | 'error'>('loading');
-  const key = JSON.stringify([options.skins, options.bannerKey, options.contact, options.title, options.price, options.palette]);
+  const key = JSON.stringify([options.skins, options.contact, options.title, options.price, options.palette]);
   useEffect(() => {
     let cancelled = false;
     setState('loading');
