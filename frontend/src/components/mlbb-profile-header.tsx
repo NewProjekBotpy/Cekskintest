@@ -12,13 +12,7 @@ type Props = {
   profile: MlbbStalkResponse | null;
 };
 
-const FONT = "'AscenderSansW01-Regular', sans-serif";
-const HEADER_CSS = `
-@font-face {
-  font-family: 'AscenderSansW01-Regular';
-  src: url('/fonts/Ascender_Sans_W01_Regular.ttf') format('truetype');
-  font-display: swap;
-}`;
+const FONT = "'Arial', sans-serif";
 
 export default function MlbbProfileHeader({
   userId, zoneId, onUserIdChange, onZoneIdChange, onRead, loading, error, profile,
@@ -29,10 +23,10 @@ export default function MlbbProfileHeader({
   return (
     <div
       className="relative mt-6 w-full overflow-hidden rounded-2xl border border-[#53b8ff]/50 bg-[#073b75] shadow-[0_12px_38px_rgba(15,91,170,.24)]"
-      style={{ aspectRatio: '16 / 9', backgroundImage: "url('/poster/profile-default.png')", backgroundSize: 'cover', backgroundPosition: 'center' }}
+      style={{ aspectRatio: '16 / 9', backgroundImage: "url('/poster/profile-default.svg')", backgroundSize: 'cover', backgroundPosition: 'center' }}
       data-testid="mlbb-profile-header"
     >
-      <style>{HEADER_CSS}</style>
+      
 
       <div className="absolute left-[17.5%] top-[5.5%] flex w-[37%] flex-col gap-[1.8%] sm:w-[39%]">
         <h3 className="truncate text-[clamp(13px,2.4vw,34px)] font-bold leading-tight text-white drop-shadow-md" style={{ fontFamily: FONT }}>
