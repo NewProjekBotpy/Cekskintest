@@ -515,6 +515,10 @@ export default function MlbbProfileHeader({
               style={{
                 display: 'block',
                 flex: '0 0 auto',
+                /* Pull the number into the icon viewport's transparent right-side space.
+                   This keeps the visible icon-number gap compact without moving the icon. */
+                marginLeft: -44,
+                alignSelf: 'center',
                 color: '#b6dff5',
                 fontFamily: FONT,
                 fontSize: 46,
