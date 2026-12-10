@@ -275,10 +275,7 @@ export default function MlbbProfileHeader({
                   width: 'max-content',
                   maxWidth: 900,
                   height: 'auto',
-                  display: 'inline-flex',
-                  flexDirection: 'column',
-                  alignItems: 'flex-end',
-                  gap: 7,
+                  display: 'block',
                   overflow: 'visible',
                   pointerEvents: 'auto',
                 }}
@@ -315,10 +312,12 @@ export default function MlbbProfileHeader({
                   <span
                     data-collector-title
                     style={{
+                      position: 'absolute',
+                      top: 'calc(100% + 7px)',
+                      right: 0,
                       display: 'block',
-                      alignSelf: 'flex-end',
                       width: 'max-content',
-                      maxWidth: '100%',
+                      maxWidth: 'none',
                       minWidth: 0,
                       overflow: 'hidden',
                       textOverflow: 'ellipsis',
