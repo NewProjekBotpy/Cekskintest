@@ -272,12 +272,14 @@ export default function MlbbProfileHeader({
                   position: 'absolute',
                   left: 24,
                   top: 82,
-                  width: 1120,
-                  height: 76,
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: 26,
-                  overflow: 'hidden',
+                  width: 'max-content',
+                  maxWidth: 900,
+                  height: 'auto',
+                  display: 'inline-flex',
+                  flexDirection: 'column',
+                  alignItems: 'flex-end',
+                  gap: 7,
+                  overflow: 'visible',
                   pointerEvents: 'auto',
                 }}
               >
@@ -287,9 +289,9 @@ export default function MlbbProfileHeader({
                   aria-label="Edit Game ID dan Server ID"
                   style={{
                     display: 'block',
-                    flex: '0 1 auto',
+                    width: 'max-content',
+                    maxWidth: '100%',
                     minWidth: 0,
-                    maxWidth: profile ? 'calc(100% - 320px)' : '100%',
                     overflow: 'hidden',
                     textOverflow: 'ellipsis',
                     border: 0,
@@ -314,9 +316,10 @@ export default function MlbbProfileHeader({
                     data-collector-title
                     style={{
                       display: 'block',
-                      flex: '0 1 auto',
+                      alignSelf: 'flex-end',
+                      width: 'max-content',
+                      maxWidth: '100%',
                       minWidth: 0,
-                      maxWidth: 300,
                       overflow: 'hidden',
                       textOverflow: 'ellipsis',
                       color: '#b6dff5',
@@ -324,6 +327,7 @@ export default function MlbbProfileHeader({
                       fontSize: 38,
                       fontWeight: 400,
                       lineHeight: 1,
+                      textAlign: 'right',
                       whiteSpace: 'nowrap',
                     }}
                   >
