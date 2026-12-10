@@ -211,49 +211,35 @@ export default function MlbbProfileHeader({
             </div>
           </div>
 
-          {/* BANNER LOBY MLBB — embedScene 10150923 */}
-          <div style={group(1025.882813, 540, 1.099206)}>
-            {!SHOW_GOLD_BORDER && (
-              <div style={{ ...shape(868.169739, 641.669556, 607, 1080), clipPath: 'inset(137.7px 150.5px 186.3px 150.5px)' }}>
-                <img src={`${T}/border-biasa.webp`} alt="" style={img} />
-              </div>
-            )}
-            {SHOW_GOLD_BORDER && (
-              <div style={{ ...shape(871.647583, 681.137329, 607, 1080, 1.011111), clipPath: 'inset(98.3px 153.9px 225.7px 147px)' }}>
-                <img src={`${T}/border-emas.png`} alt="" style={img} />
-              </div>
-            )}
-          </div>
-
-          {/* Identity placement follows the supplied 1920x1080 reference artwork. */}
+          {/* Profile identity: coordinates follow the supplied 1920x1080 NXE artwork. */}
           <div
             data-profile-identity
             style={{
               position: 'absolute',
-              left: 72,
-              top: 66,
-              width: 900,
-              height: 310,
+              left: 54,
+              top: 60,
+              width: 1160,
+              height: 330,
               zIndex: 40,
               color: '#eaf6ff',
               fontFamily: FONT,
               pointerEvents: 'none',
             }}
           >
-            {/* Username: left aligned like the original poster, not centered above the card. */}
+            {/* Username: same left alignment and baseline as the supplied reference. */}
             <div
               style={{
                 position: 'absolute',
-                left: 78,
+                left: 96,
                 top: 0,
-                width: 760,
-                height: 72,
+                width: 850,
+                height: 70,
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'flex-start',
                 overflow: 'hidden',
                 fontFamily: FONT,
-                fontSize: 54,
+                fontSize: 58,
                 fontWeight: 800,
                 lineHeight: 1,
                 whiteSpace: 'nowrap',
@@ -263,7 +249,7 @@ export default function MlbbProfileHeader({
               {nickname}
             </div>
 
-            {/* Default state reproduces the poster's plain ID (Zone) line. Tap to edit. */}
+            {/* Resting state: one readable ID (Zone) line, tap to edit. */}
             {!editingIds ? (
               <button
                 type="button"
@@ -271,19 +257,19 @@ export default function MlbbProfileHeader({
                 aria-label="Edit Game ID dan Server ID"
                 style={{
                   position: 'absolute',
-                  left: 0,
-                  top: 84,
-                  width: 780,
-                  height: 72,
+                  left: 24,
+                  top: 82,
+                  width: 900,
+                  height: 76,
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'flex-start',
                   border: 0,
-                  padding: '0 0 0 0',
+                  padding: 0,
                   background: 'transparent',
                   color: '#b6dff5',
                   fontFamily: FONT,
-                  fontSize: 48,
+                  fontSize: 50,
                   fontWeight: 400,
                   lineHeight: 1,
                   textAlign: 'left',
@@ -294,24 +280,24 @@ export default function MlbbProfileHeader({
                 }}
               >
                 ID: {gameId} ({displayZoneId})
-                <span style={{ marginLeft: 16, fontSize: 25, opacity: 0.78 }}>✎</span>
               </button>
             ) : (
               <div
                 style={{
                   position: 'absolute',
                   left: 0,
-                  top: 80,
-                  width: 980,
-                  height: 88,
+                  top: 78,
+                  width: 1120,
+                  height: 82,
                   display: 'grid',
-                  gridTemplateColumns: 'minmax(0, 1fr) minmax(0, .72fr) 190px',
+                  gridTemplateColumns: '470px 390px 220px',
                   alignItems: 'center',
-                  gap: 12,
+                  columnGap: 14,
+                  boxSizing: 'border-box',
                   pointerEvents: 'auto',
                 }}
               >
-                <label style={{ minWidth: 0, display: 'grid', gridTemplateColumns: '52px minmax(0,1fr)', alignItems: 'center', gap: 8, fontSize: 38, fontFamily: FONT }}>
+                <label style={{ minWidth: 0, display: 'grid', gridTemplateColumns: '52px minmax(0,1fr)', alignItems: 'center', gap: 8, fontSize: 40, fontFamily: FONT }}>
                   ID
                   <input
                     autoFocus
@@ -325,15 +311,17 @@ export default function MlbbProfileHeader({
                     onChange={(event) => onUserIdChange(event.target.value.replace(/\D/g, ''))}
                     placeholder="User ID"
                     style={{
-                      width: '100%', minWidth: 0, height: 76, boxSizing: 'border-box',
-                      border: '2px solid rgba(182,223,245,.85)', borderRadius: 9,
-                      background: 'rgba(5,18,35,.9)', color: '#f8fdff', caretColor: '#fff',
-                      padding: '0 12px', fontFamily: FONT, fontSize: 36, lineHeight: 1,
-                      outline: '2px solid transparent', cursor: 'text', touchAction: 'manipulation',
+                      display: 'block', width: '100%', minWidth: 0, height: 78,
+                      boxSizing: 'border-box', border: '2px solid rgba(182,223,245,.9)',
+                      borderRadius: 9, background: 'rgba(5,18,35,.92)', color: '#f8fdff',
+                      caretColor: '#ffffff', padding: '0 12px', fontFamily: FONT,
+                      fontSize: 39, lineHeight: 1, outline: '2px solid transparent',
+                      cursor: 'text', pointerEvents: 'auto', touchAction: 'manipulation',
                     }}
                   />
                 </label>
-                <label style={{ minWidth: 0, display: 'grid', gridTemplateColumns: '96px minmax(0,1fr)', alignItems: 'center', gap: 8, fontSize: 38, fontFamily: FONT }}>
+
+                <label style={{ minWidth: 0, display: 'grid', gridTemplateColumns: '96px minmax(0,1fr)', alignItems: 'center', gap: 8, fontSize: 40, fontFamily: FONT }}>
                   Server
                   <input
                     data-profile-input
@@ -346,25 +334,31 @@ export default function MlbbProfileHeader({
                     onChange={(event) => onZoneIdChange(event.target.value.replace(/\D/g, ''))}
                     placeholder="Zone ID"
                     style={{
-                      width: '100%', minWidth: 0, height: 76, boxSizing: 'border-box',
-                      border: '2px solid rgba(182,223,245,.85)', borderRadius: 9,
-                      background: 'rgba(5,18,35,.9)', color: '#f8fdff', caretColor: '#fff',
-                      padding: '0 10px', fontFamily: FONT, fontSize: 36, lineHeight: 1,
-                      outline: '2px solid transparent', cursor: 'text', touchAction: 'manipulation',
+                      display: 'block', width: '100%', minWidth: 0, height: 78,
+                      boxSizing: 'border-box', border: '2px solid rgba(182,223,245,.9)',
+                      borderRadius: 9, background: 'rgba(5,18,35,.92)', color: '#f8fdff',
+                      caretColor: '#ffffff', padding: '0 10px', fontFamily: FONT,
+                      fontSize: 39, lineHeight: 1, outline: '2px solid transparent',
+                      cursor: 'text', pointerEvents: 'auto', touchAction: 'manipulation',
                     }}
                   />
                 </label>
+
                 <button
                   type="button"
                   onClick={() => { void onRead(); setEditingIds(false); }}
                   disabled={loading || !userId.trim() || !zoneId.trim()}
+                  aria-label="Muat profil dari API MLBB"
                   style={{
-                    height: 76, border: '2px solid rgba(182,223,245,.9)', borderRadius: 9,
-                    padding: '0 8px', color: '#071b2b',
+                    display: 'block', width: '100%', minWidth: 0, height: 78,
+                    boxSizing: 'border-box', border: '2px solid rgba(182,223,245,.95)',
+                    borderRadius: 9, padding: '0 8px', color: '#071b2b',
                     background: 'linear-gradient(180deg,#9ee7ff,#48b9ed)',
-                    fontFamily: FONT, fontSize: 31, fontWeight: 800, lineHeight: 1,
-                    whiteSpace: 'nowrap', cursor: 'pointer', touchAction: 'manipulation',
-                    opacity: loading || !userId.trim() || !zoneId.trim() ? 0.65 : 1,
+                    fontFamily: FONT, fontSize: 34, fontWeight: 800,
+                    lineHeight: 1, whiteSpace: 'nowrap',
+                    cursor: loading || !userId.trim() || !zoneId.trim() ? 'not-allowed' : 'pointer',
+                    pointerEvents: 'auto', touchAction: 'manipulation',
+                    opacity: loading || !userId.trim() || !zoneId.trim() ? 0.68 : 1,
                   }}
                 >
                   {loading ? 'Memuat…' : 'Muat Profil'}
@@ -372,32 +366,72 @@ export default function MlbbProfileHeader({
               </div>
             )}
 
-            {/* Level badge and number match the reference: emblem on the left, number immediately right. */}
+            {/* Error is an overlay below the input row, not a grid row that shifts the level. */}
+            {error && (
+              <div
+                role="alert"
+                aria-live="polite"
+                style={{
+                  position: 'absolute',
+                  left: 24,
+                  top: 160,
+                  width: 980,
+                  minHeight: 38,
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'flex-start',
+                  boxSizing: 'border-box',
+                  color: '#ffd0d0',
+                  fontFamily: FONT,
+                  fontSize: 27,
+                  lineHeight: 1.1,
+                  whiteSpace: 'normal',
+                  pointerEvents: 'none',
+                }}
+              >
+                {error}
+              </div>
+            )}
+
+            {/* Level row: crop transparent PNG margins so the visible emblem matches the reference size. */}
             <div
               style={{
                 position: 'absolute',
-                left: 0,
+                left: 22,
                 top: 178,
-                width: 520,
+                width: 760,
                 height: 92,
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'flex-start',
-                gap: 24,
+                gap: 20,
                 overflow: 'hidden',
+                fontFamily: FONT,
                 whiteSpace: 'nowrap',
+                pointerEvents: 'none',
               }}
             >
-              <img
-                src={`${T}/level-icon.png`}
-                alt=""
-                style={{ display: 'block', flex: '0 0 112px', width: 112, height: 82, objectFit: 'contain' }}
-              />
-              <span style={{ flex: '0 0 auto', color: '#b6dff5', fontFamily: FONT, fontSize: 58, fontWeight: 400, lineHeight: 1 }}>
+              <div style={{ position: 'relative', flex: '0 0 126px', width: 126, height: 86, overflow: 'hidden' }}>
+                <img
+                  src={`${T}/level-icon.png`}
+                  alt=""
+                  style={{
+                    position: 'absolute',
+                    left: -104,
+                    top: -116,
+                    display: 'block',
+                    width: 320,
+                    height: 320,
+                    maxWidth: 'none',
+                    objectFit: 'fill',
+                  }}
+                />
+              </div>
+              <span style={{ flex: '0 0 auto', color: '#b6dff5', fontFamily: FONT, fontSize: 60, fontWeight: 400, lineHeight: 1 }}>
                 {level}
               </span>
               {profile && (
-                <span style={{ flex: '0 1 auto', minWidth: 0, color: '#b6dff5', fontFamily: FONT, fontSize: 36, fontWeight: 400, lineHeight: 1, overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                <span style={{ flex: '0 1 auto', minWidth: 0, color: '#b6dff5', fontFamily: FONT, fontSize: 38, fontWeight: 400, lineHeight: 1, overflow: 'hidden', textOverflow: 'ellipsis' }}>
                   (Kolektor Ahli III)
                 </span>
               )}
