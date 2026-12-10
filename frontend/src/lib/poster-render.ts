@@ -468,7 +468,7 @@ function drawBanner(ctx: CanvasRenderingContext2D, pal: Palette): void {
 function drawFooter(ctx: CanvasRenderingContext2D, opts: PosterOptions) {
   const contact = opts.contact.trim();
   const price = opts.price ? `Rp${Number(opts.price).toLocaleString('id-ID')}` : '';
-  const sub = [opts.title.trim().toUpperCase(), price].filter(Boolean).join('  ·  ') || 'SEASON 2026  ·  MYTHICAL IMMORTAL';
+  const sub = [opts.title.trim().toUpperCase(), price].filter(Boolean).join('  ·  ') || 'PLAYER PROFILE  ·  ACCOUNT SHOWCASE';
   const maxW = 760;
   ctx.save();
   ctx.textAlign = 'center';
