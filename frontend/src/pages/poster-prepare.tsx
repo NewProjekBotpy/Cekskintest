@@ -633,8 +633,8 @@ export default function PreparePage() {
                             aria-label={`Hapus screenshot ${index + 1}`}
                             title={`Hapus screenshot ${index + 1}`}
                             style={{
-                              left: `${((tile.x + tile.width - 32) / combinedLayout.width) * 100}%`,
-                              top: `${((tile.y + 32) / combinedLayout.height) * 100}%`,
+                              left: `calc(${((tile.x + tile.width) / combinedLayout.width) * 100}% - 26px)`,
+                              top: `calc(${(tile.y / combinedLayout.height) * 100}% + 26px)`,
                             }}
                             className="absolute z-10 grid h-8 w-8 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border border-[#101411] bg-[#17231b]/95 text-white shadow-[0_2px_10px_rgba(0,0,0,.55)] backdrop-blur-sm transition duration-150 hover:scale-110 hover:bg-[#9f2525] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#26d45f] disabled:opacity-40 sm:h-9 sm:w-9"
                           >
@@ -672,7 +672,7 @@ export default function PreparePage() {
                       className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border-2 border-[#005b2e] bg-[#26d45f] px-4 py-2.5 text-xs font-extrabold text-[#08140b] shadow-[3px_3px_0_#005b2e] transition hover:translate-x-[1px] hover:translate-y-[1px] hover:shadow-[2px_2px_0_#005b2e] disabled:cursor-not-allowed disabled:opacity-40 sm:px-5"
                       data-testid="button-add-to-queue"
                     >
-                      {preparingPreview ? <Loader2 size={16} className="animate-spin" /> : <Plus size={17} strokeWidth={2.8} />}
+                      {preparingPreview ? <Loader2 size={16} className="animate-spin" /> : null}
                       {preparingPreview ? 'Menyusun…' : 'OK'}
                     </button>
                   </div>
