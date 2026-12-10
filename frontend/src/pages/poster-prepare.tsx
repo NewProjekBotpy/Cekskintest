@@ -11,6 +11,7 @@ import {
   Loader2,
   LockKeyhole,
   Plus,
+  RotateCw,
   ScanText,
   UserRound,
   Trash2,
@@ -93,6 +94,8 @@ export default function PreparePage() {
   const [owned, setOwned] = useState<OwnedSkin[]>(() => initialDraft?.skins.map((skin) => ({ ...skin, checked: true })) ?? []);
   const [catalog, setCatalog] = useState<Skin[]>(localSkins);
   const [catalogStatus, setCatalogStatus] = useState<'loading' | 'live' | 'fallback'>('loading');
+  const [catalogError, setCatalogError] = useState('');
+  const [catalogRetry, setCatalogRetry] = useState(0);
   const [scanning, setScanning] = useState(false);
   const [combinedFile, setCombinedFile] = useState<File | null>(null);
   const [combinedFileKey, setCombinedFileKey] = useState('');
@@ -158,11 +161,23 @@ export default function PreparePage() {
   // Ambil katalog penuh dari MLBBDex; sampel lokal hanya fallback bila API gagal.
   useEffect(() => {
     const controller = new AbortController();
+    setCatalogStatus('loading');
+    setCatalogError('');
     loadMlbbDexSkins(controller.signal)
-      .then((items) => { setCatalog(items); setCatalogStatus('live'); })
-      .catch(() => { if (!controller.signal.aborted) { setCatalog(localSkins); setCatalogStatus('fallback'); } });
+      .then((items) => {
+        if (controller.signal.aborted) return;
+        setCatalog(items);
+        setCatalogStatus('live');
+        setCatalogError('');
+      })
+      .catch((error) => {
+        if (controller.signal.aborted) return;
+        setCatalog(localSkins);
+        setCatalogStatus('fallback');
+        setCatalogError(error instanceof Error ? error.message : 'Kesalahan jaringan tidak diketahui.');
+      });
     return () => controller.abort();
-  }, []);
+  }, [catalogRetry]);
 
   const frame = FRAMES.find((f) => f.id === frameId) ?? FRAMES[0];
   const selectedSkins = owned.filter((s) => s.checked);
@@ -250,7 +265,7 @@ export default function PreparePage() {
   const runScan = async () => {
     if (!shots.length || !combinedFile || combinedFileKey !== shotIdsKey || scanning || preparingPreview) return;
     if (catalogStatus !== 'live') {
-      setNotice(catalogStatus === 'loading' ? 'Tunggu sampai katalog skin lengkap selesai dimuat sebelum memindai.' : 'Katalog lengkap gagal dimuat. Muat ulang halaman dan pastikan koneksi ke MLBBDex tersedia; pemindaian dihentikan agar hasil tidak hanya memakai skin contoh.');
+      setNotice(catalogStatus === 'loading' ? 'Tunggu sampai katalog skin lengkap selesai dimuat sebelum memindai.' : 'Katalog lengkap gagal dimuat: ${catalogError || 'kesalahan tidak diketahui'}. Coba tombol Muat ulang katalog; OCR dihentikan agar tidak memakai data contoh.');
       return;
     }
     setScanning(true);
@@ -524,9 +539,9 @@ export default function PreparePage() {
                               left: `${((tile.x + tile.width - 22) / combinedLayout.width) * 100}%`,
                               top: `${((tile.y + 22) / combinedLayout.height) * 100}%`,
                             }}
-                            className="absolute z-10 grid h-8 w-8 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border-2 border-white/90 bg-[#ef4444] text-white shadow-[0_2px_12px_rgba(0,0,0,.65)] transition hover:scale-110 hover:bg-[#c81e1e] disabled:opacity-40 sm:h-9 sm:w-9"
+                            className="absolute z-10 grid h-6 w-6 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-md border border-white/60 bg-[#101411]/90 text-white shadow-md backdrop-blur-sm transition hover:scale-110 hover:bg-[#26382c] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#26d45f] disabled:opacity-40 sm:h-7 sm:w-7"
                           >
-                            <X size={17} strokeWidth={3} />
+                            <Trash2 size={12} strokeWidth={2.2} />
                           </button>
                         );
                       })}
@@ -540,8 +555,8 @@ export default function PreparePage() {
 
                 <footer className="shrink-0 border-t border-[#26382c] bg-[#101411] p-3 sm:p-4">
                   <p id="screenshot-preview-description" className="mb-3 text-[10px] leading-4 text-[#9ba99f]">
-                    Tekan × di pojok screenshot untuk menghapusnya. Ikon kontrol tidak masuk ke gambar yang dibaca OCR.
-                    {catalogStatus === 'loading' ? ' Katalog skin sedang dimuat.' : catalogStatus === 'fallback' ? ' Katalog lengkap gagal dimuat; OCR dinonaktifkan.' : ' Preview ini adalah file yang sama persis yang akan dibaca OCR.'}
+                    Tekan ikon hapus kecil di pojok tiap gambar. Kontrol tidak ikut masuk ke file gabungan yang dibaca OCR.
+                    {catalogStatus === 'loading' ? ' Sedang memuat katalog skin lengkap.' : catalogStatus === 'fallback' ? ` Katalog gagal: ${catalogError}` : ` Katalog aktif: ${catalog.length.toLocaleString('id-ID')} skin.`}
                   </p>
                   <div className="flex items-center justify-between gap-2">
                     <button
@@ -556,15 +571,20 @@ export default function PreparePage() {
                     </button>
                     <button
                       type="button"
-                      onClick={runScan}
-                      disabled={!shots.length || !combinedFile || combinedFileKey !== shotIdsKey || !combinedLayout || preparingPreview || scanning || catalogStatus !== 'live'}
+                      onClick={catalogStatus === 'fallback' ? () => setCatalogRetry((value) => value + 1) : runScan}
+                      disabled={!shots.length || !combinedFile || combinedFileKey !== shotIdsKey || !combinedLayout || preparingPreview || scanning || catalogStatus === 'loading'}
                       className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border-2 border-[#005b2e] bg-[#26d45f] px-4 py-2.5 text-xs font-extrabold text-[#08140b] shadow-[3px_3px_0_#005b2e] transition hover:translate-x-[1px] hover:translate-y-[1px] hover:shadow-[2px_2px_0_#005b2e] disabled:cursor-not-allowed disabled:opacity-40 sm:px-5"
                       data-testid="button-scan"
                     >
-                      {scanning || preparingPreview ? <Loader2 size={16} className="animate-spin" /> : <ScanText size={16} />}
-                      {scanning ? 'Membaca…' : preparingPreview ? 'Menyusun…' : catalogStatus === 'loading' ? 'Menunggu katalog' : catalogStatus === 'fallback' ? 'Katalog gagal' : 'Konfirmasi & baca OCR'}
+                      {scanning || preparingPreview || catalogStatus === 'loading' ? <Loader2 size={16} className="animate-spin" /> : catalogStatus === 'fallback' ? <RotateCw size={16} /> : <ScanText size={16} />}
+                      {scanning ? 'Membaca…' : preparingPreview ? 'Menyusun…' : catalogStatus === 'loading' ? 'Memuat katalog…' : catalogStatus === 'fallback' ? 'Muat ulang katalog' : 'Konfirmasi & baca OCR'}
                     </button>
                   </div>
+                  {catalogStatus === 'fallback' && (
+                    <p role="alert" className="mt-2 break-words text-[10px] leading-4 text-[#f3b36b]" data-testid="catalog-load-error">
+                      Detail kegagalan: {catalogError || 'Tidak ada pesan dari server.'}
+                    </p>
+                  )}
                   <p className="mt-2 text-right text-[9px] text-[#6f7d73]">Maksimal {MAX_SHOTS} gambar · PNG / JPG / WEBP</p>
                 </footer>
               </div>
