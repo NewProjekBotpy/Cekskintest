@@ -1,0 +1,49 @@
+export type MlbbStalkResponse = {
+  profil: {
+    nickname: string;
+    userId: number;
+    zoneId: number;
+    level: { celestialLevel: number; totalLevel: number; display: string };
+    region: { countryCode: string; display: string };
+    rankSekarang: { display: string; name: string; division: string | null; stars: number | null; level: number };
+    rankTertinggi: { display: string; name: string; division: string | null; stars: number | null; level: number };
+    creditScore: number;
+    bio: string;
+    sosial: { followers: number; following: number; likes: number; popularitasLive: number; watchers: number };
+    loginTerakhir: { timestamp: number; iso: string; wib: string };
+  };
+  koleksiHeroDanSkin: {
+    totalHero: number;
+    totalSkin: number;
+    collector: { level: number; tier: string; points: number; skinLevel: number; skinPoints: number; cosmeticPoints: number; heroSetLengkap: number; skinSeriesLengkap: number };
+    rincianKoleksi: { skinDasar: number; paintedSkin: number; koleksiSkin: number; koleksiLuarPertandingan: number; koleksiDalamPertandingan: number };
+    tierSkin: Record<string, number>;
+    estimasiNilai: { diamond: number; rupiah: number };
+  };
+  statistikKarier: {
+    totalMatch: number; win: number; lose: number; winRate: number; mvp: number; loseMvp: number;
+    multiKill: { savage: number; maniac: number; triple: number; double: number; legendary: number };
+    rataRata: { kda: number | null; teamfight: number | null; gold: number; heroDmg: number; taken: number; turret: number };
+  };
+  winRatePerMode: unknown[];
+  matchTerakhir: unknown[];
+  totalHeroDimainkan: number;
+  daftarHero: unknown[];
+};
+
+export async function fetchMlbbProfile(userId: string, zoneId: string, signal?: AbortSignal): Promise<MlbbStalkResponse> {
+  const id = userId.trim();
+  const zone = zoneId.trim();
+  if (!/^\\d+$/.test(id) || !/^\\d+$/.test(zone)) throw new Error('User ID dan Zone ID harus berupa angka.');
+  const url = new URL('https://api.sansekai.my.id/api/mlbb/stalk');
+  url.searchParams.set('userId', id);
+  url.searchParams.set('zoneId', zone);
+  const response = await fetch(url.toString(), { method: 'GET', headers: { accept: 'application/json' }, signal });
+  if (response.status === 429) throw new Error('Batas permintaan API tercapai. Tunggu sekitar satu menit lalu coba lagi.');
+  if (!response.ok) throw new Error(`API MLBB gagal (HTTP ${response.status}).`);
+  const data: unknown = await response.json();
+  if (!data || typeof data !== 'object' || !('profil' in data) || !('koleksiHeroDanSkin' in data) || !('statistikKarier' in data)) {
+    throw new Error('Format respons API tidak sesuai atau data akun tidak ditemukan.');
+  }
+  return data as MlbbStalkResponse;
+}
