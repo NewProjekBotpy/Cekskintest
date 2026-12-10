@@ -367,7 +367,7 @@ export default function MlbbProfileHeader({
                       pattern="[0-9]*"
                       autoComplete="off"
                       value={userId}
-                      onChange={(event) => onUserIdChange(event.target.value.replace(/\\D/g, ''))}
+                      onChange={(event) => onUserIdChange(event.target.value.replace(/\D/g, ''))}
                       placeholder="User ID"
                       style={{
                         display: 'block', width: '100%', minWidth: 0, height: 78,
@@ -390,7 +390,7 @@ export default function MlbbProfileHeader({
                       pattern="[0-9]*"
                       autoComplete="off"
                       value={zoneId}
-                      onChange={(event) => onZoneIdChange(event.target.value.replace(/\\D/g, ''))}
+                      onChange={(event) => onZoneIdChange(event.target.value.replace(/\D/g, ''))}
                       placeholder="Zone ID"
                       style={{
                         display: 'block', width: '100%', minWidth: 0, height: 78,
