@@ -906,7 +906,11 @@ function ProfileCard({ profile, skinCount }: { profile: MlbbStalkResponse | null
   const hasPartialData = Boolean(hasAnyData && (!p || !c || !st));
 
   return (
-    <section className="mt-4 overflow-hidden rounded-[22px] border border-[#2d4539] bg-[#0d1212] shadow-[0_18px_55px_rgba(0,0,0,.3)]" aria-label="Rincian profil akun MLBB">
+    <section
+      className="mt-4 overflow-hidden rounded-[22px] border border-[#2d4539] bg-[#0d1212] shadow-[0_18px_55px_rgba(0,0,0,.3)]"
+      aria-label="Rincian profil akun MLBB"
+      style={{ fontFamily: "'AscenderSansW01-Regular', 'Ascender Sans W01', Arial, sans-serif" }}
+    >
       <div className="flex items-center justify-between gap-3 border-b border-[#365b48] bg-gradient-to-r from-[#103f30] via-[#10271f] to-[#111b1a] px-4 py-3 sm:px-6">
         <div className="flex min-w-0 items-center gap-2.5">
           <span className="h-2 w-2 shrink-0 rounded-full bg-[#55dc83] shadow-[0_0_10px_rgba(85,220,131,.7)]" />
