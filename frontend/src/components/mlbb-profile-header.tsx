@@ -391,7 +391,7 @@ export default function MlbbProfileHeader({
                 style={{
                   position: 'absolute',
                   left: 24,
-                  top: 166,
+                  top: 300,
                   width: 1000,
                   minHeight: 32,
                   display: 'flex',
