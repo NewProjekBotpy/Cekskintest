@@ -269,7 +269,7 @@ export default function MlbbProfileHeader({
               disabled={loading}
               aria-label="Muat profil dari API MLBB"
               style={{
-                ...text(1195, 207.487152, 330, 0.447188, {
+                ...text(943, 207.487152, 330, 0.447188, {
                   color: '#071b2b',
                   fontSize: 54,
                   fontWeight: 800,
