@@ -25,11 +25,7 @@ const T = '/profile-template';
 const FONT = "'AscenderSansW01-Regular', 'Ascender Sans W01', Arial, sans-serif";
 const FONT_CSS = `@font-face{font-family:'AscenderSansW01-Regular';src:url('/fonts/Ascender_Sans_W01_Regular.ttf') format('truetype');font-display:swap;}`;
 
-// XML: BORDER LOBY EMAS "TAMPILKAN JIKA AKUN TOTAL KOLEKSI LEBIH DARI 44000"
-// Border emas dan border biasa saling menggantikan.
-const SHOW_GOLD_BORDER = false;
-
-const shape = (x: number, y: number, w: number, h: number, s = 1, extra: CSSProperties = {}): CSSProperties => ({
+// Default lobby banner is rendered once below the skin artwork.\n\nconst shape = (x: number, y: number, w: number, h: number, s = 1, extra: CSSProperties = {}): CSSProperties => ({
   position: 'absolute',
   left: x,
   top: y,
