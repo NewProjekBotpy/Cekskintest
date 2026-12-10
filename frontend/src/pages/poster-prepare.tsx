@@ -598,7 +598,7 @@ function ProfileCard({ skinCount }: { skinCount: number }) {
         </div>
         <div className="flex items-center gap-3 border-t border-[#404040] p-4 md:border-t-0">
           <UserRound size={18} className="text-[#26d45f]" />
-          <div><dt className="text-[10px] uppercase tracking-wider text-[#8c8c8c]">Skin dipilih</dt><dd className="text-sm font-bold">${skinCount}</dd></div>
+          <div><dt className="text-[10px] uppercase tracking-wider text-[#8c8c8c]">Skin dipilih</dt><dd className="text-sm font-bold">{skinCount}</dd></div>
         </div>
       </dl>
     </div>
