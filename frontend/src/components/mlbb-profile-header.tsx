@@ -465,7 +465,7 @@ export default function MlbbProfileHeader({
             )}
           </div>
 
-          {/* Level group: shared left baseline with ID row; icon crop follows the PNG alpha bounds. */}
+          {/* Level group: text starts after the actual cropped emblem edge, using a normal flex gap. */}
           <div
             data-level-group
             style={{
@@ -478,47 +478,29 @@ export default function MlbbProfileHeader({
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'flex-start',
-              gap: 16,
+              gap: 12,
               overflow: 'visible',
               pointerEvents: 'none',
               fontFamily: FONT,
             }}
           >
-            {/* The source PNG includes transparent margins. This viewport shows the complete emblem only. */}
-            <div
-              data-level-icon-viewport
+            <img
+              data-level-icon
+              src={`${T}/level-icon-crop.svg`}
+              alt=""
               style={{
-                position: 'relative',
-                flex: '0 0 104px',
-                width: 104,
-                height: 90,
-                overflow: 'hidden',
+                display: 'block',
+                flex: '0 0 96px',
+                width: 96,
+                height: 66,
+                objectFit: 'contain',
               }}
-            >
-              <img
-                src={`${T}/level-icon.png`}
-                alt=""
-                style={{
-                  position: 'absolute',
-                  left: -53,
-                  top: -57,
-                  display: 'block',
-                  width: 200,
-                  height: 200,
-                  maxWidth: 'none',
-                  objectFit: 'fill',
-                }}
-              />
-            </div>
+            />
             <span
               data-level-number
               style={{
                 display: 'block',
                 flex: '0 0 auto',
-                /* Pull the number into the icon viewport's transparent right-side space.
-                   This keeps the visible icon-number gap compact without moving the icon. */
-                marginLeft: -44,
-                alignSelf: 'center',
                 color: '#b6dff5',
                 fontFamily: FONT,
                 fontSize: 46,
