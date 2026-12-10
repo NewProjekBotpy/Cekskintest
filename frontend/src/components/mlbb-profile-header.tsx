@@ -465,32 +465,65 @@ export default function MlbbProfileHeader({
             )}
           </div>
 
-          {/* Level icon and numeric level stay independent from the collector title. */}
-          <div style={{ ...shape(94, 246, 280, 280), zIndex: 41, overflow: 'visible', pointerEvents: 'none' }}>
-            <img
-              src={`${T}/level-icon.png`}
-              alt=""
-              style={{ display: 'block', width: '100%', height: '100%', objectFit: 'contain' }}
-            />
-          </div>
+          {/* Level group: icon and number move together; its left edge matches the ID row. */}
           <div
-            data-level-number
+            data-level-group
             style={{
               position: 'absolute',
-              left: 176,
-              top: 265,
-              transform: 'translateY(-50%)',
-              zIndex: 42,
-              color: '#b6dff5',
-              fontFamily: FONT,
-              fontSize: 50,
-              fontWeight: 400,
-              lineHeight: 1,
-              whiteSpace: 'nowrap',
+              left: 24,
+              top: 178,
+              width: 760,
+              height: 100,
+              zIndex: 41,
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'flex-start',
+              gap: 16,
+              overflow: 'visible',
               pointerEvents: 'none',
+              fontFamily: FONT,
             }}
           >
-            {level}
+            {/* Crop transparent canvas margins while preserving the original emblem artwork. */}
+            <div
+              style={{
+                position: 'relative',
+                flex: '0 0 130px',
+                width: 130,
+                height: 100,
+                overflow: 'hidden',
+              }}
+            >
+              <img
+                src={`${T}/level-icon.png`}
+                alt=""
+                style={{
+                  position: 'absolute',
+                  left: -118,
+                  top: -130,
+                  display: 'block',
+                  width: 280,
+                  height: 280,
+                  maxWidth: 'none',
+                  objectFit: 'contain',
+                }}
+              />
+            </div>
+            <span
+              data-level-number
+              style={{
+                display: 'block',
+                flex: '0 0 auto',
+                color: '#b6dff5',
+                fontFamily: FONT,
+                fontSize: 46,
+                fontWeight: 400,
+                lineHeight: 1,
+                whiteSpace: 'nowrap',
+              }}
+            >
+              {level}
+            </span>
           </div>
 
           {/* RANK SKARANG & RANK TERTINGGI — embedScene 20004594 / 20004605 */}
