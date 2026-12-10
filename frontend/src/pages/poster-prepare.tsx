@@ -263,7 +263,7 @@ export default function PreparePage() {
     e.target.value = '';
   };
 
-  const onDrop = (e: DragEvent<HTMLLabelElement>) => {
+  const onDrop = (e: DragEvent<HTMLDivElement>) => {
     e.preventDefault();
     setDragging(false);
     addFiles(e.dataTransfer.files);
@@ -512,72 +512,77 @@ export default function PreparePage() {
             Buka MLBB → Shop / Koleksi Skin, lalu screenshot halaman yang menampilkan skin <strong className="text-[#fafafa]">yang dimiliki</strong>. Unggah beberapa gambar sekaligus.
           </p>
 
-          <label
-            htmlFor="input-screenshots"
+          <div
             onDragOver={(e) => { e.preventDefault(); setDragging(true); }}
             onDragLeave={() => setDragging(false)}
             onDrop={onDrop}
-            className={`mt-6 flex cursor-pointer flex-col items-center justify-center gap-3 rounded-[22px] border-2 border-dashed px-6 py-10 text-center transition ${dragging ? 'border-[#26d45f] bg-[#134d37]' : 'border-[#005b2e] bg-[#141414] hover:border-[#26d45f]'}`}
+            className={`mt-6 rounded-[22px] border-2 border-dashed p-3 transition sm:p-4 ${dragging ? 'border-[#26d45f] bg-[#134d37]' : 'border-[#005b2e] bg-[#141414]'}`}
             data-testid="dropzone-screenshots"
           >
-            <span className="grid h-12 w-12 place-items-center rounded-full bg-[#26d45f] text-[#0a0a0a]"><ImagePlus size={22} /></span>
-            <span className="text-sm font-bold">Tap untuk pilih gambar, atau seret ke sini</span>
-            <span className="text-[11px] text-[#8c8c8c]">PNG / JPG / WEBP · maksimal {MAX_SHOTS} gambar</span>
-          </label>
-          <input id="input-screenshots" ref={fileInput} type="file" accept="image/png,image/jpeg,image/webp" multiple onChange={onPick} className="sr-only" data-testid="input-screenshots" />
+            <button
+              type="button"
+              onClick={() => fileInput.current?.click()}
+              disabled={scanning || shots.length > 0}
+              className="flex w-full cursor-pointer flex-col items-center justify-center gap-3 rounded-[16px] px-5 py-8 text-center transition hover:bg-[#1a211b] disabled:cursor-not-allowed disabled:opacity-60"
+            >
+              <span className="grid h-12 w-12 place-items-center rounded-full bg-[#26d45f] text-[#0a0a0a]"><ImagePlus size={22} /></span>
+              <span className="text-sm font-bold">{shots.length > 0 ? 'Selesaikan batch yang sedang dipilih' : queuedBatches.length > 0 ? 'Tap untuk menambahkan screenshot lagi' : 'Tap untuk pilih gambar, atau seret ke sini'}</span>
+              <span className="text-[11px] text-[#8c8c8c]">PNG / JPG / WEBP · maksimal {MAX_SHOTS} gambar per batch</span>
+            </button>
+            <input id="input-screenshots" ref={fileInput} type="file" accept="image/png,image/jpeg,image/webp" multiple onChange={onPick} className="sr-only" data-testid="input-screenshots" />
 
-          {queuedBatches.length > 0 && (
-            <div className="mt-5 space-y-3" data-testid="screenshot-batch-queue">
-              <div className="flex items-center justify-between gap-3">
-                <h3 className="text-sm font-extrabold">Antrean gambar gabungan</h3>
-                <span className="text-[10px] text-[#8c8c8c]">{queuedBatches.length} batch · {queuedScreenshotCount} screenshot</span>
-              </div>
-              {queuedBatches.map((batch, index) => (
-                <article key={batch.id} className="overflow-hidden rounded-[18px] border border-[#24583a] bg-[#121712]" data-testid={`screenshot-batch-${index + 1}`}>
-                  <div className="flex items-center gap-3 p-3">
-                    {batch.previewUrl ? (
-                      <img src={batch.previewUrl} alt={`Preview gabungan batch ${index + 1}`} className="h-[76px] w-[76px] shrink-0 rounded-lg border border-[#304536] object-cover object-top" />
-                    ) : (
-                      <div className="grid h-[76px] w-[76px] shrink-0 place-items-center rounded-lg border border-[#304536] bg-[#1a241d] text-[#26d45f]"><Check size={24} /></div>
-                    )}
-                    <div className="min-w-0 flex-1">
-                      <p className="text-xs font-extrabold">Batch {index + 1} · {batch.count} screenshot</p>
-                      <p className="mt-1 text-[10px] text-[#9ba99f]">
-                        {batch.status === 'ready' ? 'Siap dibaca · 1 gambar gabungan' : batch.status === 'reading' ? `OCR sedang berjalan · ${Math.round(batch.progress * 100)}%` : batch.status === 'done' ? 'Selesai dibaca · file sementara dilepas' : 'Gagal dibaca · file masih tersimpan'}
-                      </p>
-                      {batch.status === 'reading' && <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-[#26382c]"><div className="h-full rounded-full bg-[#26d45f] transition-all" style={{ width: `${Math.max(3, batch.progress * 100)}%` }} /></div>}
+            {queuedBatches.length > 0 && (
+              <div className="mt-2 space-y-3 border-t border-[#284333] pt-3" data-testid="screenshot-batch-queue">
+                <div className="flex items-center justify-between gap-3">
+                  <h3 className="text-sm font-extrabold">Screenshot ditambahkan</h3>
+                  <span className="text-[10px] text-[#8c8c8c]">{queuedBatches.length} batch · {queuedScreenshotCount} screenshot</span>
+                </div>
+                {queuedBatches.map((batch, index) => (
+                  <article key={batch.id} className="overflow-hidden rounded-[16px] border border-[#24583a] bg-[#101611]" data-testid={`screenshot-batch-${index + 1}`}>
+                    <div className="flex items-center gap-3 p-3">
+                      {batch.previewUrl ? (
+                        <img src={batch.previewUrl} alt={`Preview gabungan batch ${index + 1}`} className="h-[76px] w-[76px] shrink-0 rounded-lg border border-[#304536] object-cover object-top" />
+                      ) : (
+                        <div className="grid h-[76px] w-[76px] shrink-0 place-items-center rounded-lg border border-[#304536] bg-[#1a241d] text-[#26d45f]"><Check size={24} /></div>
+                      )}
+                      <div className="min-w-0 flex-1">
+                        <p className="text-xs font-extrabold">Batch {index + 1} · {batch.count} screenshot</p>
+                        <p className="mt-1 text-[10px] text-[#9ba99f]">
+                          {batch.status === 'ready' ? 'Siap dibaca · 1 gambar gabungan' : batch.status === 'reading' ? `OCR sedang berjalan · ${Math.round(batch.progress * 100)}%` : batch.status === 'done' ? 'Selesai dibaca · file sementara dilepas' : 'Gagal dibaca · file masih tersimpan'}
+                        </p>
+                        {batch.status === 'reading' && <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-[#26382c]"><div className="h-full rounded-full bg-[#26d45f] transition-all" style={{ width: `${Math.max(3, batch.progress * 100)}%` }} /></div>}
+                      </div>
+                      <button type="button" onClick={() => removeQueuedBatch(batch.id)} disabled={scanning} aria-label={`Hapus batch ${index + 1}`} className="grid h-9 w-9 shrink-0 place-items-center rounded-lg border border-[#3b493e] text-[#aab8ae] hover:bg-[#2b1919] hover:text-[#ef7777] disabled:opacity-40"><Trash2 size={15} /></button>
                     </div>
-                    <button type="button" onClick={() => removeQueuedBatch(batch.id)} disabled={scanning} aria-label={`Hapus batch ${index + 1}`} className="grid h-9 w-9 shrink-0 place-items-center rounded-lg border border-[#3b493e] text-[#aab8ae] hover:bg-[#2b1919] hover:text-[#ef7777] disabled:opacity-40"><Trash2 size={15} /></button>
-                  </div>
-                  <div className="flex items-center justify-between gap-3 border-t border-[#26382c] px-3 py-2.5">
-                    <span className="text-[10px] text-[#77847a]">Satu OCR untuk satu batch</span>
-                    <button
-                      type="button"
-                      onClick={() => runScan(batch.id)}
-                      disabled={scanning || batch.status === 'done' || catalogStatus !== 'live' || !batch.file}
-                      className="inline-flex min-h-9 items-center gap-2 rounded-lg border border-[#187b3d] bg-[#26d45f] px-3 py-2 text-[11px] font-extrabold text-[#08140b] disabled:cursor-not-allowed disabled:opacity-40"
-                      data-testid={`button-scan-batch-${index + 1}`}
-                    >
-                      {batch.status === 'reading' ? <Loader2 size={14} className="animate-spin" /> : batch.status === 'done' ? <Check size={14} /> : <ScanText size={14} />}
-                      {batch.status === 'done' ? 'Selesai' : batch.status === 'reading' ? 'Membaca…' : batch.status === 'error' ? 'Ulangi OCR' : catalogStatus === 'loading' ? 'Menunggu katalog' : catalogStatus === 'fallback' ? 'Katalog belum siap' : 'Baca OCR'}
-                    </button>
-                  </div>
-                </article>
-              ))}
-            </div>
-          )}
-
-          <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#303b33] bg-[#111512] px-3 py-2.5">
-            <p className="min-w-0 flex-1 text-[10px] leading-4 text-[#9ba99f]">
-              {catalogStatus === 'loading'
-                ? 'Menghubungkan katalog skin lengkap…'
-                : catalogStatus === 'live'
-                  ? `Katalog siap: ${catalog.length.toLocaleString('id-ID')} skin. Batch bisa dibaca satu per satu.`
-                  : `Katalog belum terhubung: ${catalogError || 'Failed to fetch'}. Periksa koneksi lalu muat ulang halaman.`}
-            </p>
-            {catalogStatus === 'fallback' && (
-              <button type="button" onClick={() => setCatalogRetry((value) => value + 1)} disabled={scanning} className="shrink-0 rounded-lg border border-[#536456] px-2.5 py-2 text-[10px] font-bold text-[#c2d6c6] disabled:opacity-40" data-testid="button-retry-catalog">Coba lagi</button>
+                    <div className="flex items-center justify-between gap-3 border-t border-[#26382c] px-3 py-2.5">
+                      <span className="text-[10px] text-[#77847a]">Dibaca satu batch setiap kali</span>
+                      <button
+                        type="button"
+                        onClick={() => runScan(batch.id)}
+                        disabled={scanning || batch.status === 'done' || catalogStatus !== 'live' || !batch.file}
+                        className="inline-flex min-h-9 items-center gap-2 rounded-lg border border-[#187b3d] bg-[#26d45f] px-3 py-2 text-[11px] font-extrabold text-[#08140b] disabled:cursor-not-allowed disabled:opacity-40"
+                        data-testid={`button-scan-batch-${index + 1}`}
+                      >
+                        {batch.status === 'reading' ? <Loader2 size={14} className="animate-spin" /> : batch.status === 'done' ? <Check size={14} /> : <ScanText size={14} />}
+                        {batch.status === 'done' ? 'Selesai' : batch.status === 'reading' ? 'Membaca…' : batch.status === 'error' ? 'Ulangi OCR' : catalogStatus === 'loading' ? 'Menunggu katalog' : catalogStatus === 'fallback' ? 'Katalog belum siap' : 'Baca OCR'}
+                      </button>
+                    </div>
+                  </article>
+                ))}
+              </div>
             )}
+            <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#303b33] bg-[#111512] px-3 py-2.5">
+              <p className="min-w-0 flex-1 text-[10px] leading-4 text-[#9ba99f]">
+                {catalogStatus === 'loading'
+                  ? 'Menghubungkan katalog skin lengkap…'
+                  : catalogStatus === 'live'
+                    ? `Katalog siap: ${catalog.length.toLocaleString('id-ID')} skin. Pilih “Baca OCR” untuk memproses satu batch.`
+                    : `Katalog belum terhubung: ${catalogError || 'Failed to fetch'}. Periksa koneksi lalu muat ulang halaman.`}
+              </p>
+              {catalogStatus === 'fallback' && (
+                <button type="button" onClick={() => setCatalogRetry((value) => value + 1)} disabled={scanning} className="shrink-0 rounded-lg border border-[#536456] px-2.5 py-2 text-[10px] font-bold text-[#c2d6c6] disabled:opacity-40" data-testid="button-retry-catalog">Coba lagi</button>
+              )}
+            </div>
           </div>
 
           {shots.length > 0 && !uploadPreviewOpen && (
