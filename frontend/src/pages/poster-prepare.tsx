@@ -497,13 +497,6 @@ export default function PreparePage() {
             <p className="mono-font text-[11px] font-medium tracking-[.14em] text-[#26d45f]">05 / DETAIL POSTER</p>
             <h2 id="sec-detail" className="display-font mt-3 text-2xl font-bold tracking-[-.04em] md:text-4xl">Isi detail poster</h2>
             <div className="mt-6 space-y-4">
-              {selectedSkins.length > 0 && (
-                <Field label="Skin untuk banner atas" hint="Gambar lebar di bagian atas poster. Crop disesuaikan otomatis.">
-                  <select value={selectedSkins.some((k) => k.key === bannerKey) ? bannerKey : selectedSkins[0].key} onChange={(e) => setBannerKey(e.target.value)} className="w-full rounded-[12px] border border-[#404040] bg-[#141414] px-4 py-3 text-sm outline-none focus:border-[#005b2e]">
-                    {selectedSkins.map((k) => <option key={k.key} value={k.key}>{k.heroName} — {k.skinName}</option>)}
-                  </select>
-                </Field>
-              )}
               <Field label="Judul poster" hint="Contoh: Koleksi Skin Favorit">
                 <input value={title} onChange={(e) => setTitle(e.target.value.slice(0, 48))} className="w-full rounded-[12px] border border-[#404040] bg-[#141414] px-4 py-3 text-sm outline-none focus:border-[#005b2e]" data-testid="input-title" />
               </Field>
