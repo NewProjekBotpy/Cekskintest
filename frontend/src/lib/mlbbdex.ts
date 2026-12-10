@@ -1,6 +1,7 @@
 import type { Skin } from '@workspace/api-client-react';
 
-const API = 'https://mlbbdex.com/api/v1';
+// Same-origin Vercel rewrite avoids browser CORS failures while keeping upstream API cached.
+const API = '/api/mlbbdex';
 
 class HttpResponseError extends Error {
   constructor(readonly status: number, url: string) {
@@ -99,74 +100,79 @@ export async function loadMlbbDexSkins(signal?: AbortSignal): Promise<Skin[]> {
   else signal?.addEventListener('abort', relayAbort, { once: true });
 
   let cursor = 0;
-  let firstFailure: unknown = null;
+  const failures: string[] = [];
   const worker = async () => {
     while (!controller.signal.aborted) {
       const index = cursor++;
       if (index >= heroes.length) return;
       const hero = asRecord(heroes[index]);
       const slug = firstString(hero.slug, hero.id, hero.key);
-      const heroName = firstString(hero.name, hero.heroName, hero.title);
-      if (!slug || !heroName) throw new Error(`Identitas hero ke-${index + 1} tidak valid.`);
+      const heroName = firstString(hero.name, hero.heroName, hero.title) || `hero ke-${index + 1}`;
 
-      const rawResponse = await fetchJson(`${API}/heroes/${encodeURIComponent(slug)}`, controller.signal);
-      const payload = asRecord(unwrap(rawResponse));
-      const detailHero = asRecord(payload.hero ?? payload);
-      const resolvedHeroName = firstString(detailHero.name, detailHero.heroName, heroName);
-      const rawSkins = payload.skins ?? detailHero.skins;
-      if (!Array.isArray(rawSkins)) {
-        throw new Error(`Daftar skin untuk ${heroName} tidak ditemukan pada detail MLBBDex.`);
+      try {
+        if (!slug) throw new Error('Slug hero tidak tersedia.');
+        const rawResponse = await fetchJson(`${API}/heroes/${encodeURIComponent(slug)}`, controller.signal);
+        const payload = asRecord(unwrap(rawResponse));
+        const detailHero = asRecord(payload.hero ?? payload);
+        const resolvedHeroName = firstString(detailHero.name, detailHero.heroName, heroName);
+        const rawSkins = payload.skins ?? detailHero.skins;
+        if (!Array.isArray(rawSkins)) {
+          throw new Error('Daftar skin tidak ditemukan pada detail MLBBDex.');
+        }
+
+        const expectedCount = typeof hero.skins === 'number'
+          ? hero.skins
+          : typeof hero.skins === 'string' && hero.skins.trim() !== ''
+            ? Number(hero.skins)
+            : Number.NaN;
+        if (Number.isFinite(expectedCount) && expectedCount >= 0 && rawSkins.length !== expectedCount) {
+          throw new Error(`jumlah skin tidak cocok (${rawSkins.length}/${expectedCount})`);
+        }
+
+        const images = asRecord(payload.images ?? detailHero.images);
+        const skinImages = asRecord(images.skins);
+        const illustrations = asRecord(payload.illustrations ?? detailHero.illustrations);
+        const mapped = rawSkins.map((rawSkin, skinIndex): Skin => {
+          const skin = asRecord(rawSkin);
+          const skinName = firstString(skin.name, skin.skinName, skin.title);
+          if (!skinName) throw new Error(`Nama skin ke-${skinIndex + 1} kosong.`);
+
+          const id = firstString(skin.id, skin.slug, skin.key) || `${slug}-${slugify(skinName)}-${skinIndex}`;
+          const rarity = firstString(skin.rarity, skin.tier) || 'Unclassified';
+          const tag = firstString(skin.label, skin.tag, skin.series) || rarity;
+          const imagePath = firstString(
+            skin.artwork, skin.image, skin.imageUrl, skin.splash, skin.splashArt,
+            skin.cover, skin.portrait, skin.icon, skinImages[id], illustrations[skinName],
+          );
+          return {
+            id: `${slug}:${id}`,
+            heroName: resolvedHeroName,
+            skinName,
+            rarity,
+            tag,
+            imageUrl: assetUrl(imagePath),
+          };
+        });
+        details[index] = mapped;
+      } catch (error) {
+        if (controller.signal.aborted) return;
+        const reason = error instanceof Error ? error.message : 'kesalahan tidak diketahui';
+        failures.push(`${heroName}: ${reason}`);
       }
-
-      const expectedCount = Number(hero.skins);
-      if (Number.isFinite(expectedCount) && expectedCount >= 0 && rawSkins.length !== expectedCount) {
-        throw new Error(`Data skin ${heroName} belum lengkap (${rawSkins.length}/${expectedCount}).`);
-      }
-
-      const images = asRecord(payload.images ?? detailHero.images);
-      const skinImages = asRecord(images.skins);
-      const illustrations = asRecord(payload.illustrations ?? detailHero.illustrations);
-      const mapped = rawSkins.map((rawSkin, skinIndex): Skin => {
-        const skin = asRecord(rawSkin);
-        const skinName = firstString(skin.name, skin.skinName, skin.title);
-        if (!skinName) throw new Error(`Nama skin ke-${skinIndex + 1} milik ${heroName} kosong.`);
-
-        const id = firstString(skin.id, skin.slug, skin.key) || `${slug}-${slugify(skinName)}-${skinIndex}`;
-        const rarity = firstString(skin.rarity, skin.tier) || 'Unclassified';
-        // MLBBDex membedakan rarity (Common/Exquisite/Deluxe) dan label seri
-        // (Elite/Epic/Collector). Pertahankan keduanya tanpa mengarang data.
-        const tag = firstString(skin.label, skin.tag, skin.series) || rarity;
-        const imagePath = firstString(
-          skin.artwork, skin.image, skin.imageUrl, skin.splash, skin.splashArt,
-          skin.cover, skin.portrait, skin.icon, skinImages[id], illustrations[skinName],
-        );
-        return {
-          id: `${slug}:${id}`,
-          heroName: resolvedHeroName,
-          skinName,
-          rarity,
-          tag,
-          imageUrl: assetUrl(imagePath),
-        };
-      });
-      details[index] = mapped;
     }
   };
 
   try {
-    // MLBBDex menyatakan API publik tanpa kuota; enam koneksi paralel mempercepat 133 detail hero
-    // tanpa membuat lonjakan request berlebihan. Cache HTTP dipakai ulang oleh browser.
-    const workers = Array.from({ length: Math.min(6, heroes.length) }, async () => {
-      try {
-        await worker();
-      } catch (error) {
-        firstFailure ??= error;
-        controller.abort(error);
-      }
-    });
+    // Tiap hero tetap dicoba meski satu detail gagal; hasil akhirnya tetap ditolak
+    // bila katalog parsial, tetapi pesan error dapat menunjukkan hero yang bermasalah.
+    const workers = Array.from({ length: Math.min(6, heroes.length) }, () => worker());
     await Promise.all(workers);
     if (signal?.aborted) throw new DOMException('Aborted', 'AbortError');
-    if (firstFailure) throw firstFailure;
+    if (failures.length) {
+      const examples = failures.slice(0, 6).join(' | ');
+      const extra = failures.length > 6 ? ` | +${failures.length - 6} kegagalan lainnya` : '';
+      throw new Error(`Katalog tidak lengkap: ${failures.length} dari ${heroes.length} detail hero gagal. ${examples}${extra}`);
+    }
   } finally {
     signal?.removeEventListener('abort', relayAbort);
   }

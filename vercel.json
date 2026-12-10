@@ -5,6 +5,18 @@
   "buildCommand": "pnpm --filter @nxe/frontend build",
   "outputDirectory": "frontend/dist",
   "rewrites": [
+    {
+      "source": "/api/mlbbdex/:path*",
+      "destination": "https://mlbbdex.com/api/v1/:path*"
+    },
     { "source": "/(.*)", "destination": "/index.html" }
+  ],
+  "headers": [
+    {
+      "source": "/api/mlbbdex/:path*",
+      "headers": [
+        { "key": "x-vercel-enable-rewrite-caching", "value": "1" }
+      ]
+    }
   ]
 }

@@ -11,7 +11,6 @@ import {
   Loader2,
   LockKeyhole,
   Plus,
-  RotateCw,
   ScanText,
   UserRound,
   Trash2,
@@ -36,6 +35,15 @@ type Shot = {
   id: string;
   file: File;
   status: 'menunggu' | 'membaca' | 'selesai' | 'gagal';
+  progress: number;
+};
+
+type QueuedBatch = {
+  id: string;
+  count: number;
+  file: File | null;
+  previewUrl: string;
+  status: 'ready' | 'reading' | 'done' | 'error';
   progress: number;
 };
 
@@ -91,6 +99,7 @@ export default function PreparePage() {
   const [, navigate] = useLocation();
   const [initialDraft] = useState(() => loadDraft());
   const [shots, setShots] = useState<Shot[]>([]);
+  const [queuedBatches, setQueuedBatches] = useState<QueuedBatch[]>([]);
   const [owned, setOwned] = useState<OwnedSkin[]>(() => initialDraft?.skins.map((skin) => ({ ...skin, checked: true })) ?? []);
   const [catalog, setCatalog] = useState<Skin[]>(localSkins);
   const [catalogStatus, setCatalogStatus] = useState<'loading' | 'live' | 'fallback'>('loading');
@@ -119,6 +128,11 @@ export default function PreparePage() {
   const [profileLoading, setProfileLoading] = useState(false);
   const [profileError, setProfileError] = useState('');
   const fileInput = useRef<HTMLInputElement>(null);
+  const queuedBatchesRef = useRef<QueuedBatch[]>([]);
+  queuedBatchesRef.current = queuedBatches;
+  useEffect(() => () => queuedBatchesRef.current.forEach((batch) => {
+    if (batch.previewUrl) URL.revokeObjectURL(batch.previewUrl);
+  }), []);
 
   // Buat satu contact sheet untuk ditinjau. OCR baru boleh berjalan setelah
   // pengguna mengonfirmasi file gabungan yang persis sama dengan preview.
@@ -193,7 +207,7 @@ export default function PreparePage() {
     [sortedPosterSkins],
   );
   const posterOptions = { skins: posterSkins, player: mlbbProfile ? { nickname: mlbbProfile.profil.nickname, userId: mlbbProfile.profil.userId, zoneId: mlbbProfile.profil.zoneId, rank: mlbbProfile.profil.rankSekarang.display, level: mlbbProfile.profil.level.display, region: mlbbProfile.profil.region.display } : undefined, palette: frame.palette, contact, title, price, allowTainted: true };
-  const pendingShots = shots.filter((s) => s.status === 'menunggu' || s.status === 'gagal');
+  const queuedScreenshotCount = queuedBatches.reduce((total, batch) => total + batch.count, 0);
 
   const readProfile = async () => {
     if (profileLoading) return;
@@ -249,7 +263,7 @@ export default function PreparePage() {
     e.target.value = '';
   };
 
-  const onDrop = (e: DragEvent<HTMLLabelElement>) => {
+  const onDrop = (e: DragEvent<HTMLDivElement>) => {
     e.preventDefault();
     setDragging(false);
     addFiles(e.dataTransfer.files);
@@ -260,47 +274,79 @@ export default function PreparePage() {
     if (shots.length <= 1) setUploadPreviewOpen(false);
   };
 
+  // Simpan setiap kumpulan sebagai SATU file gabungan pada area antrean upload.
+  // File screenshot asli dilepas setelah masuk antrean; OCR dijalankan hanya per batch.
+  const addCombinedBatch = () => {
+    if (!shots.length || !combinedFile || combinedFileKey !== shotIdsKey || !combinedLayout || preparingPreview || scanning) return;
+    const batch: QueuedBatch = {
+      id: uid(),
+      count: shots.length,
+      file: combinedFile,
+      previewUrl: URL.createObjectURL(combinedFile),
+      status: 'ready',
+      progress: 0,
+    };
+    setQueuedBatches((prev) => [...prev, batch]);
+    setShots([]);
+    setUploadPreviewOpen(false);
+    setNotice(`${batch.count} screenshot ditambahkan sebagai satu gambar gabungan. Tekan “Baca OCR” pada batch saat siap.`);
+  };
+
+  const removeQueuedBatch = (id: string) => {
+    const target = queuedBatches.find((batch) => batch.id === id);
+    if (target?.previewUrl) URL.revokeObjectURL(target.previewUrl);
+    setQueuedBatches((prev) => prev.filter((batch) => batch.id !== id));
+  };
+
   /* ---------------- OCR ---------------- */
 
-  const runScan = async () => {
-    if (!shots.length || !combinedFile || combinedFileKey !== shotIdsKey || scanning || preparingPreview) return;
+  const runScan = async (batchId: string) => {
+    const batch = queuedBatches.find((item) => item.id === batchId);
+    const batchFile = batch?.file;
+    if (!batch || !batchFile || scanning || batch.status === 'done') return;
     if (catalogStatus !== 'live') {
-      setNotice(catalogStatus === 'loading' ? 'Tunggu sampai katalog skin lengkap selesai dimuat sebelum memindai.' : `Katalog lengkap gagal dimuat: ${catalogError || 'kesalahan tidak diketahui'}. Coba tombol Muat ulang katalog; OCR dihentikan agar tidak memakai data contoh.`);
+      setNotice(catalogStatus === 'loading'
+        ? 'Katalog lengkap masih dimuat. Batch tetap tersimpan dan bisa dibaca setelah katalog siap.'
+        : `Katalog lengkap belum tersedia: ${catalogError || 'koneksi API gagal'}. Batch tetap aman di antrean; muat ulang halaman setelah koneksi pulih.`);
       return;
     }
+
     setScanning(true);
-    setUploadPreviewOpen(false);
+    setQueuedBatches((prev) => prev.map((item) => item.id === batchId ? { ...item, status: 'reading', progress: 0 } : item));
     setNotice('');
-    setShots((prev) => prev.map((shot) => ({ ...shot, status: 'menunggu', progress: 0 })));
     try {
-      // OCR menerima satu file saja: contact sheet yang sudah dilihat dan dikonfirmasi.
-      const text = await recognizeCombinedImage(combinedFile, (progress) => {
-        setShots((prev) => prev.map((shot) => ({ ...shot, status: 'membaca', progress })));
+      // Setiap klik membaca tepat SATU file gabungan. Batch lain menunggu di antrean.
+      const text = await recognizeCombinedImage(batchFile, (progress) => {
+        setQueuedBatches((prev) => prev.map((item) => item.id === batchId ? { ...item, progress } : item));
       });
       const result = matchSkins(text, catalog);
-      setShots((prev) => prev.map((shot) => ({ ...shot, status: 'selesai', progress: 1 })));
-      setOwned((prev) => {
-        const known = new Set(prev.map((item) => item.key));
-        const added = result.matches
-          .filter((match) => !known.has(match.id))
-          .map<OwnedSkin>((match) => ({
-            key: match.id,
-            heroName: match.heroName,
-            skinName: match.skinName,
-            rarity: match.rarity,
-            tag: match.tag,
-            imageUrl: match.imageUrl,
-            source: 'ocr',
-            checked: false,
-          }));
-        return added.length ? [...prev, ...added] : prev;
+      const knownIds = new Set(owned.map((item) => item.key));
+      const added = result.matches
+        .filter((match) => !knownIds.has(match.id))
+        .map<OwnedSkin>((match) => ({
+          key: match.id,
+          heroName: match.heroName,
+          skinName: match.skinName,
+          rarity: match.rarity,
+          tag: match.tag,
+          imageUrl: match.imageUrl,
+          source: 'ocr',
+          checked: false,
+        }));
+      if (added.length) setOwned((prev) => {
+        const existing = new Set(prev.map((item) => item.key));
+        return [...prev, ...added.filter((item) => !existing.has(item.key))];
       });
+      setQueuedBatches((prev) => prev.map((item) => item.id === batchId
+        ? { ...item, status: 'done', progress: 1, file: null, previewUrl: '' }
+        : item));
+      URL.revokeObjectURL(batch.previewUrl);
       setNotice(result.matches.length
-        ? `Selesai. OCR membaca satu gambar gabungan dan menemukan ${result.matches.length} kandidat skin. Periksa lalu konfirmasi pilihanmu.`
-        : 'OCR selesai, tetapi belum menemukan pasangan nama hero dan skin. Coba screenshot yang lebih jelas.');
-    } catch {
-      setNotice('Pembaca teks gagal. Periksa koneksi internet lalu coba lagi.');
-      setShots((prev) => prev.map((shot) => ({ ...shot, status: 'gagal' })));
+        ? `Batch selesai. Ditemukan ${result.matches.length} kandidat skin dari ${batch.count} screenshot. Batch berikutnya belum diproses.`
+        : 'Batch selesai, tetapi belum ada pasangan nama hero dan skin yang cocok. Periksa kualitas screenshot.');
+    } catch (error) {
+      setQueuedBatches((prev) => prev.map((item) => item.id === batchId ? { ...item, status: 'error' } : item));
+      setNotice(error instanceof Error ? `OCR batch gagal: ${error.message}` : 'OCR batch gagal. File tetap disimpan agar bisa dicoba ulang.');
     } finally {
       setScanning(false);
     }
@@ -467,35 +513,86 @@ export default function PreparePage() {
             Buka MLBB → Shop / Koleksi Skin, lalu screenshot halaman yang menampilkan skin <strong className="text-[#fafafa]">yang dimiliki</strong>. Unggah beberapa gambar sekaligus.
           </p>
 
-          <label
-            htmlFor="input-screenshots"
+          <div
             onDragOver={(e) => { e.preventDefault(); setDragging(true); }}
             onDragLeave={() => setDragging(false)}
             onDrop={onDrop}
-            className={`mt-6 flex cursor-pointer flex-col items-center justify-center gap-3 rounded-[22px] border-2 border-dashed px-6 py-10 text-center transition ${dragging ? 'border-[#26d45f] bg-[#134d37]' : 'border-[#005b2e] bg-[#141414] hover:border-[#26d45f]'}`}
+            className={`mt-6 rounded-[22px] border-2 border-dashed p-3 transition sm:p-4 ${dragging ? 'border-[#26d45f] bg-[#134d37]' : 'border-[#005b2e] bg-[#141414]'}`}
             data-testid="dropzone-screenshots"
           >
-            <span className="grid h-12 w-12 place-items-center rounded-full bg-[#26d45f] text-[#0a0a0a]"><ImagePlus size={22} /></span>
-            <span className="text-sm font-bold">Tap untuk pilih gambar, atau seret ke sini</span>
-            <span className="text-[11px] text-[#8c8c8c]">PNG / JPG / WEBP · maksimal {MAX_SHOTS} gambar</span>
-          </label>
-          <input id="input-screenshots" ref={fileInput} type="file" accept="image/png,image/jpeg,image/webp" multiple onChange={onPick} className="sr-only" data-testid="input-screenshots" />
+            <button
+              type="button"
+              onClick={() => fileInput.current?.click()}
+              disabled={scanning || shots.length > 0}
+              className="flex w-full cursor-pointer flex-col items-center justify-center gap-3 rounded-[16px] px-5 py-8 text-center transition hover:bg-[#1a211b] disabled:cursor-not-allowed disabled:opacity-60"
+            >
+              <span className="grid h-12 w-12 place-items-center rounded-full bg-[#26d45f] text-[#0a0a0a]"><ImagePlus size={22} /></span>
+              <span className="text-sm font-bold">{shots.length > 0 ? 'Selesaikan batch yang sedang dipilih' : queuedBatches.length > 0 ? 'Tap untuk menambahkan screenshot lagi' : 'Tap untuk pilih gambar, atau seret ke sini'}</span>
+              <span className="text-[11px] text-[#8c8c8c]">PNG / JPG / WEBP · maksimal {MAX_SHOTS} gambar per batch</span>
+            </button>
+            <input id="input-screenshots" ref={fileInput} type="file" accept="image/png,image/jpeg,image/webp" multiple onChange={onPick} className="sr-only" data-testid="input-screenshots" />
+
+            {queuedBatches.length > 0 && (
+              <div className="mt-2 space-y-3 border-t border-[#284333] pt-3" data-testid="screenshot-batch-queue">
+                <div className="flex items-center justify-between gap-3">
+                  <h3 className="text-sm font-extrabold">Screenshot ditambahkan</h3>
+                  <span className="text-[10px] text-[#8c8c8c]">{queuedBatches.length} batch · {queuedScreenshotCount} screenshot</span>
+                </div>
+                {queuedBatches.map((batch, index) => (
+                  <article key={batch.id} className="overflow-hidden rounded-[16px] border border-[#24583a] bg-[#101611]" data-testid={`screenshot-batch-${index + 1}`}>
+                    <div className="flex items-center gap-3 p-3">
+                      {batch.previewUrl ? (
+                        <img src={batch.previewUrl} alt={`Preview gabungan batch ${index + 1}`} className="h-[76px] w-[76px] shrink-0 rounded-lg border border-[#304536] object-cover object-top" />
+                      ) : (
+                        <div className="grid h-[76px] w-[76px] shrink-0 place-items-center rounded-lg border border-[#304536] bg-[#1a241d] text-[#26d45f]"><Check size={24} /></div>
+                      )}
+                      <div className="min-w-0 flex-1">
+                        <p className="text-xs font-extrabold">Batch {index + 1} · {batch.count} screenshot</p>
+                        <p className="mt-1 text-[10px] text-[#9ba99f]">
+                          {batch.status === 'ready' ? 'Siap dibaca · 1 gambar gabungan' : batch.status === 'reading' ? `OCR sedang berjalan · ${Math.round(batch.progress * 100)}%` : batch.status === 'done' ? 'Selesai dibaca · file sementara dilepas' : 'Gagal dibaca · file masih tersimpan'}
+                        </p>
+                        {batch.status === 'reading' && <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-[#26382c]"><div className="h-full rounded-full bg-[#26d45f] transition-all" style={{ width: `${Math.max(3, batch.progress * 100)}%` }} /></div>}
+                      </div>
+                      <button type="button" onClick={() => removeQueuedBatch(batch.id)} disabled={scanning} aria-label={`Hapus batch ${index + 1}`} className="grid h-9 w-9 shrink-0 place-items-center rounded-lg border border-[#3b493e] text-[#aab8ae] hover:bg-[#2b1919] hover:text-[#ef7777] disabled:opacity-40"><Trash2 size={15} /></button>
+                    </div>
+                    <div className="flex items-center justify-between gap-3 border-t border-[#26382c] px-3 py-2.5">
+                      <span className="text-[10px] text-[#77847a]">Dibaca satu batch setiap kali</span>
+                      <button
+                        type="button"
+                        onClick={() => runScan(batch.id)}
+                        disabled={scanning || batch.status === 'done' || catalogStatus !== 'live' || !batch.file}
+                        className="inline-flex min-h-9 items-center gap-2 rounded-lg border border-[#187b3d] bg-[#26d45f] px-3 py-2 text-[11px] font-extrabold text-[#08140b] disabled:cursor-not-allowed disabled:opacity-40"
+                        data-testid={`button-scan-batch-${index + 1}`}
+                      >
+                        {batch.status === 'reading' ? <Loader2 size={14} className="animate-spin" /> : batch.status === 'done' ? <Check size={14} /> : <ScanText size={14} />}
+                        {batch.status === 'done' ? 'Selesai' : batch.status === 'reading' ? 'Membaca…' : batch.status === 'error' ? 'Ulangi OCR' : catalogStatus === 'loading' ? 'Menunggu katalog' : catalogStatus === 'fallback' ? 'Katalog belum siap' : 'Baca OCR'}
+                      </button>
+                    </div>
+                  </article>
+                ))}
+              </div>
+            )}
+            <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#303b33] bg-[#111512] px-3 py-2.5">
+              <p className="min-w-0 flex-1 text-[10px] leading-4 text-[#9ba99f]">
+                {catalogStatus === 'loading'
+                  ? 'Menghubungkan katalog skin lengkap…'
+                  : catalogStatus === 'live'
+                    ? `Katalog siap: ${catalog.length.toLocaleString('id-ID')} skin. Pilih “Baca OCR” untuk memproses satu batch.`
+                    : `Katalog belum terhubung: ${catalogError || 'Failed to fetch'}. Periksa koneksi lalu muat ulang halaman.`}
+              </p>
+              {catalogStatus === 'fallback' && (
+                <button type="button" onClick={() => setCatalogRetry((value) => value + 1)} disabled={scanning} className="shrink-0 rounded-lg border border-[#536456] px-2.5 py-2 text-[10px] font-bold text-[#c2d6c6] disabled:opacity-40" data-testid="button-retry-catalog">Coba lagi</button>
+              )}
+            </div>
+          </div>
 
           {shots.length > 0 && !uploadPreviewOpen && (
-            <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-[18px] border border-[#005b2e] bg-[#141414] p-4">
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-[18px] border border-[#005b2e] bg-[#141414] p-4">
               <div>
-                <p className="text-sm font-bold">{shots.length} screenshot dipilih</p>
-                <p className="mt-1 text-[11px] text-[#8c8c8c]">
-                  {scanning ? 'OCR sedang membaca satu gambar gabungan…' : combinedFile && combinedFileKey === shotIdsKey ? 'Gambar gabungan siap ditinjau atau diperbarui.' : preparingPreview ? 'Sedang menyusun gambar gabungan…' : 'Preview belum siap.'}
-                </p>
+                <p className="text-sm font-bold">{shots.length} screenshot sedang disusun</p>
+                <p className="mt-1 text-[11px] text-[#8c8c8c]">{preparingPreview ? 'Sedang membuat gambar gabungan…' : combinedFile && combinedFileKey === shotIdsKey ? 'Preview gabungan siap ditambahkan ke antrean.' : 'Preview belum siap.'}</p>
               </div>
-              <button
-                type="button"
-                onClick={() => setUploadPreviewOpen(true)}
-                disabled={scanning}
-                className="inline-flex items-center gap-2 rounded-xl border border-[#005b2e] px-4 py-2.5 text-xs font-bold text-[#26d45f] transition hover:bg-[#123322] disabled:opacity-50"
-                data-testid="button-review-screenshots"
-              >
+              <button type="button" onClick={() => setUploadPreviewOpen(true)} disabled={scanning} className="inline-flex items-center gap-2 rounded-xl border border-[#005b2e] px-4 py-2.5 text-xs font-bold text-[#26d45f] transition hover:bg-[#123322] disabled:opacity-50" data-testid="button-review-screenshots">
                 <ImagePlus size={15} /> Tinjau / ubah screenshot
               </button>
             </div>
@@ -555,8 +652,7 @@ export default function PreparePage() {
 
                 <footer className="shrink-0 border-t border-[#26382c] bg-[#101411] p-3 sm:p-4">
                   <p id="screenshot-preview-description" className="mb-3 text-[10px] leading-4 text-[#9ba99f]">
-                    Tekan ikon hapus kecil di pojok tiap gambar. Kontrol tidak ikut masuk ke file gabungan yang dibaca OCR.
-                    {catalogStatus === 'loading' ? ' Sedang memuat katalog skin lengkap.' : catalogStatus === 'fallback' ? ` Katalog gagal: ${catalogError}` : ` Katalog aktif: ${catalog.length.toLocaleString('id-ID')} skin.`}
+                    Periksa susunan gambar, hapus yang salah, lalu tambahkan hasil gabungan ke antrean upload. OCR belum berjalan pada tahap ini.
                   </p>
                   <div className="flex items-center justify-between gap-2">
                     <button
@@ -571,21 +667,16 @@ export default function PreparePage() {
                     </button>
                     <button
                       type="button"
-                      onClick={catalogStatus === 'fallback' ? () => setCatalogRetry((value) => value + 1) : runScan}
-                      disabled={!shots.length || !combinedFile || combinedFileKey !== shotIdsKey || !combinedLayout || preparingPreview || scanning || catalogStatus === 'loading'}
+                      onClick={addCombinedBatch}
+                      disabled={!shots.length || !combinedFile || combinedFileKey !== shotIdsKey || !combinedLayout || preparingPreview || scanning}
                       className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border-2 border-[#005b2e] bg-[#26d45f] px-4 py-2.5 text-xs font-extrabold text-[#08140b] shadow-[3px_3px_0_#005b2e] transition hover:translate-x-[1px] hover:translate-y-[1px] hover:shadow-[2px_2px_0_#005b2e] disabled:cursor-not-allowed disabled:opacity-40 sm:px-5"
-                      data-testid="button-scan"
+                      data-testid="button-add-to-queue"
                     >
-                      {scanning || preparingPreview || catalogStatus === 'loading' ? <Loader2 size={16} className="animate-spin" /> : catalogStatus === 'fallback' ? <RotateCw size={16} /> : <ScanText size={16} />}
-                      {scanning ? 'Membaca…' : preparingPreview ? 'Menyusun…' : catalogStatus === 'loading' ? 'Memuat katalog…' : catalogStatus === 'fallback' ? 'Muat ulang katalog' : 'Konfirmasi & baca OCR'}
+                      {preparingPreview ? <Loader2 size={16} className="animate-spin" /> : <Plus size={17} strokeWidth={2.8} />}
+                      {preparingPreview ? 'Menyusun…' : 'Tambahkan ke daftar'}
                     </button>
                   </div>
-                  {catalogStatus === 'fallback' && (
-                    <p role="alert" className="mt-2 break-words text-[10px] leading-4 text-[#f3b36b]" data-testid="catalog-load-error">
-                      Detail kegagalan: {catalogError || 'Tidak ada pesan dari server.'}
-                    </p>
-                  )}
-                  <p className="mt-2 text-right text-[9px] text-[#6f7d73]">Maksimal {MAX_SHOTS} gambar · PNG / JPG / WEBP</p>
+                  <p className="mt-2 text-right text-[9px] text-[#6f7d73]">Maksimal {MAX_SHOTS} gambar per batch · PNG / JPG / WEBP · OCR berjalan satu batch setiap kali</p>
                 </footer>
               </div>
             </div>
