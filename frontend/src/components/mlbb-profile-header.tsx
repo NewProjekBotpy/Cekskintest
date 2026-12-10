@@ -465,12 +465,12 @@ export default function MlbbProfileHeader({
             )}
           </div>
 
-          {/* Level group: icon and number move together; its left edge matches the ID row. */}
+          {/* Level group: shared left baseline with ID row; icon crop follows the PNG alpha bounds. */}
           <div
             data-level-group
             style={{
               position: 'absolute',
-              left: 24,
+              left: 78,
               top: 178,
               width: 760,
               height: 100,
@@ -484,13 +484,14 @@ export default function MlbbProfileHeader({
               fontFamily: FONT,
             }}
           >
-            {/* Crop transparent canvas margins while preserving the original emblem artwork. */}
+            {/* The source PNG includes transparent margins. This viewport shows the complete emblem only. */}
             <div
+              data-level-icon-viewport
               style={{
                 position: 'relative',
-                flex: '0 0 130px',
-                width: 130,
-                height: 100,
+                flex: '0 0 104px',
+                width: 104,
+                height: 90,
                 overflow: 'hidden',
               }}
             >
@@ -499,13 +500,13 @@ export default function MlbbProfileHeader({
                 alt=""
                 style={{
                   position: 'absolute',
-                  left: -118,
-                  top: -130,
+                  left: -53,
+                  top: -57,
                   display: 'block',
-                  width: 280,
-                  height: 280,
+                  width: 200,
+                  height: 200,
                   maxWidth: 'none',
-                  objectFit: 'contain',
+                  objectFit: 'fill',
                 }}
               />
             </div>
