@@ -224,6 +224,8 @@ export default function MlbbProfileHeader({
                   width: 600,
                   transform: 'translate(-50%,-50%) scale(0.447188)',
                   transformOrigin: 'center',
+                  zIndex: 20,
+                  pointerEvents: 'auto',
                   display: 'flex',
                   alignItems: 'center',
                   gap: 14,
@@ -238,7 +240,7 @@ export default function MlbbProfileHeader({
                     value={userId}
                     onChange={(event) => onUserIdChange(event.target.value.replace(/\D/g, ''))}
                     placeholder="User ID"
-                    style={{ width: 220, height: 62, boxSizing: 'border-box', border: '2px solid rgba(182,223,245,.75)', borderRadius: 12, background: 'rgba(5,18,35,.88)', color: '#f8fdff', padding: '0 12px', fontFamily: FONT, fontSize: 30, outline: 'none' }}
+                    style={{ position: 'relative', zIndex: 21, pointerEvents: 'auto', flex: '0 0 220px', width: 220, height: 62, boxSizing: 'border-box', border: '2px solid rgba(182,223,245,.75)', borderRadius: 12, background: 'rgba(5,18,35,.88)', color: '#f8fdff', padding: '0 12px', fontFamily: FONT, fontSize: 30, outline: 'none' }}
                   />
                 </label>
                 <label style={{ display: 'flex', alignItems: 'center', gap: 8, color: '#b6dff5', fontFamily: FONT, fontSize: 34 }}>
@@ -249,7 +251,7 @@ export default function MlbbProfileHeader({
                     value={zoneId}
                     onChange={(event) => onZoneIdChange(event.target.value.replace(/\D/g, ''))}
                     placeholder="Server ID"
-                    style={{ width: 160, height: 62, boxSizing: 'border-box', border: '2px solid rgba(182,223,245,.75)', borderRadius: 12, background: 'rgba(5,18,35,.88)', color: '#f8fdff', padding: '0 18px', fontFamily: FONT, fontSize: 34, outline: 'none' }}
+                    style={{ position: 'relative', zIndex: 21, pointerEvents: 'auto', flex: '0 0 160px', width: 160, height: 62, boxSizing: 'border-box', border: '2px solid rgba(182,223,245,.75)', borderRadius: 12, background: 'rgba(5,18,35,.88)', color: '#f8fdff', padding: '0 18px', fontFamily: FONT, fontSize: 34, outline: 'none' }}
                   />
                 </label>
               </div>
@@ -270,6 +272,8 @@ export default function MlbbProfileHeader({
               aria-label="Muat profil dari API MLBB"
               style={{
                 ...text(943, 207.487152, 330, 0.447188, {
+                  position: 'relative',
+                  zIndex: 1,
                   color: '#071b2b',
                   fontSize: 54,
                   fontWeight: 800,
