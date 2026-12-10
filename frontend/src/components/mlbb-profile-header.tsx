@@ -227,27 +227,29 @@ export default function MlbbProfileHeader({
             </div>
           </div>
 
-          {/* Identity controls occupy one stable area on the 1920x1080 canvas. */}
+          {/* Single profile-control group: change only this container's left/top to reposition all identity items together. */}
           <div
-            data-profile-identity
+            data-profile-controls-group
             style={{
               position: 'absolute',
-              left: 54,
+              left: 90,
               top: 60,
               width: 1320,
-              height: 245,
+              height: 345,
               zIndex: 40,
+              display: 'grid',
+              gridTemplateRows: '70px 64px 34px 37px 80px',
+              alignItems: 'center',
               color: '#eaf6ff',
               fontFamily: FONT,
               pointerEvents: 'none',
             }}
           >
-            {/* Username follows the original reference's left alignment. */}
+            {/* Username row */}
             <div
+              data-profile-username
               style={{
-                position: 'absolute',
-                left: 96,
-                top: 0,
+                marginLeft: 96,
                 width: 850,
                 height: 70,
                 display: 'flex',
@@ -265,16 +267,15 @@ export default function MlbbProfileHeader({
               {nickname}
             </div>
 
-            {/* The ID row is compact by default; tap it to expose fixed-width edit fields. */}
+            {/* ID / Server row: compact by default, fixed four-column editor when activated. */}
             {!editingIds ? (
               <div
+                data-profile-id-row
                 style={{
-                  position: 'absolute',
-                  left: 24,
-                  top: 82,
+                  marginLeft: 24,
                   width: 'max-content',
                   maxWidth: 900,
-                  height: 'auto',
+                  height: 64,
                   display: 'block',
                   overflow: 'visible',
                   pointerEvents: 'auto',
@@ -308,40 +309,14 @@ export default function MlbbProfileHeader({
                 >
                   ID: {gameId} ({displayZoneId})
                 </button>
-                {profile && (
-                  <span
-                    data-collector-title
-                    style={{
-                      position: 'absolute',
-                      top: 'calc(100% + 7px)',
-                      right: 0,
-                      display: 'block',
-                      width: 'max-content',
-                      maxWidth: 'none',
-                      minWidth: 0,
-                      overflow: 'hidden',
-                      textOverflow: 'ellipsis',
-                      color: '#b6dff5',
-                      fontFamily: FONT,
-                      fontSize: 38,
-                      fontWeight: 400,
-                      lineHeight: 1,
-                      textAlign: 'right',
-                      whiteSpace: 'nowrap',
-                    }}
-                  >
-                    (Kolektor Ahli III)
-                  </span>
-                )}
               </div>
             ) : (
               <div
+                data-profile-id-editor
                 style={{
-                  position: 'absolute',
-                  left: 0,
-                  top: 78,
-                  width: 1280,
-                  height: 82,
+                  marginLeft: 24,
+                  width: 1272,
+                  height: 64,
                   display: 'grid',
                   gridTemplateColumns: '470px 390px 220px 150px',
                   columnGap: 14,
@@ -399,9 +374,7 @@ export default function MlbbProfileHeader({
 
                 <button
                   type="button"
-                  onClick={() => {
-                    void onRead();
-                  }}
+                  onClick={() => { void onRead(); }}
                   disabled={loading || !userId.trim() || !zoneId.trim()}
                   aria-label="Muat profil dari API MLBB"
                   style={{
@@ -438,79 +411,95 @@ export default function MlbbProfileHeader({
               </div>
             )}
 
-            {error && (
+            {/* Collector row stays separate and right-aligns to the ID text or server input. */}
+            {profile && (
               <div
-                role="alert"
-                aria-live="polite"
+                data-collector-title
                 style={{
-                  position: 'absolute',
-                  left: 24,
-                  top: 300,
-                  width: 1000,
-                  minHeight: 32,
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'flex-start',
-                  boxSizing: 'border-box',
-                  color: '#ffd0d0',
+                  marginLeft: editingIds ? 24 : 24,
+                  width: editingIds ? 874 : 'max-content',
+                  maxWidth: 900,
+                  justifySelf: editingIds ? 'start' : 'start',
+                  textAlign: 'right',
+                  color: '#b6dff5',
                   fontFamily: FONT,
-                  fontSize: 24,
-                  lineHeight: 1.1,
-                  whiteSpace: 'normal',
-                  pointerEvents: 'none',
+                  fontSize: 38,
+                  fontWeight: 400,
+                  lineHeight: 1,
+                  whiteSpace: 'nowrap',
+                  overflow: 'hidden',
+                  textOverflow: 'ellipsis',
                 }}
               >
-                {error}
+                (Kolektor Ahli III)
               </div>
             )}
-          </div>
 
-          {/* Level group: text starts after the actual cropped emblem edge, using a normal flex gap. */}
-          <div
-            data-level-group
-            style={{
-              position: 'absolute',
-              left: 78,
-              top: 178,
-              width: 760,
-              height: 100,
-              zIndex: 41,
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'flex-start',
-              gap: 10,
-              overflow: 'visible',
-              pointerEvents: 'none',
-              fontFamily: FONT,
-            }}
-          >
-            <img
-              data-level-icon
-              src={`${T}/level-icon-crop.svg`}
-              alt=""
+            {/* Reserved error row: does not shift username, ID, collector or level. */}
+            <div
+              role={error ? 'alert' : undefined}
+              aria-live="polite"
               style={{
-                display: 'block',
-                flex: '0 0 84px',
-                width: 84,
-                height: 63,
-                objectFit: 'contain',
-              }}
-            />
-            <span
-              data-level-number
-              style={{
-                display: 'block',
-                flex: '0 0 auto',
-                color: '#b6dff5',
+                marginLeft: 24,
+                width: 1000,
+                minHeight: 30,
+                display: error ? 'flex' : 'block',
+                alignItems: 'center',
+                color: '#ffd0d0',
                 fontFamily: FONT,
-                fontSize: 40,
-                fontWeight: 400,
-                lineHeight: 1,
-                whiteSpace: 'nowrap',
+                fontSize: 24,
+                lineHeight: 1.1,
+                whiteSpace: 'normal',
+                pointerEvents: 'none',
               }}
             >
-              {level}
-            </span>
+              {error || ''}
+            </div>
+
+            {/* Level icon and number are one row in the same parent group. */}
+            <div
+              data-level-group
+              style={{
+                marginLeft: 24,
+                width: 760,
+                height: 80,
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'flex-start',
+                gap: 10,
+                overflow: 'visible',
+                pointerEvents: 'none',
+                fontFamily: FONT,
+              }}
+            >
+              <img
+                data-level-icon
+                src={`${T}/level-icon-crop.svg`}
+                alt=""
+                style={{
+                  display: 'block',
+                  flex: '0 0 84px',
+                  width: 84,
+                  height: 63,
+                  objectFit: 'contain',
+                }}
+              />
+              <span
+                data-level-number
+                style={{
+                  display: 'block',
+                  flex: '0 0 auto',
+                  color: '#b6dff5',
+                  fontFamily: FONT,
+                  fontSize: 40,
+                  fontWeight: 400,
+                  lineHeight: 1,
+                  whiteSpace: 'nowrap',
+                }}
+              >
+                {level}
+              </span>
+            </div>
           </div>
 
           {/* RANK SKARANG & RANK TERTINGGI — embedScene 20004594 / 20004605 */}
