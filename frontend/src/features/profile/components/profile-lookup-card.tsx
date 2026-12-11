@@ -24,8 +24,8 @@ export default function ProfileLookupCard({
 }: Props) {
   const canRead =
     !loading &&
-    /^\\d+$/.test(userId.trim()) &&
-    /^\\d+$/.test(zoneId.trim());
+    /^\d+$/.test(userId.trim()) &&
+    /^\d+$/.test(zoneId.trim());
 
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -49,7 +49,7 @@ export default function ProfileLookupCard({
             maxLength={20}
             value={userId}
             onChange={(event) =>
-              onUserIdChange(event.target.value.replace(/\\D/g, '').slice(0, 20))
+              onUserIdChange(event.target.value.replace(/\D/g, '').slice(0, 20))
             }
             placeholder="Game ID"
             aria-label="Game ID MLBB"
@@ -65,7 +65,7 @@ export default function ProfileLookupCard({
             maxLength={10}
             value={zoneId}
             onChange={(event) =>
-              onZoneIdChange(event.target.value.replace(/\\D/g, '').slice(0, 10))
+              onZoneIdChange(event.target.value.replace(/\D/g, '').slice(0, 10))
             }
             placeholder="Server"
             aria-label="Server ID MLBB"
