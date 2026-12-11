@@ -30,7 +30,7 @@ export default function ProfileLookupCard({
     <section
       aria-label="Form Game ID dan Server ID Mobile Legends"
       data-testid="profile-lookup-card"
-      className="relative z-10 mb-[-12px] w-[clamp(220px,62%,420px)] max-w-full self-end rounded-t-[12px] rounded-b-none border border-b-0 border-[#5c91c3]/75 bg-gradient-to-br from-[#1b477d] via-[#163b6a] to-[#0d2b52] px-1 pb-1 pt-1 shadow-[0_5px_14px_rgba(56,130,230,.16)]"
+      className="relative z-30 mb-[-12px] w-[clamp(220px,62%,420px)] max-w-full self-end rounded-t-[12px] rounded-b-none border border-b-0 border-[#5c91c3]/75 bg-gradient-to-br from-[#1b477d] via-[#163b6a] to-[#0d2b52] px-1 pb-1 pt-1 shadow-[0_5px_14px_rgba(56,130,230,.16)]"
     >
       <form
         onSubmit={submit}
