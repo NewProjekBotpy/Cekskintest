@@ -9,7 +9,6 @@ import {
   Download,
   ImagePlus,
   Loader2,
-  LockKeyhole,
   Plus,
   ScanText,
   Trash2,
@@ -60,20 +59,19 @@ type OwnedSkin = {
 };
 
 
-type Frame = { id: string; label: string; color: string; shadow: string; bg: string; palette: Palette };
+type Frame = { id: string; label: string; color: string; shadow: string; palette: Palette };
 
 const FRAMES: Frame[] = [
-  { id: 'gold', label: 'Emas', color: '#f6c445', shadow: '#7a5a05', bg: '#2a210b', palette: GOLD_PALETTE },
-  { id: 'emerald', label: 'Emerald', color: '#26d45f', shadow: '#005b2e', bg: '#0e2a1c', palette: makePalette('#26d45f') },
-  { id: 'crimson', label: 'Crimson', color: '#ef4444', shadow: '#7a1414', bg: '#2a0f0f', palette: makePalette('#ef4444') },
-  { id: 'violet', label: 'Violet', color: '#a78bfa', shadow: '#4c2a9e', bg: '#1a1230', palette: makePalette('#a78bfa') },
-  { id: 'cyan', label: 'Cyan', color: '#22d3ee', shadow: '#0e5a6b', bg: '#0b2229', palette: makePalette('#22d3ee') },
-  { id: 'rose', label: 'Rose', color: '#f472b6', shadow: '#8a1f55', bg: '#2a0e1d', palette: makePalette('#f472b6') },
+  { id: 'gold', label: 'Emas', color: '#f6c445', shadow: '#7a5a05', palette: GOLD_PALETTE },
+  { id: 'emerald', label: 'Emerald', color: '#26d45f', shadow: '#005b2e', palette: makePalette('#26d45f') },
+  { id: 'crimson', label: 'Crimson', color: '#ef4444', shadow: '#7a1414', palette: makePalette('#ef4444') },
+  { id: 'violet', label: 'Violet', color: '#a78bfa', shadow: '#4c2a9e', palette: makePalette('#a78bfa') },
+  { id: 'cyan', label: 'Cyan', color: '#22d3ee', shadow: '#0e5a6b', palette: makePalette('#22d3ee') },
+  { id: 'rose', label: 'Rose', color: '#f472b6', shadow: '#8a1f55', palette: makePalette('#f472b6') },
 ];
 
 const MAX_SHOTS = 12;
 const uid = () => Math.random().toString(36).slice(2, 10);
-const money = (v: string) => (v ? `Rp${Number(v).toLocaleString('id-ID')}` : '');
 
 // Urutan koleksi poster: tier tertinggi lebih dahulu. Nilai tak dikenal
 // ditempatkan paling akhir; urutan skin dalam tier yang sama tetap stabil.
@@ -105,7 +103,6 @@ export default function PreparePage() {
   const [catalog, setCatalog] = useState<Skin[]>(localSkins);
   const [catalogStatus, setCatalogStatus] = useState<'loading' | 'live' | 'fallback'>('loading');
   const [catalogError, setCatalogError] = useState('');
-  const [catalogRetry, setCatalogRetry] = useState(0);
   const [scanning, setScanning] = useState(false);
   const [combinedFile, setCombinedFile] = useState<File | null>(null);
   const [combinedFileKey, setCombinedFileKey] = useState('');
@@ -192,7 +189,7 @@ export default function PreparePage() {
         setCatalogError(error instanceof Error ? error.message : 'Kesalahan jaringan tidak diketahui.');
       });
     return () => controller.abort();
-  }, [catalogRetry]);
+  }, [];
 
   const frame = FRAMES.find((f) => f.id === frameId) ?? FRAMES[0];
   const selectedSkins = owned.filter((s) => s.checked);

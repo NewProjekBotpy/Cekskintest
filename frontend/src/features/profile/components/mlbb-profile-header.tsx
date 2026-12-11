@@ -200,7 +200,6 @@ export default function MlbbProfileHeader({ userId, zoneId, profile }: Props) {
 
           {/* Single profile-control group: change only this container's left/top to reposition all identity items together. */}
           <div
-            data-profile-controls-group
             style={{
               position: 'absolute',
               left: 90,
@@ -209,7 +208,7 @@ export default function MlbbProfileHeader({ userId, zoneId, profile }: Props) {
               height: 345,
               zIndex: 40,
               display: 'grid',
-              gridTemplateRows: '70px 100px 37px 80px',
+              gridTemplateRows: '70px 137px 80px',
               alignItems: 'center',
               color: '#eaf6ff',
               fontFamily: FONT,
@@ -218,7 +217,6 @@ export default function MlbbProfileHeader({ userId, zoneId, profile }: Props) {
           >
             {/* Username row */}
             <div
-              data-profile-username
               style={{
                 marginLeft: 96,
                 width: 850,
@@ -240,7 +238,6 @@ export default function MlbbProfileHeader({ userId, zoneId, profile }: Props) {
 
             {/* Read-only identity row. Editing happens in the separate profile lookup card above the banner. */}
             <div
-              data-profile-id-stack
               style={{
                 marginLeft: 24,
                 width: 'max-content',
@@ -254,7 +251,6 @@ export default function MlbbProfileHeader({ userId, zoneId, profile }: Props) {
               }}
             >
               <div
-                data-profile-id
                 style={{
                   display: 'block',
                   width: '100%',
@@ -270,7 +266,6 @@ export default function MlbbProfileHeader({ userId, zoneId, profile }: Props) {
               </div>
               {profile && (
                 <span
-                  data-collector-title
                   style={{
                     display: 'block',
                     width: '100%',
@@ -288,12 +283,8 @@ export default function MlbbProfileHeader({ userId, zoneId, profile }: Props) {
               )}
             </div>
 
-            {/* Reserved spacer keeps the level row in its existing vertical position. */}
-            <div aria-hidden="true" style={{ height: 30 }} />
-
             {/* Level icon and number are one row in the same parent group. */}
             <div
-              data-level-group
               style={{
                 marginLeft: 24,
                 width: 760,
@@ -308,7 +299,6 @@ export default function MlbbProfileHeader({ userId, zoneId, profile }: Props) {
               }}
             >
               <img
-                data-level-icon
                 src={`${T}/level-icon-crop.svg`}
                 alt=""
                 style={{
@@ -320,7 +310,6 @@ export default function MlbbProfileHeader({ userId, zoneId, profile }: Props) {
                 }}
               />
               <span
-                data-level-number
                 style={{
                   display: 'block',
                   flex: '0 0 auto',
