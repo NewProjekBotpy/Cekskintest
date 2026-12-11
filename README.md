@@ -84,10 +84,10 @@ Dokumentasi API pada 9 Desember 2026 mencantumkan 133 hero. Data teks bersumber 
 
 OCR memakai Tesseract.js di browser. Pencocokan hanya memeriksa nama hero dan nama skin yang berada pada baris yang sama atau berdekatan; harga, diskon, dan teks lain tidak menjadi kriteria. Hasilnya masuk daftar kandidat dalam keadaan belum dipilih.
 
-Layout XML asli disimpan di`docs/design/poster/POSTER_SPEK_MLBB_V5_LUXURY_AMAN.xml`.`frontend/src/features/poster/layouts/legacy-xml-layout.json` berisi kanvas 1080×1920, 50 slot kulit (5 besar + 45 kecil), dan area gambar profil. Slot kosong tetap kosong. Preview dan ekspor PNG memakai `background.png`, artwork, lalu `ornamen.png` sebagai lapisan teratas. Judul, harga, kontak, dan catatan opsional dirender pada area informasi poster.
+Layout XML asli disimpan di `docs/design/poster/POSTER_SPEK_MLBB_V5_LUXURY_AMAN.xml`. `frontend/src/features/poster/layouts/legacy-xml-layout.json` berisi kanvas 1080×1920, 50 slot kulit (5 besar + 45 kecil), dan area gambar profil. Slot kosong tetap kosong. Preview dan ekspor PNG memakai `background.png`, artwork, lalu `ornamen.png` sebagai lapisan teratas. Judul, harga, kontak, dan catatan opsional dirender pada area informasi poster.
 
--`frontend/public/assets/poster/background.png`: latar 9:16.
--`frontend/public/assets/poster/ornamen.png`: overlay ornamen transparan 1080×1920.
+- `frontend/public/assets/poster/background.png`: latar 9:16.
+- `frontend/public/assets/poster/ornamen.png`: overlay ornamen transparan 1080×1920.
 
 Ekspor artwork eksternal bergantung pada izin CORS host gambar. Jika artwork tidak dapat dimuat atau CORS ditolak, ekspor tetap menghasilkan poster dengan placeholder untuk gambar tersebut.
 
@@ -100,11 +100,11 @@ Pemeriksaan statis terakhir: 99 file TypeScript/TSX berhasil ditranspilasi tanpa
 Draf poster dapat dipulihkan pada tab browser yang sama setelah halaman dimuat ulang. Screenshot yang diunggah tidak disimpan dalam draf; skin terpilih dan metadata poster disimpan di `sessionStorage`. Data tetap lokal pada sesi tab dan tidak dikirim ke server aplikasi.
 
 ### Poster template source
-The poster frame geometry is sourced from the user-provided `NXE_MLBB_Poster_HTML_CSS.zip` (1080×1920). Its 50 slot positions and per-slot image crop transforms are stored in`frontend/src/features/poster/layouts/html-template-layout.json`. The supplied `ORNAMEN.png` and `BACKGROUND.png` are used as the top ornament layer and background layer.
+The poster frame geometry is sourced from the user-provided `NXE_MLBB_Poster_HTML_CSS.zip` (1080×1920). Its 50 slot positions and per-slot image crop transforms are stored in `frontend/src/features/poster/layouts/html-template-layout.json`. The supplied `ORNAMEN.png` and `BACKGROUND.png` are used as the top ornament layer and background layer.
 
 ## Sinkronisasi poster
 
-Preview dan ekspor PNG menggunakan`frontend/src/features/poster/layouts/html-template-layout.json`, hasil ekstraksi geometri dari HTML/CSS template pengguna. Layout XML lama tetap disertakan sebagai referensi, tetapi tidak digunakan oleh ekspor poster terbaru. Aset `/assets/poster/background.png` dan `/assets/poster/ornamen.png` dipakai bersama oleh preview dan ekspor.
+Preview dan ekspor PNG menggunakan `frontend/src/features/poster/layouts/html-template-layout.json`, hasil ekstraksi geometri dari HTML/CSS template pengguna. Layout XML lama tetap disertakan sebagai referensi, tetapi tidak digunakan oleh ekspor poster terbaru. Aset `/assets/poster/background.png` dan `/assets/poster/ornamen.png` dipakai bersama oleh preview dan ekspor.
 
 Ekspor PNG menggambar profil, crop gambar tiap slot berdasarkan parameter `dx`, `dy`, `width`, dan `height`, label hero/skin, lalu overlay ornamen. Build penuh dan pengujian browser masih harus dilakukan di lingkungan yang sudah memasang dependensi.
 
@@ -115,7 +115,7 @@ File unggahan `BACKGROUND.png` ternyata memiliki signature internal WebP meskipu
 
 ## Render poster (diperbarui)
 
-Preview dan ekspor PNG kini memakai satu mesin canvas:`frontend/src/features/poster/lib/poster-render.ts`. Crop gambar memakai *cover* dengan titik fokus otomatis (tepi, saturasi, alpha) sehingga karakter tetap berada di dalam kotak, tidak lagi memakai angka dx/dy/width/height template. Gambar dimuat dengan CORS; bila host menolak, dipakai proxy gambar (wsrv.nl) agar ekspor tidak kehilangan artwork. Footer poster (kontak, judul, harga) digambar dinamis di atas `ornamen-clean.png` (ornamen tanpa teks footer). Warna bingkai yang dipilih ikut mewarnai bingkai kartu pada hasil ekspor.
+Preview dan ekspor PNG kini memakai satu mesin canvas: frontend/src/features/poster/lib/poster-render.ts`. Crop gambar memakai *cover* dengan titik fokus otomatis (tepi, saturasi, alpha) sehingga karakter tetap berada di dalam kotak, tidak lagi memakai angka dx/dy/width/height template. Gambar dimuat dengan CORS; bila host menolak, dipakai proxy gambar (wsrv.nl) agar ekspor tidak kehilangan artwork. Footer poster (kontak, judul, harga) digambar dinamis di atas `ornamen-clean.png` (ornamen tanpa teks footer). Warna bingkai yang dipilih ikut mewarnai bingkai kartu pada hasil ekspor.
 
 
 ## Artwork tag skin
