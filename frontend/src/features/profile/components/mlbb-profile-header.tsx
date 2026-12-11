@@ -383,7 +383,7 @@ export default function MlbbProfileHeader({ userId, zoneId, profile }: Props) {
                   style={{
                     display: 'flex',
                     alignItems: 'center',
-                    gap: 10,
+                    gap: 4,
                     width: 'max-content',
                     flex: '0 0 auto',
                   }}
@@ -393,9 +393,9 @@ export default function MlbbProfileHeader({ userId, zoneId, profile }: Props) {
                     alt=""
                     style={{
                       display: 'block',
-                      flex: '0 0 84px',
-                      width: 84,
-                      height: 63,
+                      flex: '0 0 65px',
+                      width: 65,
+                      height: 49,
                       objectFit: 'contain',
                     }}
                   />
@@ -405,7 +405,7 @@ export default function MlbbProfileHeader({ userId, zoneId, profile }: Props) {
                       flex: '0 0 auto',
                       color: '#b6dff5',
                       fontFamily: FONT,
-                      fontSize: 40,
+                      fontSize: 35,
                       fontWeight: 400,
                       lineHeight: 1,
                       whiteSpace: 'nowrap',
