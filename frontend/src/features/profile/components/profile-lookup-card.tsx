@@ -55,7 +55,7 @@ export default function ProfileLookupCard({
             aria-label="Game ID MLBB"
             data-testid="input-game-id"
             className={fieldClassName}
-            style={{ height: 15, minHeight: 15, boxSizing: 'border-box', paddingBlock: 0, lineHeight: '15px', fontFamily: "'AscenderSansW01-Regular', 'Ascender Sans W01', Arial, sans-serif" }}
+            style={{ height: 15, minHeight: 15, boxSizing: 'border-box', paddingBlock: 0, paddingTop: 1, lineHeight: '15px', fontFamily: "'AscenderSansW01-Regular', 'Ascender Sans W01', Arial, sans-serif" }}
         />
 
         <input
@@ -71,7 +71,7 @@ export default function ProfileLookupCard({
             aria-label="Server ID MLBB"
             data-testid="input-zone-id"
             className={fieldClassName}
-            style={{ height: 15, minHeight: 15, boxSizing: 'border-box', paddingBlock: 0, lineHeight: '15px', fontFamily: "'AscenderSansW01-Regular', 'Ascender Sans W01', Arial, sans-serif" }}
+            style={{ height: 15, minHeight: 15, boxSizing: 'border-box', paddingBlock: 0, paddingTop: 1, lineHeight: '15px', fontFamily: "'AscenderSansW01-Regular', 'Ascender Sans W01', Arial, sans-serif" }}
         />
 
         <button
@@ -81,7 +81,7 @@ export default function ProfileLookupCard({
             className="inline-flex h-[15px] min-h-[15px] w-full min-w-0 box-border items-center justify-center whitespace-nowrap rounded-[5px] border border-[#8bb6d8]/90 bg-gradient-to-b from-[#a4eaff] to-[#42aee8] px-1 py-0 text-[5px] font-extrabold leading-none text-[#062747] shadow-[0_1px_0_rgba(5,26,51,.4)] transition-[filter,transform] duration-150 ease-out hover:brightness-110 active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-55"
             style={{ height: 15, minHeight: 15, boxSizing: 'border-box', lineHeight: 1, fontSize: '5px', paddingBlock: 0, fontFamily: "'AscenderSansW01-Regular', 'Ascender Sans W01', Arial, sans-serif" }}
           >
-            {loading ? 'Memuat…' : 'Muat Profil'}
+            <span className="relative top-[1px]">{loading ? 'Memuat…' : 'Muat Profil'}</span>
         </button>
       </form>
 
