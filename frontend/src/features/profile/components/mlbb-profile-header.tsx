@@ -446,7 +446,7 @@ export default function MlbbProfileHeader({ userId, zoneId, profile }: Props) {
                         whiteSpace: 'nowrap',
                       }}
                     >
-                      Level kolektor {collectorInfo.title}
+                      {collectorInfo.title}
                     </span>
                   </div>
                 )}
