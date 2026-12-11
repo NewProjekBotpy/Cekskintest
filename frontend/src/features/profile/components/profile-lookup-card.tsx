@@ -11,7 +11,7 @@ type Props = {
 };
 
 const fieldClassName =
-  'h-[15px] min-h-[15px] w-full min-w-0 box-border rounded-[5px] border border-[#8bb6d8]/80 bg-[#082342] px-[2px] py-0 text-[8px] font-semibold leading-[15px] tracking-normal text-[#eaf6ff] shadow-[inset_0_1px_2px_rgba(0,0,0,.28)] outline-none transition placeholder:font-medium placeholder:text-[#b6dff5]/75 focus:border-[#d9efff] focus:ring-1 focus:ring-[#8bb6d8]/25';
+  'h-[15px] min-h-[15px] w-full min-w-0 box-border rounded-[3px] border border-[#8bb6d8]/80 bg-[#082342] px-[2px] py-0 text-[8px] font-semibold leading-[15px] tracking-normal text-[#eaf6ff] shadow-[inset_0_1px_2px_rgba(0,0,0,.28)] outline-none transition placeholder:font-medium placeholder:text-[#b6dff5]/75 focus:border-[#d9efff] focus:ring-1 focus:ring-[#8bb6d8]/25';
 
 export default function ProfileLookupCard({
   userId,
@@ -36,7 +36,7 @@ export default function ProfileLookupCard({
     <section
       aria-label="Form Game ID dan Server ID Mobile Legends"
       data-testid="profile-lookup-card"
-      className="absolute right-0 top-[2.1%] z-10 w-[155px] min-w-[155px] max-w-[155px] h-[47.5px] -translate-y-1/2 rounded-[3px] border border-[#5c91c3]/80 bg-gradient-to-br from-[#1b477d] via-[#163b6a] to-[#0d2b52] p-[2px] shadow-[0_4px_14px_rgba(56,130,230,.14)]"
+      className="absolute right-0 top-[2.1%] z-10 w-[155px] min-w-[155px] max-w-[155px] h-[47.5px] -translate-y-1/2 rounded-[5px] border border-[#5c91c3]/80 bg-gradient-to-br from-[#1b477d] via-[#163b6a] to-[#0d2b52] p-[2px] shadow-[0_4px_14px_rgba(56,130,230,.14)]"
     >
       <form
         onSubmit={submit}
@@ -78,7 +78,7 @@ export default function ProfileLookupCard({
             type="submit"
             disabled={!canRead}
             data-testid="button-read-profile"
-            className="inline-flex h-[15px] min-h-[15px] w-full min-w-0 box-border items-center justify-center whitespace-nowrap rounded-[5px] border border-[#8bb6d8]/90 bg-gradient-to-b from-[#a4eaff] to-[#42aee8] px-1 py-0 text-[5px] font-extrabold leading-none text-[#062747] shadow-[0_1px_0_rgba(5,26,51,.4)] transition-[filter,transform] duration-150 ease-out hover:brightness-110 active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-55"
+            className="inline-flex h-[15px] min-h-[15px] w-full min-w-0 box-border items-center justify-center whitespace-nowrap rounded-[3px] border border-[#8bb6d8]/90 bg-gradient-to-b from-[#a4eaff] to-[#42aee8] px-1 py-0 text-[5px] font-extrabold leading-none text-[#062747] shadow-[0_1px_0_rgba(5,26,51,.4)] transition-[filter,transform] duration-150 ease-out hover:brightness-110 active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-55"
             style={{ height: 15, minHeight: 15, boxSizing: 'border-box', lineHeight: 1, fontSize: '5px', paddingBlock: 0, fontFamily: "'AscenderSansW01-Regular', 'Ascender Sans W01', Arial, sans-serif" }}
           >
             <span className="relative top-[1px]">{loading ? 'Memuat…' : 'Muat Profil'}</span>
