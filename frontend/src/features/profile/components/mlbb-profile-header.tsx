@@ -7,6 +7,41 @@ type Props = {
   profile: MlbbStalkResponse | null;
 };
 
+type RankInfo = NonNullable<NonNullable<MlbbStalkResponse['profil']>['rankSekarang']>;
+
+const RANK_LOGOS = [
+  { keys: ['mythical immortal', 'mythic immortal'], file: 'Mythical Immortal.png', label: 'Mythical Immortal' },
+  { keys: ['mythical glory', 'mythic glory'], file: 'Mythical Glory.png', label: 'Mythical Glory' },
+  { keys: ['mythical honor', 'mythic honor'], file: 'Mythical Honor.png', label: 'Mythical Honor' },
+  { keys: ['grandmaster', 'grand master'], file: 'Grandmaster.png', label: 'Grandmaster' },
+  { keys: ['warrior'], file: 'Warrior.png', label: 'Warrior' },
+  { keys: ['elite'], file: 'Elite.png', label: 'Elite' },
+  { keys: ['master'], file: 'Master.png', label: 'Master' },
+  { keys: ['epic'], file: 'Epic.png', label: 'Epic' },
+  { keys: ['legend'], file: 'Legend.png', label: 'Legend' },
+  { keys: ['mythic'], file: 'Mythic.png', label: 'Mythic' },
+] as const;
+
+function resolveRankLogo(rank?: RankInfo): { src: string; label: string } {
+  if (!rank) return { src: `${T}/rank-logo.png`, label: 'Rank belum tersedia' };
+
+  const rankText = [rank.name, rank.display, rank.division ?? '']
+    .filter(Boolean)
+    .join(' ')
+    .normalize('NFKD')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, ' ')
+    .trim();
+
+  const match = RANK_LOGOS.find(({ keys }) => keys.some((key) => rankText.includes(key)));
+  if (!match) return { src: `${T}/rank-logo.png`, label: rank.display || rank.name || 'Rank tidak dikenali' };
+
+  return {
+    src: `/assets/LOGO%20RANK/${encodeURIComponent(match.file)}`,
+    label: match.label,
+  };
+}
+
 /*
  * Kartu profil 16:9 (kanvas 1920x1080).
  * Posisi diambil dari XML Alight Motion:
@@ -76,7 +111,7 @@ const skinArtMask: CSSProperties = {
   maskRepeat: 'no-repeat',
 };
 
-function RankGroup({ lx, stars }: { lx: number; stars: string }) {
+function RankGroup({ lx, stars, logoSrc, rankLabel }: { lx: number; stars: string; logoSrc: string; rankLabel: string }) {
   return (
     <div style={group(lx, 540, 1)}>
       <div style={shape(120.973022, 628.196533, 200, 200, 0.72289, { borderRadius: '50%' })}>
@@ -84,7 +119,7 @@ function RankGroup({ lx, stars }: { lx: number; stars: string }) {
       </div>
       <div style={text(350.776123, 632.001221, 512, 0.772828, { color: '#f8dba2', WebkitTextStroke: '1.5px #f8dfac' })}>{stars}</div>
       <div style={shape(171.689453, 496.550171, 1080, 1080, 0.235185)}>
-        <img src={`${T}/rank-logo.png`} alt="" style={img} />
+        <img src={logoSrc} alt={rankLabel} style={img} />
       </div>
     </div>
   );
@@ -102,6 +137,8 @@ export default function MlbbProfileHeader({ userId, zoneId, profile }: Props) {
     : showDemo ? '110' : '—';
   const starsNow = p ? (p.rankSekarang?.stars == null ? '—' : String(p.rankSekarang.stars)) : showDemo ? '520' : '—';
   const starsTop = p ? (p.rankTertinggi?.stars == null ? '—' : String(p.rankTertinggi.stars)) : showDemo ? '520' : '—';
+  const currentRankLogo = resolveRankLogo(p?.rankSekarang);
+  const highestRankLogo = resolveRankLogo(p?.rankTertinggi);
   const matches = career
     ? (career.totalMatch == null ? '—' : career.totalMatch.toLocaleString('id-ID'))
     : showDemo ? '423' : '—';
@@ -327,8 +364,8 @@ export default function MlbbProfileHeader({ userId, zoneId, profile }: Props) {
           </div>
 
           {/* RANK SKARANG & RANK TERTINGGI — embedScene 20004594 / 20004605 */}
-          <RankGroup lx={960} stars={starsNow} />
-          <RankGroup lx={1427.192017} stars={starsTop} />
+          <RankGroup lx={960} stars={starsNow} logoSrc={currentRankLogo.src} rankLabel={currentRankLogo.label} />
+          <RankGroup lx={1427.192017} stars={starsTop} logoSrc={highestRankLogo.src} rankLabel={highestRankLogo.label} />
 
           {/* STATISTIK — embedScene 20004624 */}
           <div style={group(523.481445, 800.8, 0.573147)}>
