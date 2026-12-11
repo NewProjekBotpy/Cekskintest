@@ -287,7 +287,7 @@ export default function MlbbProfileHeader({ userId, zoneId, profile }: Props) {
             style={{
               position: 'absolute',
               left: 114,
-              top: 197,
+              top: 267,
               width: 900,
               height: 80,
               zIndex: 40,
