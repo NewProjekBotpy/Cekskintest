@@ -13,7 +13,7 @@
 - [x] Hasil skin yang dikenali ditampilkan sebagai daftar teks per kelompok tag (tanpa kartu gambar); artwork hanya dipakai pada tahap poster.
 - [ ] Verifikasi respons API langsung dan lakukan build/typecheck penuh (lingkungan kerja ini tidak memiliki akses jaringan/npm).
 - [x] Membaca struktur XML poster: kanvas 1080×1920, area foto profil, dan 50 posisi slot skin diekstrak ke `frontend/src/features/poster/layouts/legacy-xml-layout.json`.
-- [x] Menyertakan XML sumber di root proyek sebagai referensi tata letak.
+- [x] Menyertakan XML sumber di `docs/design/poster/` sebagai referensi tata letak.
 - [ ] Rendering poster final dan ekspor PNG; aset media lokal yang dirujuk XML belum tersedia di arsip sehingga tampilan dekorasi belum dapat direkonstruksi persis.
 
 

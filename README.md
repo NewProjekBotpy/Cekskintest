@@ -115,7 +115,7 @@ File unggahan `BACKGROUND.png` ternyata memiliki signature internal WebP meskipu
 
 ## Render poster (diperbarui)
 
-Preview dan ekspor PNG kini memakai satu mesin canvas: frontend/src/features/poster/lib/poster-render.ts`. Crop gambar memakai *cover* dengan titik fokus otomatis (tepi, saturasi, alpha) sehingga karakter tetap berada di dalam kotak, tidak lagi memakai angka dx/dy/width/height template. Gambar dimuat dengan CORS; bila host menolak, dipakai proxy gambar (wsrv.nl) agar ekspor tidak kehilangan artwork. Footer poster (kontak, judul, harga) digambar dinamis di atas `ornamen-clean.png` (ornamen tanpa teks footer). Warna bingkai yang dipilih ikut mewarnai bingkai kartu pada hasil ekspor.
+Preview dan ekspor PNG kini memakai satu mesin canvas: `frontend/src/features/poster/lib/poster-render.ts`. Crop gambar memakai *cover* dengan titik fokus otomatis (tepi, saturasi, alpha) sehingga karakter tetap berada di dalam kotak, tidak lagi memakai angka dx/dy/width/height template. Gambar dimuat dengan CORS; bila host menolak, dipakai proxy gambar (wsrv.nl) agar ekspor tidak kehilangan artwork. Footer poster (kontak, judul, harga) digambar dinamis di atas `ornamen-clean.png` (ornamen tanpa teks footer). Warna bingkai yang dipilih ikut mewarnai bingkai kartu pada hasil ekspor.
 
 
 ## Artwork tag skin
