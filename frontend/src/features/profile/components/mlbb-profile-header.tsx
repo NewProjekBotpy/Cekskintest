@@ -83,7 +83,7 @@ function resolveCollectorInfo(collector?: CollectorInfo): { src: string; title: 
 
   return {
     src: `/assets/LOGO%20KOLEKSI/${encodeURIComponent(match.file)}`,
-    title: suffix ? `${match.label} ${suffix}` : match.label,
+    title: suffix ? `${match.label.replace(/^Kolektor\\s+/, '')} ${suffix}` : match.label.replace(/^Kolektor\\s+/, ''),
   };
 }
 
@@ -446,7 +446,7 @@ export default function MlbbProfileHeader({ userId, zoneId, profile }: Props) {
                         whiteSpace: 'nowrap',
                       }}
                     >
-                      ({collectorInfo.title})
+                      Level kolektor {collectorInfo.title}
                     </span>
                   </div>
                 )}
