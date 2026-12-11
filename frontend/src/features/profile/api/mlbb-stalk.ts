@@ -31,6 +31,8 @@ export type MlbbStalkResponse = {
   daftarHero: unknown[];
 };
 
+let profileRequestSequence = 0;
+
 export async function fetchMlbbProfile(userId: string, zoneId: string, signal?: AbortSignal): Promise<MlbbStalkResponse> {
   const id = userId.trim();
   const zone = zoneId.trim();
@@ -43,6 +45,10 @@ export async function fetchMlbbProfile(userId: string, zoneId: string, signal?: 
   const url = new URL('/api/mlbb-profile', window.location.origin);
   url.searchParams.set('userId', id);
   url.searchParams.set('zoneId', zone);
+  // Pastikan setiap lookup memakai URL unik agar cache perantara tidak
+  // mengembalikan profil dari permintaan ID/server sebelumnya.
+  profileRequestSequence += 1;
+  url.searchParams.set('_request', `${Date.now()}-${profileRequestSequence}`);
 
   const controller = new AbortController();
   const timeoutId = window.setTimeout(() => controller.abort(), 25000);
@@ -54,7 +60,11 @@ export async function fetchMlbbProfile(userId: string, zoneId: string, signal?: 
   try {
     response = await fetch(url.toString(), {
       method: 'GET',
-      headers: { accept: 'application/json' },
+      headers: {
+        accept: 'application/json',
+        'cache-control': 'no-cache, no-store, max-age=0',
+        pragma: 'no-cache',
+      },
       signal: controller.signal,
       cache: 'no-store',
     });
