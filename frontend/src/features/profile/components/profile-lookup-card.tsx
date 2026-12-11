@@ -11,7 +11,7 @@ type Props = {
 };
 
 const fieldClassName =
-  'h-[18px] min-h-[18px] w-full min-w-0 box-border rounded-[5px] border border-[#8bb6d8]/80 bg-[#082342] px-[2px] py-0 text-[15px] font-semibold leading-none tracking-normal text-[#eaf6ff] shadow-[inset_0_1px_2px_rgba(0,0,0,.28)] outline-none transition placeholder:font-medium placeholder:text-[#b6dff5]/75 focus:border-[#d9efff] focus:ring-1 focus:ring-[#8bb6d8]/25';
+  'h-[18px] min-h-[18px] w-full min-w-0 box-border rounded-[5px] border border-[#8bb6d8]/80 bg-[#082342] px-[2px] py-0 text-[5px] font-semibold leading-none tracking-normal text-[#eaf6ff] shadow-[inset_0_1px_2px_rgba(0,0,0,.28)] outline-none transition placeholder:font-medium placeholder:text-[#b6dff5]/75 focus:border-[#d9efff] focus:ring-1 focus:ring-[#8bb6d8]/25';
 
 export default function ProfileLookupCard({
   userId,
