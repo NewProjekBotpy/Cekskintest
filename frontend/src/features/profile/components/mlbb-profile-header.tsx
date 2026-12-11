@@ -83,7 +83,7 @@ function resolveCollectorInfo(collector?: CollectorInfo): { src: string; title: 
 
   return {
     src: `/assets/LOGO%20KOLEKSI/${encodeURIComponent(match.file)}`,
-    title: suffix ? `${match.label.replace(/^Kolektor\s+/, '')} ${suffix}` : match.label.replace(/^Kolektor\\s+/, ''),
+    title: suffix ? `${match.label.replace(/^Kolektor\s+/, '')} ${suffix}` : match.label.replace(/^Kolektor\s+/, ''),
   };
 }
 
@@ -225,6 +225,19 @@ export default function MlbbProfileHeader({ userId, zoneId, profile }: Props) {
         const k = textWidth > circleWidth * 0.78 ? (circleWidth * 0.78) / textWidth : 1;
         el.style.transform = `translate(-50%,-50%) scale(${base * k})`;
       });
+
+      // Nama dan ID/server mempertahankan ukuran dasar, lalu diperkecil hanya bila melewati lebar wadah.
+      root.querySelectorAll<HTMLElement>('[data-profile-fit]').forEach((el) => {
+        el.style.transform = 'none';
+        const range = document.createRange();
+        range.selectNodeContents(el);
+        const naturalWidth = range.getBoundingClientRect().width;
+        const availableWidth = el.dataset.profileFit === 'nickname'
+          ? (el.parentElement?.clientWidth || 900)
+          : 900;
+        const factor = naturalWidth > availableWidth ? availableWidth / naturalWidth : 1;
+        el.style.transform = `scale(${factor})`;
+      });
     };
     fit();
     void document.fonts?.ready.then(fit);
@@ -332,7 +345,9 @@ export default function MlbbProfileHeader({ userId, zoneId, profile }: Props) {
                   lineHeight: 1,
                   whiteSpace: 'nowrap',
                   textOverflow: 'ellipsis',
+                  transformOrigin: 'center center',
                 }}
+                data-profile-fit="nickname"
               >
                 {nickname}
               </div>
@@ -356,7 +371,10 @@ export default function MlbbProfileHeader({ userId, zoneId, profile }: Props) {
                     fontWeight: 400,
                     lineHeight: 1,
                     whiteSpace: 'nowrap',
+                    transformOrigin: 'left center',
+                    maxWidth: 900,
                   }}
+                  data-profile-fit="id-server"
                 >
                   ID: {gameId} ({displayZoneId})
                 </div>
