@@ -147,7 +147,7 @@ export default function MlbbProfileHeader({ userId, zoneId, profile }: Props) {
 
   return (
     <section
-      className="relative mt-6 w-full overflow-hidden rounded-[14px] border border-[#5c91c3]/75 shadow-[0_0_34px_rgba(56,130,230,.22)]"
+      className="relative z-20 mt-0 w-full overflow-hidden rounded-[14px] border border-[#5c91c3]/75 shadow-[0_0_34px_rgba(56,130,230,.22)]"
       data-testid="mlbb-profile-header"
       aria-label="Pratinjau profil Mobile Legends"
     >

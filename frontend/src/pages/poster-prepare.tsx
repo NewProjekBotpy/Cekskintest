@@ -512,29 +512,31 @@ export default function PreparePage() {
         <section className="profile-page-section" aria-labelledby="sec-profil">
           <p className="mono-font text-[11px] font-medium tracking-[.14em] text-[#26d45f]">01 / PROFIL AKUN</p>
           <h1 id="sec-profil" className="display-font mt-3 text-3xl font-extrabold leading-none tracking-[-.05em] md:text-5xl">Persiapan poster</h1>
-          <ProfileLookupCard
-            userId={profileUserId}
-            zoneId={profileZoneId}
-            onUserIdChange={(value) => {
-              setProfileUserId(value);
-              setProfileError('');
-              setMlbbProfile(null);
-            }}
-            onZoneIdChange={(value) => {
-              setProfileZoneId(value);
-              setProfileError('');
-              setMlbbProfile(null);
-            }}
-            onRead={readProfile}
-            loading={profileLoading}
-            error={profileError}
-            profile={mlbbProfile}
-          />
-          <MlbbProfileHeader
-            userId={profileUserId}
-            zoneId={profileZoneId}
-            profile={mlbbProfile}
-          />
+          <div className="relative mt-[76px] w-full">
+            <ProfileLookupCard
+              userId={profileUserId}
+              zoneId={profileZoneId}
+              onUserIdChange={(value) => {
+                setProfileUserId(value);
+                setProfileError('');
+                setMlbbProfile(null);
+              }}
+              onZoneIdChange={(value) => {
+                setProfileZoneId(value);
+                setProfileError('');
+                setMlbbProfile(null);
+              }}
+              onRead={readProfile}
+              loading={profileLoading}
+              error={profileError}
+              profile={mlbbProfile}
+            />
+            <MlbbProfileHeader
+              userId={profileUserId}
+              zoneId={profileZoneId}
+              profile={mlbbProfile}
+            />
+          </div>
           <ProfileCard profile={mlbbProfile} skinCount={selectedSkins.length} />
           <p className="mt-3 text-[11px] leading-5 text-[#8c8c8c]">{catalogStatus === 'loading' ? 'Memuat katalog skin…' : catalogStatus === 'live' ? `Katalog MLBBDex aktif: ${catalog.length.toLocaleString('id-ID')} skin.` : 'API katalog tidak terjangkau; memakai katalog contoh sementara.'} Artwork dan data katalog dimuat dari <a href="https://mlbbdex.com/id/api-doc" target="_blank" rel="noreferrer" className="text-[#26d45f] underline">API MLBB Dex</a>. Data teks bersumber dari Mobile Legends Wiki (CC BY-SA); artwork dan nama skin tetap milik Moonton/pemegang hak terkait.</p>
           <p className="mt-3 flex items-start gap-2 text-[11px] leading-5 text-[#8c8c8c]">
