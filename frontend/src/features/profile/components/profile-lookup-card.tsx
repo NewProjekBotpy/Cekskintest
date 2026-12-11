@@ -30,7 +30,7 @@ export default function ProfileLookupCard({
     <section
       aria-label="Form Game ID dan Server ID Mobile Legends"
       data-testid="profile-lookup-card"
-      className="absolute right-0 top-[-76px] z-10 w-[clamp(250px,60%,570px)] max-w-full rounded-t-[20px] border border-b-0 border-[#5c91c3]/90 bg-gradient-to-br from-[#234f8f] via-[#1b427b] to-[#123263] px-2.5 pb-3 pt-2.5 shadow-[0_8px_22px_rgba(15,72,145,.32)]"
+      className="relative z-10 col-start-1 row-start-1 -mt-[76px] w-[clamp(250px,60%,570px)] max-w-full justify-self-end self-start rounded-t-[20px] border border-b-0 border-[#78caff]/75 bg-gradient-to-br from-[#1b477d] via-[#163b6a] to-[#0d2b52] px-2.5 pb-3 pt-2.5 shadow-[0_8px_24px_rgba(21,105,177,.3)]"
     >
       <form
         onSubmit={submit}
@@ -48,7 +48,8 @@ export default function ProfileLookupCard({
             placeholder="masukan id"
             aria-label="Game ID MLBB"
             data-testid="input-game-id"
-            className="h-10 w-full min-w-0 rounded-[7px] border border-[#ffe17a] bg-[#f2d15b] px-2 text-[clamp(9px,1.15vw,13px)] font-semibold text-[#283344] shadow-inner outline-none transition placeholder:font-medium placeholder:text-[#77715f] focus:border-white focus:ring-2 focus:ring-[#9bdcff]/65 sm:px-3"
+            className="h-10 w-full min-w-0 rounded-[7px] border border-[#8bd4ff]/75 bg-[#071f3c]/90 px-2 text-[clamp(9px,1.15vw,13px)] font-semibold text-[#eaf6ff] shadow-[inset_0_1px_5px_rgba(0,0,0,.35)] outline-none transition placeholder:font-medium placeholder:text-[#b6dff5]/75 focus:border-[#ffffff] focus:ring-2 focus:ring-[#54c5ff]/55 sm:px-3"
+            style={{ fontFamily: "'AscenderSansW01-Regular', 'Ascender Sans W01', Arial, sans-serif", letterSpacing: '.015em' }}
           />
         </label>
 
@@ -64,7 +65,8 @@ export default function ProfileLookupCard({
             placeholder="server"
             aria-label="Server ID MLBB"
             data-testid="input-zone-id"
-            className="h-10 w-full min-w-0 rounded-[7px] border border-[#ffe17a] bg-[#f2d15b] px-2 text-[clamp(9px,1.15vw,13px)] font-semibold text-[#283344] shadow-inner outline-none transition placeholder:font-medium placeholder:text-[#77715f] focus:border-white focus:ring-2 focus:ring-[#9bdcff]/65 sm:px-3"
+            className="h-10 w-full min-w-0 rounded-[7px] border border-[#8bd4ff]/75 bg-[#071f3c]/90 px-2 text-[clamp(9px,1.15vw,13px)] font-semibold text-[#eaf6ff] shadow-[inset_0_1px_5px_rgba(0,0,0,.35)] outline-none transition placeholder:font-medium placeholder:text-[#b6dff5]/75 focus:border-[#ffffff] focus:ring-2 focus:ring-[#54c5ff]/55 sm:px-3"
+            style={{ fontFamily: "'AscenderSansW01-Regular', 'Ascender Sans W01', Arial, sans-serif", letterSpacing: '.015em' }}
           />
         </label>
 
@@ -72,7 +74,8 @@ export default function ProfileLookupCard({
           type="submit"
           disabled={!canRead}
           data-testid="button-read-profile"
-          className="inline-flex h-9 w-full min-w-0 items-center justify-center rounded-[6px] border border-[#9bdcff]/80 bg-gradient-to-b from-[#a4e5ff] to-[#48b8ea] px-1.5 text-[clamp(8px,1vw,11px)] font-extrabold text-[#09223b] shadow-[0_2px_0_rgba(5,26,51,.55)] transition hover:brightness-105 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-55"
+          className="inline-flex h-9 w-full min-w-0 items-center justify-center rounded-[6px] border border-[#b8edff]/90 bg-gradient-to-b from-[#a4eaff] to-[#42aee8] px-1.5 text-[clamp(8px,1vw,11px)] font-extrabold text-[#062747] shadow-[0_2px_0_rgba(5,26,51,.55)] transition hover:brightness-110 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-55"
+          style={{ fontFamily: "'AscenderSansW01-Regular', 'Ascender Sans W01', Arial, sans-serif" }}
         >
           {loading ? 'Memuat…' : 'Muat Profil'}
         </button>
