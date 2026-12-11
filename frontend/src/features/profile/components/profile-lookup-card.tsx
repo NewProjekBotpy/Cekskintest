@@ -30,11 +30,11 @@ export default function ProfileLookupCard({
     <section
       aria-label="Form Game ID dan Server ID Mobile Legends"
       data-testid="profile-lookup-card"
-      className="relative z-10 mb-[-12px] w-[clamp(280px,78%,570px)] max-w-full self-end rounded-t-[14px] border border-b-0 border-[#5c91c3]/75 bg-gradient-to-br from-[#1b477d] via-[#163b6a] to-[#0d2b52] px-2 pb-2 pt-1.5 shadow-[0_6px_16px_rgba(56,130,230,.18)]"
+      className="relative z-10 mb-[-12px] w-[clamp(250px,72%,500px)] max-w-full self-end rounded-t-[12px] border border-b-0 border-[#5c91c3]/75 bg-gradient-to-br from-[#1b477d] via-[#163b6a] to-[#0d2b52] px-1.5 pb-1.5 pt-1 shadow-[0_6px_16px_rgba(56,130,230,.18)]"
     >
       <form
         onSubmit={submit}
-        className="grid grid-cols-[minmax(0,1.18fr)_minmax(0,.78fr)_minmax(76px,.82fr)] items-center gap-1.5 sm:gap-2"
+        className="grid grid-cols-[minmax(0,1.08fr)_minmax(0,.72fr)_minmax(72px,.78fr)] items-center gap-1 sm:gap-1.5"
       >
         <label className="block min-w-0">
           <span className="sr-only">Game ID</span>
