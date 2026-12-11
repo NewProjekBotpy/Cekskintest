@@ -299,28 +299,6 @@ export default function MlbbProfileHeader({ userId, zoneId, profile }: Props) {
               pointerEvents: 'none',
             }}
           >
-            {/* Username row */}
-            <div
-              style={{
-                marginLeft: 24,
-                width: 900,
-                height: 70,
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                textAlign: 'center',
-                overflow: 'hidden',
-                fontFamily: FONT,
-                fontSize: 70,
-                fontWeight: 800,
-                lineHeight: 1,
-                whiteSpace: 'nowrap',
-                textOverflow: 'ellipsis',
-              }}
-            >
-              {nickname}
-            </div>
-
             {/* Identity, level, and collector share the same right alignment. */}
             <div
               style={{
@@ -335,6 +313,30 @@ export default function MlbbProfileHeader({ userId, zoneId, profile }: Props) {
                 fontFamily: FONT,
               }}
             >
+              {/* Nickname mengikuti lebar aktual ID/server dan dipusatkan terhadapnya. */}
+              <div
+                style={{
+                  position: 'absolute',
+                  left: 0,
+                  top: -70,
+                  width: '100%',
+                  height: 70,
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  textAlign: 'center',
+                  overflow: 'hidden',
+                  fontFamily: FONT,
+                  fontSize: 70,
+                  fontWeight: 800,
+                  lineHeight: 1,
+                  whiteSpace: 'nowrap',
+                  textOverflow: 'ellipsis',
+                }}
+              >
+                {nickname}
+              </div>
+
               {/* Keep the ID/server text at its previous vertical position. */}
               <div
                 style={{
