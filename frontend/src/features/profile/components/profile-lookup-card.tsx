@@ -11,7 +11,7 @@ type Props = {
 };
 
 const fieldClassName =
-  'h-[15px] min-h-[15px] w-full min-w-0 box-border rounded-[5px] border border-[#8bb6d8]/80 bg-[#082342] px-[2px] py-0 text-[8px] font-semibold leading-[15px] tracking-normal text-[#eaf6ff] shadow-[inset_0_1px_2px_rgba(0,0,0,.28)] outline-none transition placeholder:font-medium placeholder:text-[#b6dff5]/75 focus:border-[#d9efff] focus:ring-1 focus:ring-[#8bb6d8]/25';
+  'h-[10px] min-h-[10px] w-full min-w-0 box-border rounded-[5px] border border-[#8bb6d8]/80 bg-[#082342] px-[2px] py-0 text-[8px] font-semibold leading-[10px] tracking-normal text-[#eaf6ff] shadow-[inset_0_1px_2px_rgba(0,0,0,.28)] outline-none transition placeholder:font-medium placeholder:text-[#b6dff5]/75 focus:border-[#d9efff] focus:ring-1 focus:ring-[#8bb6d8]/25';
 
 export default function ProfileLookupCard({
   userId,
@@ -55,7 +55,7 @@ export default function ProfileLookupCard({
             aria-label="Game ID MLBB"
             data-testid="input-game-id"
             className={fieldClassName}
-            style={{ height: 15, minHeight: 15, boxSizing: 'border-box', paddingBlock: 0, lineHeight: '15px', fontFamily: "'AscenderSansW01-Regular', 'Ascender Sans W01', Arial, sans-serif" }}
+            style={{ height: 10, minHeight: 10, boxSizing: 'border-box', paddingBlock: 0, lineHeight: '10px', fontFamily: "'AscenderSansW01-Regular', 'Ascender Sans W01', Arial, sans-serif" }}
         />
 
         <input
@@ -71,7 +71,7 @@ export default function ProfileLookupCard({
             aria-label="Server ID MLBB"
             data-testid="input-zone-id"
             className={fieldClassName}
-            style={{ height: 15, minHeight: 15, boxSizing: 'border-box', paddingBlock: 0, lineHeight: '15px', fontFamily: "'AscenderSansW01-Regular', 'Ascender Sans W01', Arial, sans-serif" }}
+            style={{ height: 10, minHeight: 10, boxSizing: 'border-box', paddingBlock: 0, lineHeight: '10px', fontFamily: "'AscenderSansW01-Regular', 'Ascender Sans W01', Arial, sans-serif" }}
         />
 
         <button
