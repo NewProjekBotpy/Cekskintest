@@ -509,7 +509,7 @@ export default function PreparePage() {
         {/* ============ 1. PROFIL AKUN MLBB ============ */}
         <section className="profile-page-section" aria-labelledby="sec-profil">
           <p className="mono-font text-[11px] font-medium tracking-[.14em] text-[#26d45f]">01 / PROFIL AKUN</p>
-          <h1 id="sec-profil" className="display-font mt-3 text-3xl font-extrabold leading-none tracking-[-.05em] md:text-5xl">Persiapan poster</h1>
+          <h1 id="sec-profil" className="display-font mt-3 text-[20px] font-extrabold leading-none tracking-[-.05em]">Persiapan poster</h1>
           <div className="relative flex w-full flex-col items-stretch">
             <ProfileLookupCard
               userId={profileUserId}
