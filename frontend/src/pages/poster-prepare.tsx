@@ -512,7 +512,7 @@ export default function PreparePage() {
         <section className="profile-page-section" aria-labelledby="sec-profil">
           <p className="mono-font text-[11px] font-medium tracking-[.14em] text-[#26d45f]">01 / PROFIL AKUN</p>
           <h1 id="sec-profil" className="display-font mt-3 text-3xl font-extrabold leading-none tracking-[-.05em] md:text-5xl">Persiapan poster</h1>
-          <div className="relative mt-[76px] grid w-full grid-cols-1">
+          <div className="relative grid w-full grid-cols-1">
             <ProfileLookupCard
               userId={profileUserId}
               zoneId={profileZoneId}
