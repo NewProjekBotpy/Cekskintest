@@ -40,7 +40,7 @@ export default function ProfileLookupCard({
     >
       <form
         onSubmit={submit}
-        className="grid grid-cols-[minmax(0,1.12fr)_minmax(0,.72fr)_minmax(88px,.9fr)] items-start gap-[6px]"
+        className="grid grid-cols-[minmax(0,1.12fr)_minmax(0,.72fr)_minmax(88px,.9fr)] items-start gap-[2px]"
       >
         <input
             inputMode="numeric"
