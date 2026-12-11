@@ -73,10 +73,10 @@ function resolveCollectorInfo(collector?: CollectorInfo): { src: string; title: 
 
   if (!match) return null;
 
-  const suffixMatch = tierText.match(/(?:^|\\s)(iii|ii|i|[0-9]+)\\s*$/i);
+  const suffixMatch = tierText.match(/(?:^|\s)(iii|ii|i|[0-9]+)\s*$/i);
   const suffixValue = suffixMatch?.[1];
   const suffix = suffixValue
-    ? (/^\\d+$/.test(suffixValue)
+    ? (/^\d+$/.test(suffixValue)
       ? ({ '1': 'I', '2': 'II', '3': 'III' }[suffixValue] ?? suffixValue)
       : suffixValue.toUpperCase())
     : '';
