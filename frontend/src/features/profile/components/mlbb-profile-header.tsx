@@ -273,93 +273,115 @@ export default function MlbbProfileHeader({ userId, zoneId, profile }: Props) {
               {nickname}
             </div>
 
-            {/* Read-only identity row. Editing happens in the separate profile lookup card above the banner. */}
+            {/* Identity, level, and collector share the same right alignment. */}
             <div
               style={{
+                gridRow: '2 / span 2',
+                position: 'relative',
                 marginLeft: 24,
                 width: 'max-content',
                 maxWidth: 900,
-                display: 'flex',
-                flexDirection: 'column',
-                alignItems: 'stretch',
-                gap: 6,
-                overflow: 'visible',
-                pointerEvents: 'none',
-              }}
-            >
-              <div
-                style={{
-                  display: 'block',
-                  width: '100%',
-                  color: '#b6dff5',
-                  fontFamily: FONT,
-                  fontSize: 50,
-                  fontWeight: 400,
-                  lineHeight: 1,
-                  whiteSpace: 'nowrap',
-                }}
-              >
-                ID: {gameId} ({displayZoneId})
-              </div>
-              {profile && (
-                <span
-                  style={{
-                    display: 'block',
-                    width: '100%',
-                    color: '#b6dff5',
-                    fontFamily: FONT,
-                    fontSize: 38,
-                    fontWeight: 400,
-                    lineHeight: 1,
-                    textAlign: 'right',
-                    whiteSpace: 'nowrap',
-                  }}
-                >
-                  (Kolektor Ahli III)
-                </span>
-              )}
-            </div>
-
-            {/* Level icon and number are one row in the same parent group. */}
-            <div
-              style={{
-                marginLeft: 24,
-                width: 760,
-                height: 80,
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'flex-start',
-                gap: 10,
+                height: 217,
                 overflow: 'visible',
                 pointerEvents: 'none',
                 fontFamily: FONT,
               }}
             >
-              <img
-                src={`${T}/level-icon-crop.svg`}
-                alt=""
+              {/* Keep the ID/server text at its previous vertical position. */}
+              <div
                 style={{
-                  display: 'block',
-                  flex: '0 0 84px',
-                  width: 84,
-                  height: 63,
-                  objectFit: 'contain',
-                }}
-              />
-              <span
-                style={{
-                  display: 'block',
-                  flex: '0 0 auto',
-                  color: '#b6dff5',
-                  fontFamily: FONT,
-                  fontSize: 40,
-                  fontWeight: 400,
-                  lineHeight: 1,
-                  whiteSpace: 'nowrap',
+                  width: 'max-content',
+                  height: 94,
+                  marginTop: 21.5,
+                  display: 'flex',
+                  alignItems: 'flex-start',
                 }}
               >
-                {level}
-              </span>
+                <div
+                  style={{
+                    display: 'block',
+                    color: '#b6dff5',
+                    fontFamily: FONT,
+                    fontSize: 50,
+                    fontWeight: 400,
+                    lineHeight: 1,
+                    whiteSpace: 'nowrap',
+                  }}
+                >
+                  ID: {gameId} ({displayZoneId})
+                </div>
+              </div>
+
+              {/* Level stays on the left; collector is aligned to the ID/server text's right edge. */}
+              <div
+                style={{
+                  position: 'absolute',
+                  left: 0,
+                  bottom: 0,
+                  width: '100%',
+                  height: 80,
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  gap: 10,
+                  overflow: 'visible',
+                  pointerEvents: 'none',
+                  fontFamily: FONT,
+                }}
+              >
+                <div
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: 10,
+                    width: 'max-content',
+                    flex: '0 0 auto',
+                  }}
+                >
+                  <img
+                    src={`${T}/level-icon-crop.svg`}
+                    alt=""
+                    style={{
+                      display: 'block',
+                      flex: '0 0 84px',
+                      width: 84,
+                      height: 63,
+                      objectFit: 'contain',
+                    }}
+                  />
+                  <span
+                    style={{
+                      display: 'block',
+                      flex: '0 0 auto',
+                      color: '#b6dff5',
+                      fontFamily: FONT,
+                      fontSize: 40,
+                      fontWeight: 400,
+                      lineHeight: 1,
+                      whiteSpace: 'nowrap',
+                    }}
+                  >
+                    {level}
+                  </span>
+                </div>
+                {profile && (
+                  <span
+                    style={{
+                      display: 'block',
+                      flex: '0 0 auto',
+                      color: '#b6dff5',
+                      fontFamily: FONT,
+                      fontSize: 38,
+                      fontWeight: 400,
+                      lineHeight: 1,
+                      textAlign: 'right',
+                      whiteSpace: 'nowrap',
+                    }}
+                  >
+                    (Kolektor Ahli III)
+                  </span>
+                )}
+              </div>
             </div>
           </div>
 
