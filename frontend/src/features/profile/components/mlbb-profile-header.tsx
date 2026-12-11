@@ -458,7 +458,7 @@ export default function MlbbProfileHeader({ userId, zoneId, profile }: Props) {
                 width: 327.00024,
                 height: 327.00024,
                 objectFit: 'contain',
-                zIndex: 41,
+                zIndex: 1,
                 pointerEvents: 'none',
               }}
             />
