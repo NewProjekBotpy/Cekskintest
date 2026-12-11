@@ -1,3 +1,4 @@
+import type { FormEvent } from 'react';
 import type { MlbbStalkResponse } from '@/features/profile/api/mlbb-stalk';
 
 type Props = {
@@ -21,9 +22,9 @@ export default function ProfileLookupCard({
   error,
   profile,
 }: Props) {
-  const canRead = !loading && /^\\d+$/.test(userId.trim()) && /^\\d+$/.test(zoneId.trim());
+  const canRead = !loading && /^\d+$/.test(userId.trim()) && /^\d+$/.test(zoneId.trim());
 
-  const submit = (event: React.FormEvent<HTMLFormElement>) => {
+  const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (canRead) void onRead();
   };
@@ -55,7 +56,7 @@ export default function ProfileLookupCard({
             autoComplete="off"
             maxLength={20}
             value={userId}
-            onChange={(event) => onUserIdChange(event.target.value.replace(/\\D/g, '').slice(0, 20))}
+            onChange={(event) => onUserIdChange(event.target.value.replace(/\D/g, '').slice(0, 20))}
             placeholder="Masukkan ID"
             aria-label="Game ID MLBB"
             data-testid="input-game-id"
@@ -71,7 +72,7 @@ export default function ProfileLookupCard({
             autoComplete="off"
             maxLength={10}
             value={zoneId}
-            onChange={(event) => onZoneIdChange(event.target.value.replace(/\\D/g, '').slice(0, 10))}
+            onChange={(event) => onZoneIdChange(event.target.value.replace(/\D/g, '').slice(0, 10))}
             placeholder="Server ID"
             aria-label="Server ID MLBB"
             data-testid="input-zone-id"
