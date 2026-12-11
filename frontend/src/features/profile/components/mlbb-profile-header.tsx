@@ -83,7 +83,7 @@ function resolveCollectorInfo(collector?: CollectorInfo): { src: string; title: 
 
   return {
     src: `/assets/LOGO%20KOLEKSI/${encodeURIComponent(match.file)}`,
-    title: suffix ? `${match.label.replace(/^Kolektor\\s+/, '')} ${suffix}` : match.label.replace(/^Kolektor\\s+/, ''),
+    title: suffix ? `${match.label.replace(/^Kolektor\s+/, '')} ${suffix}` : match.label.replace(/^Kolektor\\s+/, ''),
   };
 }
 
@@ -282,102 +282,181 @@ export default function MlbbProfileHeader({ userId, zoneId, profile }: Props) {
             </div>
           </div>
 
-          {/* Level dan teks kolektor tetap memakai tata letak sebelumnya. */}
+          {/* Single profile-control group: change only this container's left/top to reposition all identity items together. */}
           <div
             style={{
               position: 'absolute',
-              left: 114,
-              top: 267,
-              width: 900,
-              height: 80,
+              left: 90,
+              top: 60,
+              width: 1320,
+              height: 345,
               zIndex: 40,
-              display: 'flex',
+              display: 'grid',
+              gridTemplateRows: '70px 137px 80px',
               alignItems: 'center',
-              justifyContent: 'space-between',
-              gap: 10,
-              overflow: 'visible',
-              pointerEvents: 'none',
+              color: '#eaf6ff',
               fontFamily: FONT,
+              pointerEvents: 'none',
             }}
           >
-            <div style={{ display: 'flex', alignItems: 'center', gap: 4, width: 'max-content', flex: '0 0 auto' }}>
-              <img src={`${T}/level-icon-crop.svg`} alt="" style={{ display: 'block', flex: '0 0 65px', width: 65, height: 49, objectFit: 'contain' }} />
-              <span style={{ display: 'block', color: '#b6dff5', fontFamily: FONT, fontSize: 35, lineHeight: 1, whiteSpace: 'nowrap' }}>{level}</span>
-            </div>
-            {collectorInfo && (
+            {/* Identity, level, and collector share the same right alignment. */}
+            <div
+              style={{
+                gridRow: '2 / span 2',
+                position: 'relative',
+                marginLeft: 24,
+                width: 'max-content',
+                maxWidth: 900,
+                height: 217,
+                overflow: 'visible',
+                pointerEvents: 'none',
+                fontFamily: FONT,
+              }}
+            >
+              {/* Nickname mengikuti lebar aktual ID/server dan dipusatkan terhadapnya. */}
               <div
                 style={{
+                  position: 'absolute',
+                  left: 0,
+                  top: -60,
+                  width: '100%',
+                  height: 70,
                   display: 'flex',
-                  flexDirection: 'column',
                   alignItems: 'center',
-                  justifyContent: 'flex-start',
-                  flex: '0 0 auto',
-                  width: 'max-content',
+                  justifyContent: 'center',
+                  textAlign: 'center',
+                  overflow: 'hidden',
+                  fontFamily: FONT,
+                  fontSize: 70,
+                  fontWeight: 800,
+                  lineHeight: 1,
                   whiteSpace: 'nowrap',
+                  textOverflow: 'ellipsis',
                 }}
               >
-                <span style={{ display: 'block', width: 'max-content', color: '#b6dff5', fontFamily: FONT, fontSize: 35, lineHeight: 1, textAlign: 'center', whiteSpace: 'nowrap' }}>
-                  {collectorInfo.title}
-                </span>
-                <img
-                  src={`${T}/collector-glow.webp`}
-                  alt=""
+                {nickname}
+              </div>
+
+              {/* Keep the ID/server text at its previous vertical position. */}
+              <div
+                style={{
+                  width: 'max-content',
+                  height: 94,
+                  marginTop: 21.5,
+                  display: 'flex',
+                  alignItems: 'flex-start',
+                }}
+              >
+                <div
                   style={{
                     display: 'block',
-                    width: '100%',
-                    height: 34,
-                    marginTop: -1,
-                    objectFit: 'fill',
-                    mixBlendMode: 'screen',
-                    pointerEvents: 'none',
+                    color: '#b6dff5',
+                    fontFamily: FONT,
+                    fontSize: 50,
+                    fontWeight: 400,
+                    lineHeight: 1,
+                    whiteSpace: 'nowrap',
                   }}
-                />
+                >
+                  ID: {gameId} ({displayZoneId})
+                </div>
               </div>
-            )}
-          </div>
 
-          {/* Nickname — posisi dan skala dari embedScene Group 1 pada XML. */}
-          <div
-            style={{
-              position: 'absolute',
-              left: 914.575073,
-              top: 175.328262,
-              width: 1200,
-              transform: 'translateY(-50%) scale(0.923)',
-              transformOrigin: 'left center',
-              color: '#f8fdff',
-              fontFamily: "'Open Sans', Arial, sans-serif",
-              fontSize: 18,
-              fontWeight: 800,
-              lineHeight: 1,
-              whiteSpace: 'nowrap',
-              zIndex: 41,
-              pointerEvents: 'none',
-            }}
-          >
-            {nickname}
-          </div>
-
-          {/* ID dan server — posisi dan skala dari embedScene Group 1 pada XML. */}
-          <div
-            style={{
-              position: 'absolute',
-              left: 730.454834,
-              top: 207.487152,
-              width: 610,
-              transform: 'translateY(-50%) scale(0.870)',
-              transformOrigin: 'left center',
-              color: '#b6dff5',
-              fontFamily: FONT,
-              fontSize: 18,
-              fontWeight: 400,
-              lineHeight: 1,
-              whiteSpace: 'nowrap',
-              zIndex: 41,
-              pointerEvents: 'none',
-            }}
-          >
-            ID: {gameId} ({displayZoneId})
+              {/* Level stays on the left; collector is aligned to the ID/server text's right edge. */}
+              <div
+                style={{
+                  position: 'absolute',
+                  left: 0,
+                  bottom: 0,
+                  width: '100%',
+                  height: 80,
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  gap: 10,
+                  overflow: 'visible',
+                  pointerEvents: 'none',
+                  fontFamily: FONT,
+                }}
+              >
+                <div
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: 4,
+                    width: 'max-content',
+                    flex: '0 0 auto',
+                  }}
+                >
+                  <img
+                    src={`${T}/level-icon-crop.svg`}
+                    alt=""
+                    style={{
+                      display: 'block',
+                      flex: '0 0 65px',
+                      width: 65,
+                      height: 49,
+                      objectFit: 'contain',
+                    }}
+                  />
+                  <span
+                    style={{
+                      display: 'block',
+                      flex: '0 0 auto',
+                      color: '#b6dff5',
+                      fontFamily: FONT,
+                      fontSize: 35,
+                      fontWeight: 400,
+                      lineHeight: 1,
+                      whiteSpace: 'nowrap',
+                    }}
+                  >
+                    {level}
+                  </span>
+                </div>
+                {collectorInfo && (
+                  <div
+                    style={{
+                      display: 'flex',
+                      flex: '0 0 auto',
+                      flexDirection: 'column',
+                      alignItems: 'center',
+                      justifyContent: 'flex-start',
+                      whiteSpace: 'nowrap',
+                    }}
+                  >
+                    <span
+                      style={{
+                        display: 'block',
+                        flex: '0 0 auto',
+                        color: '#b6dff5',
+                        fontFamily: FONT,
+                        fontSize: 35,
+                        fontWeight: 400,
+                        lineHeight: 1,
+                        textAlign: 'center',
+                        whiteSpace: 'nowrap',
+                      }}
+                    >
+                      {collectorInfo.title}
+                    </span>
+                    <img
+                      src={`${T}/collector-glow.webp`}
+                      alt=""
+                      style={{
+                        display: 'block',
+                        width: '100%',
+                        height: 24,
+                        marginTop: -2,
+                        objectFit: 'fill',
+                        mixBlendMode: 'screen',
+                        pointerEvents: 'none',
+                      }}
+                    />
+                  </div>
+                )}
+              </div>
+            </div>
           </div>
 
           {/* Logo kolektor: posisi dan ukuran mengikuti XML 1920x1080. */}
