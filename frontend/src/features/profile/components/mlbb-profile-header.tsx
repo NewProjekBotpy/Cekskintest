@@ -42,6 +42,51 @@ function resolveRankLogo(rank?: RankInfo): { src: string; label: string } {
   };
 }
 
+type CollectorInfo = NonNullable<NonNullable<MlbbStalkResponse['koleksiHeroDanSkin']>['collector']>;
+
+const COLLECTOR_LOGOS = [
+  { keys: ['sultan', 'world', 'galaxy'], file: 'Kolektor Sultan.png', label: 'Kolektor Sultan', minPoints: 280000 },
+  { keys: ['juragan', 'mega'], file: 'Kolektor Juragan.png', label: 'Kolektor Juragan', minPoints: 160000 },
+  { keys: ['terhormat', 'exalted'], file: 'Kolektor Terhormat.png', label: 'Kolektor Terhormat', minPoints: 84000 },
+  { keys: ['ternama', 'renowned'], file: 'Kolektor Ternama.png', label: 'Kolektor Ternama', minPoints: 44000 },
+  { keys: ['ahli', 'expert'], file: 'Kolektor Ahli.png', label: 'Kolektor Ahli', minPoints: 22000 },
+  { keys: ['senior', 'seasoned'], file: 'Kolektor Senior.png', label: 'Kolektor Senior', minPoints: 10000 },
+  { keys: ['junior'], file: 'Kolektor Junior.png', label: 'Kolektor Junior', minPoints: 4000 },
+  { keys: ['amatir', 'amateur'], file: 'Kolektor Amatir.png', label: 'Kolektor Amatir', minPoints: 1000 },
+] as const;
+
+function resolveCollectorInfo(collector?: CollectorInfo): { src: string; title: string } | null {
+  if (!collector) return null;
+
+  const tierText = String(collector.tier ?? '')
+    .normalize('NFKD')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, ' ')
+    .trim();
+
+  let match = COLLECTOR_LOGOS.find(({ keys }) => keys.some((key) => tierText.includes(key)));
+
+  // Poin koleksi menjadi cadangan bila nama tier dari API memakai istilah yang belum dikenal.
+  if (!match && Number.isFinite(collector.points)) {
+    match = COLLECTOR_LOGOS.find(({ minPoints }) => collector.points >= minPoints);
+  }
+
+  if (!match) return null;
+
+  const suffixMatch = tierText.match(/(?:^|\\s)(iii|ii|i|[0-9]+)\\s*$/i);
+  const suffixValue = suffixMatch?.[1];
+  const suffix = suffixValue
+    ? (/^\\d+$/.test(suffixValue)
+      ? ({ '1': 'I', '2': 'II', '3': 'III' }[suffixValue] ?? suffixValue)
+      : suffixValue.toUpperCase())
+    : '';
+
+  return {
+    src: `/assets/LOGO%20KOLEKSI/${encodeURIComponent(match.file)}`,
+    title: suffix ? `${match.label} ${suffix}` : match.label,
+  };
+}
+
 /*
  * Kartu profil 16:9 (kanvas 1920x1080).
  * Posisi diambil dari XML Alight Motion:
@@ -139,6 +184,7 @@ export default function MlbbProfileHeader({ userId, zoneId, profile }: Props) {
   const starsTop = p ? (p.rankTertinggi?.stars == null ? '—' : String(p.rankTertinggi.stars)) : showDemo ? '520' : '—';
   const currentRankLogo = resolveRankLogo(p?.rankSekarang);
   const highestRankLogo = resolveRankLogo(p?.rankTertinggi);
+  const collectorInfo = resolveCollectorInfo(profile?.koleksiHeroDanSkin?.collector);
   const matches = career
     ? (career.totalMatch == null ? '—' : career.totalMatch.toLocaleString('id-ID'))
     : showDemo ? '423' : '—';
@@ -364,22 +410,44 @@ export default function MlbbProfileHeader({ userId, zoneId, profile }: Props) {
                     {level}
                   </span>
                 </div>
-                {profile && (
-                  <span
+                {collectorInfo && (
+                  <div
                     style={{
-                      display: 'block',
+                      display: 'flex',
                       flex: '0 0 auto',
-                      color: '#b6dff5',
-                      fontFamily: FONT,
-                      fontSize: 38,
-                      fontWeight: 400,
-                      lineHeight: 1,
-                      textAlign: 'right',
+                      alignItems: 'center',
+                      justifyContent: 'flex-end',
+                      gap: 6,
                       whiteSpace: 'nowrap',
                     }}
                   >
-                    (Kolektor Ahli III)
-                  </span>
+                    <img
+                      src={collectorInfo.src}
+                      alt={collectorInfo.title}
+                      style={{
+                        display: 'block',
+                        flex: '0 0 48px',
+                        width: 48,
+                        height: 48,
+                        objectFit: 'contain',
+                      }}
+                    />
+                    <span
+                      style={{
+                        display: 'block',
+                        flex: '0 0 auto',
+                        color: '#b6dff5',
+                        fontFamily: FONT,
+                        fontSize: 32,
+                        fontWeight: 400,
+                        lineHeight: 1,
+                        textAlign: 'right',
+                        whiteSpace: 'nowrap',
+                      }}
+                    >
+                      ({collectorInfo.title})
+                    </span>
+                  </div>
                 )}
               </div>
             </div>
