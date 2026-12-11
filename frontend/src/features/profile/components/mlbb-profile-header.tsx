@@ -302,15 +302,16 @@ export default function MlbbProfileHeader({ userId, zoneId, profile }: Props) {
             {/* Username row */}
             <div
               style={{
-                marginLeft: 96,
-                width: 850,
+                marginLeft: 24,
+                width: 900,
                 height: 70,
                 display: 'flex',
                 alignItems: 'center',
-                justifyContent: 'flex-start',
+                justifyContent: 'center',
+                textAlign: 'center',
                 overflow: 'hidden',
                 fontFamily: FONT,
-                fontSize: 58,
+                fontSize: 70,
                 fontWeight: 800,
                 lineHeight: 1,
                 whiteSpace: 'nowrap',
