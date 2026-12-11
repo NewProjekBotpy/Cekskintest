@@ -425,17 +425,6 @@ export default function MlbbProfileHeader({ userId, zoneId, profile }: Props) {
                       whiteSpace: 'nowrap',
                     }}
                   >
-                    <img
-                      src={collectorInfo.src}
-                      alt={collectorInfo.title}
-                      style={{
-                        display: 'block',
-                        flex: '0 0 65px',
-                        width: 65,
-                        height: 65,
-                        objectFit: 'contain',
-                      }}
-                    />
                     <span
                       style={{
                         display: 'block',
@@ -456,6 +445,24 @@ export default function MlbbProfileHeader({ userId, zoneId, profile }: Props) {
               </div>
             </div>
           </div>
+
+          {/* Logo kolektor: posisi dan ukuran mengikuti XML 1920x1080. */}
+          {collectorInfo && (
+            <img
+              src={collectorInfo.src}
+              alt=""
+              style={{
+                position: 'absolute',
+                left: 589.053101,
+                top: 6.350525,
+                width: 327.00024,
+                height: 327.00024,
+                objectFit: 'contain',
+                zIndex: 41,
+                pointerEvents: 'none',
+              }}
+            />
+          )}
 
           {/* RANK SKARANG & RANK TERTINGGI — embedScene 20004594 / 20004605 */}
           <RankGroup lx={960} stars={starsNow} logoSrc={currentRankLogo.src} rankLabel={currentRankLogo.label} />
