@@ -1,5 +1,4 @@
 import type { FormEvent } from 'react';
-import type { MlbbStalkResponse } from '@/features/profile/api/mlbb-stalk';
 
 type Props = {
   userId: string;
@@ -9,7 +8,6 @@ type Props = {
   onRead: () => Promise<boolean>;
   loading: boolean;
   error: string;
-  profile: MlbbStalkResponse | null;
 };
 
 export default function ProfileLookupCard({
@@ -20,7 +18,6 @@ export default function ProfileLookupCard({
   onRead,
   loading,
   error,
-  profile,
 }: Props) {
   const canRead = !loading && /^\d+$/.test(userId.trim()) && /^\d+$/.test(zoneId.trim());
 

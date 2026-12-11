@@ -529,7 +529,6 @@ export default function PreparePage() {
               onRead={readProfile}
               loading={profileLoading}
               error={profileError}
-              profile={mlbbProfile}
             />
             <MlbbProfileHeader
               userId={profileUserId}
