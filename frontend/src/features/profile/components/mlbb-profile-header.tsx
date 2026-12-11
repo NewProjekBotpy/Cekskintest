@@ -273,8 +273,7 @@ export default function MlbbProfileHeader({ userId, zoneId, profile }: Props) {
           <div style={group(1025.882813, 540, 1.099206)}>
             <div
               style={{
-                ...shape(868.169739, 641.669556, 607, 1080),
-                clipPath: 'inset(137.7px 150.5px 186.3px 150.5px)',
+                ...shape(868.169739, 641.669556, 607, 341.4375),
               }}
             >
               <img src={`${T}/border-biasa.webp`} alt="" style={img} />
