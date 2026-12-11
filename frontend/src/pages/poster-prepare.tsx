@@ -103,6 +103,7 @@ export default function PreparePage() {
   const [catalog, setCatalog] = useState<Skin[]>(localSkins);
   const [catalogStatus, setCatalogStatus] = useState<'loading' | 'live' | 'fallback'>('loading');
   const [catalogError, setCatalogError] = useState('');
+  const [catalogRetry, setCatalogRetry] = useState(0);
   const [scanning, setScanning] = useState(false);
   const [combinedFile, setCombinedFile] = useState<File | null>(null);
   const [combinedFileKey, setCombinedFileKey] = useState('');
@@ -189,7 +190,7 @@ export default function PreparePage() {
         setCatalogError(error instanceof Error ? error.message : 'Kesalahan jaringan tidak diketahui.');
       });
     return () => controller.abort();
-  }, [];
+  }, [catalogRetry]);
 
   const frame = FRAMES.find((f) => f.id === frameId) ?? FRAMES[0];
   const selectedSkins = owned.filter((s) => s.checked);
