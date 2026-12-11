@@ -426,9 +426,9 @@ export default function MlbbProfileHeader({ userId, zoneId, profile }: Props) {
                       alt={collectorInfo.title}
                       style={{
                         display: 'block',
-                        flex: '0 0 50px',
-                        width: 50,
-                        height: 50,
+                        flex: '0 0 60px',
+                        width: 60,
+                        height: 60,
                         objectFit: 'contain',
                       }}
                     />
