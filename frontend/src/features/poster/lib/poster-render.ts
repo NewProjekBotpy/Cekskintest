@@ -7,13 +7,13 @@
  * (angka itu hanya cocok untuk gambar contoh template), melainkan "cover" dengan
  * titik fokus otomatis sehingga karakter/wajah tetap berada di dalam kotak.
  */
-import layoutJson from './poster-template-layout.json';
+import layoutJson from '../layouts/html-template-layout.json';
 
 export const POSTER_W = 1080;
 export const POSTER_H = 1920;
 
 // Emblem default yang konsisten pada seluruh poster.
-const DEFAULT_AVATAR_SRC = '/poster/avatar-default.svg';
+const DEFAULT_AVATAR_SRC = '/assets/poster/avatar-default.svg';
 
 type Box = { x: number; y: number; width: number; height: number };
 type Layout = { width: number; height: number; profile: Box; slots: Box[] };
@@ -526,8 +526,8 @@ export async function renderPoster(canvas: HTMLCanvasElement, opts: PosterOption
 
   const [, bg, ornament, avatar, arts] = await Promise.all([
     ensureFonts(),
-    loadImg('/poster-assets/background.png', false),
-    loadImg('/poster-assets/ornamen-clean.png', false),
+    loadImg('/assets/poster/background.png', false),
+    loadImg('/assets/poster/ornamen-clean.png', false),
     loadImg(DEFAULT_AVATAR_SRC, false),
     preload(skins.map((s) => s.imageUrl)),
   ]);

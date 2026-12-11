@@ -2,16 +2,16 @@ import { useEffect, useMemo, useState } from 'react';
 import { useLocation } from 'wouter';
 import type { Skin } from '@workspace/api-client-react';
 import { loadMlbbDexSkins } from '@/lib/mlbbdex';
-import { getSkinTagImage } from '@/lib/skin-tags';
+import { getSkinTagImage } from '@/features/catalog/data/skin-tags';
 import { ArrowDown, ArrowRight, CircleHelp, LockKeyhole, Search, ShieldCheck, Sparkles } from 'lucide-react';
 
 const localSkins: Skin[] = [
-  { id: 'dyrroth-orochi-chris', heroName: 'Dyrroth', skinName: 'Orochi Chris', rarity: 'Collab', tag: 'Collab', imageUrl: '/images/dyrroth-orochi-chris.png' },
-  { id: 'lesley-angelic-agent', heroName: 'Lesley', skinName: 'Angelic Agent', rarity: 'Legend', tag: 'Legend', imageUrl: '/images/lesley-angelic-agent.png' },
-  { id: 'alucard-obsidian-blade', heroName: 'Alucard', skinName: 'Obsidian Blade', rarity: 'Legend', tag: 'Legend', imageUrl: '/images/alucard-obsidian-blade.png' },
-  { id: 'gusion-cosmic-gleam', heroName: 'Gusion', skinName: 'Cosmic Gleam', rarity: 'Legend', tag: 'Legend', imageUrl: '/images/gusion-cosmic-gleam.png' },
-  { id: 'lunox-divine-goddess', heroName: 'Lunox', skinName: 'Divine Goddess', rarity: 'Legend', tag: 'Legend', imageUrl: '/images/lunox-divine-goddess.png' },
-  { id: 'hayabusa-exorcists', heroName: 'Hayabusa', skinName: 'The Exorcists', rarity: 'Collab', tag: 'Collab', imageUrl: '/images/hayabusa-exorcist.png' },
+  { id: 'dyrroth-orochi-chris', heroName: 'Dyrroth', skinName: 'Orochi Chris', rarity: 'Collab', tag: 'Collab', imageUrl: '/assets/catalog/featured/dyrroth-orochi-chris.png' },
+  { id: 'lesley-angelic-agent', heroName: 'Lesley', skinName: 'Angelic Agent', rarity: 'Legend', tag: 'Legend', imageUrl: '/assets/catalog/featured/lesley-angelic-agent.png' },
+  { id: 'alucard-obsidian-blade', heroName: 'Alucard', skinName: 'Obsidian Blade', rarity: 'Legend', tag: 'Legend', imageUrl: '/assets/catalog/featured/alucard-obsidian-blade.png' },
+  { id: 'gusion-cosmic-gleam', heroName: 'Gusion', skinName: 'Cosmic Gleam', rarity: 'Legend', tag: 'Legend', imageUrl: '/assets/catalog/featured/gusion-cosmic-gleam.png' },
+  { id: 'lunox-divine-goddess', heroName: 'Lunox', skinName: 'Divine Goddess', rarity: 'Legend', tag: 'Legend', imageUrl: '/assets/catalog/featured/lunox-divine-goddess.png' },
+  { id: 'hayabusa-exorcists', heroName: 'Hayabusa', skinName: 'The Exorcists', rarity: 'Collab', tag: 'Collab', imageUrl: '/assets/catalog/featured/hayabusa-exorcist.png' },
 ];
 
 const filters = [
@@ -86,21 +86,21 @@ export default function HomePage() {
         </div>
         <div className="relative mx-auto h-[430px] w-full max-w-[610px] md:h-[570px]">
           <div className="absolute left-[11%] top-[8%] h-[84%] w-[69%] rotate-[-7deg] overflow-hidden rounded-[31px] border-[3px] border-[#005b2e] bg-[#134d37] shadow-[9px_10px_0_#005b2e]">
-            <img className="skin-art h-full w-full object-cover object-top" src="/images/lesley-angelic-agent.png" alt="Karya seni skin Lesley Angelic Agent" />
+            <img className="skin-art h-full w-full object-cover object-top" src="/assets/catalog/featured/lesley-angelic-agent.png" alt="Karya seni skin Lesley Angelic Agent" />
           </div>
           <div className="absolute right-[3%] top-[20%] h-[57%] w-[36%] rotate-[9deg] overflow-hidden rounded-[25px] border-[3px] border-[#005b2e] bg-[#134d37] shadow-[6px_7px_0_#005b2e]">
-            <img className="skin-art h-full w-full object-cover object-top" src="/images/gusion-cosmic-gleam.png" alt="Karya seni skin Gusion Cosmic Gleam" />
+            <img className="skin-art h-full w-full object-cover object-top" src="/assets/catalog/featured/gusion-cosmic-gleam.png" alt="Karya seni skin Gusion Cosmic Gleam" />
           </div>
           <div className="absolute bottom-[4%] left-[2%] h-[44%] w-[33%] rotate-[8deg] overflow-hidden rounded-[24px] border-[3px] border-[#005b2e] bg-[#007a3d] shadow-[5px_6px_0_#005b2e]">
-            <img className="skin-art h-full w-full object-cover object-top" src="/images/hayabusa-exorcist.png" alt="Karya seni skin Hayabusa Exorcist" />
+            <img className="skin-art h-full w-full object-cover object-top" src="/assets/catalog/featured/hayabusa-exorcist.png" alt="Karya seni skin Hayabusa Exorcist" />
           </div>
           <div className="absolute right-[3%] top-[3%] grid h-[92px] w-[92px] rotate-[8deg] place-items-center rounded-full border-2 border-[#005b2e] bg-[#26d45f] text-center text-[#0a0a0a] shadow-[4px_4px_0_#005b2e]">
             <span className="display-font text-[13px] font-extrabold leading-[1.05]">KOLEKSI<br />KAMU<br />CERITAMU</span>
           </div>
           <div className="absolute bottom-[10%] right-[3%] flex -rotate-3 items-center gap-2 rounded-full border-2 border-[#005b2e] bg-[#141414] px-4 py-3 text-xs font-bold shadow-[3px_3px_0_#005b2e]"><ShieldCheck size={16} /> Password tetap aman</div>
-          <img className="absolute bottom-[-3%] right-[30%] h-[34%] rotate-[-9deg] rounded-[20px] border-[3px] border-[#005b2e] object-cover shadow-[5px_5px_0_#005b2e]" src="/images/alucard-obsidian-blade.png" alt="Karya seni skin Alucard Obsidian Blade" />
-          <img className="absolute left-[1%] top-[2%] h-[29%] rotate-[8deg] rounded-[18px] border-[3px] border-[#005b2e] object-cover shadow-[4px_4px_0_#005b2e]" src="/images/dyrroth-orochi-chris.png" alt="Karya seni skin Dyrroth Orochi Chris" />
-          <img className="absolute right-[1%] bottom-[1%] h-[24%] rotate-[7deg] rounded-[18px] border-[3px] border-[#005b2e] object-cover shadow-[4px_4px_0_#005b2e]" src="/images/lunox-divine-goddess.png" alt="Karya seni skin Lunox Divine Goddess" />
+          <img className="absolute bottom-[-3%] right-[30%] h-[34%] rotate-[-9deg] rounded-[20px] border-[3px] border-[#005b2e] object-cover shadow-[5px_5px_0_#005b2e]" src="/assets/catalog/featured/alucard-obsidian-blade.png" alt="Karya seni skin Alucard Obsidian Blade" />
+          <img className="absolute left-[1%] top-[2%] h-[29%] rotate-[8deg] rounded-[18px] border-[3px] border-[#005b2e] object-cover shadow-[4px_4px_0_#005b2e]" src="/assets/catalog/featured/dyrroth-orochi-chris.png" alt="Karya seni skin Dyrroth Orochi Chris" />
+          <img className="absolute right-[1%] bottom-[1%] h-[24%] rotate-[7deg] rounded-[18px] border-[3px] border-[#005b2e] object-cover shadow-[4px_4px_0_#005b2e]" src="/assets/catalog/featured/lunox-divine-goddess.png" alt="Karya seni skin Lunox Divine Goddess" />
         </div>
       </section>
 

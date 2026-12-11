@@ -12,7 +12,7 @@
 - [x] Integrasi awal katalog MLBBDex: daftar hero diambil dari `/api/v1/heroes`, detail tiap hero dibaca untuk mengambil skin, nama, artwork, dan label/rarity; katalog lokal menjadi fallback.
 - [x] Hasil skin yang dikenali ditampilkan sebagai daftar teks per kelompok tag (tanpa kartu gambar); artwork hanya dipakai pada tahap poster.
 - [ ] Verifikasi respons API langsung dan lakukan build/typecheck penuh (lingkungan kerja ini tidak memiliki akses jaringan/npm).
-- [x] Membaca struktur XML poster: kanvas 1080×1920, area foto profil, dan 50 posisi slot skin diekstrak ke `frontend/src/lib/poster-layout.json`.
+- [x] Membaca struktur XML poster: kanvas 1080×1920, area foto profil, dan 50 posisi slot skin diekstrak ke `frontend/src/features/poster/layouts/legacy-xml-layout.json`.
 - [x] Menyertakan XML sumber di root proyek sebagai referensi tata letak.
 - [ ] Rendering poster final dan ekspor PNG; aset media lokal yang dirujuk XML belum tersedia di arsip sehingga tampilan dekorasi belum dapat direkonstruksi persis.
 
@@ -25,7 +25,7 @@
 
 ## Poster rendering update (9 Dec 2026)
 - Poster preview now uses the source XML's 1080x1920 (9:16) canvas ratio.
-- All 50 skin image slots are positioned from `frontend/src/lib/poster-layout.json` using each slot's own x/y/width/height.
+- All 50 skin image slots are positioned from `frontend/src/features/poster/layouts/legacy-xml-layout.json` using each slot's own x/y/width/height.
 - The five top slots retain their larger XML dimensions; the 45 lower slots retain their smaller XML dimensions. No shared CSS grid sizing is used.
 - Empty slots remain transparent/empty.
 - Filled slots show MLBB Dex artwork URL plus hero name and skin name.

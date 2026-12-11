@@ -5,12 +5,18 @@ Aplikasi NXE untuk menjelajahi katalog skin Mobile Legends dan membuat poster ko
 ## Struktur proyek
 
 ```text
-frontend/             React + Vite UI
+frontend/
+  src/app entry point, router, dan stylesheet global
+  src/features/catalog/ data dan API katalog
+  src/features/profile/ komponen dan API profil
+  src/features/poster/ halaman/logika/layout poster
+  src/components/ komponen bersama dan UI
+  src/hooks/ hook bersama
+  src/pages/ halaman tingkat aplikasi
+  public/assets/ aset publik terkelompok per domain
 backend/              Express API server
-lib/api-client-react/ Klien API React hasil generate
-lib/api-spec/         OpenAPI source dan konfigurasi codegen
-lib/api-zod/          Skema validasi API
-lib/db/               Skema database dan koneksi PostgreSQL
+lib/                  Workspace packages: API client, spec, Zod, database
+docs/                 Dokumentasi proyek dan referensi desain
 ```
 
 ## Persyaratan
@@ -74,10 +80,10 @@ Dokumentasi API pada 9 Desember 2026 mencantumkan 133 hero. Data teks bersumber 
 
 OCR memakai Tesseract.js di browser. Pencocokan hanya memeriksa nama hero dan nama skin yang berada pada baris yang sama atau berdekatan; harga, diskon, dan teks lain tidak menjadi kriteria. Hasilnya masuk daftar kandidat dalam keadaan belum dipilih.
 
-Layout XML asli disimpan di `POSTER_SPEK_MLBB_V5_LUXURY_AMAN.xml`. `frontend/src/lib/poster-layout.json` berisi kanvas 1080×1920, 50 slot kulit (5 besar + 45 kecil), dan area gambar profil. Slot kosong tetap kosong. Preview dan ekspor PNG memakai `background.png`, artwork, lalu `ornamen.png` sebagai lapisan teratas. Judul, harga, kontak, dan catatan opsional dirender pada area informasi poster.
+Layout XML asli disimpan di  `docs/design/poster/docs/design/poster/POSTER_SPEK_MLBB_V5_LUXURY_AMAN.xml`.  `frontend/src/features/poster/layouts/legacy-xml-layout.json` berisi kanvas 1080×1920, 50 slot kulit (5 besar + 45 kecil), dan area gambar profil. Slot kosong tetap kosong. Preview dan ekspor PNG memakai `background.png`, artwork, lalu `ornamen.png` sebagai lapisan teratas. Judul, harga, kontak, dan catatan opsional dirender pada area informasi poster.
 
-- `frontend/public/poster-assets/background.png`: latar 9:16.
-- `frontend/public/poster-assets/ornamen.png`: overlay ornamen transparan 1080×1920.
+-  `frontend/public/assets/poster/background.png`: latar 9:16.
+-  `frontend/public/assets/poster/ornamen.png`: overlay ornamen transparan 1080×1920.
 
 Ekspor artwork eksternal bergantung pada izin CORS host gambar. Jika artwork tidak dapat dimuat atau CORS ditolak, ekspor tetap menghasilkan poster dengan placeholder untuk gambar tersebut.
 
@@ -90,11 +96,11 @@ Pemeriksaan statis terakhir: 99 file TypeScript/TSX berhasil ditranspilasi tanpa
 Draf poster dapat dipulihkan pada tab browser yang sama setelah halaman dimuat ulang. Screenshot yang diunggah tidak disimpan dalam draf; skin terpilih dan metadata poster disimpan di `sessionStorage`. Data tetap lokal pada sesi tab dan tidak dikirim ke server aplikasi.
 
 ### Poster template source
-The poster frame geometry is sourced from the user-provided `NXE_MLBB_Poster_HTML_CSS.zip` (1080×1920). Its 50 slot positions and per-slot image crop transforms are stored in `frontend/src/lib/poster-template-layout.json`. The supplied `ORNAMEN.png` and `BACKGROUND.png` are used as the top ornament layer and background layer.
+The poster frame geometry is sourced from the user-provided `NXE_MLBB_Poster_HTML_CSS.zip` (1080×1920). Its 50 slot positions and per-slot image crop transforms are stored in  `frontend/src/features/poster/layouts/html-template-layout.json`. The supplied `ORNAMEN.png` and `BACKGROUND.png` are used as the top ornament layer and background layer.
 
 ## Sinkronisasi poster
 
-Preview dan ekspor PNG menggunakan `frontend/src/lib/poster-template-layout.json`, hasil ekstraksi geometri dari HTML/CSS template pengguna. Layout XML lama tetap disertakan sebagai referensi, tetapi tidak digunakan oleh ekspor poster terbaru. Aset `/poster-assets/background.png` dan `/poster-assets/ornamen.png` dipakai bersama oleh preview dan ekspor.
+Preview dan ekspor PNG menggunakan  `frontend/src/features/poster/layouts/html-template-layout.json`, hasil ekstraksi geometri dari HTML/CSS template pengguna. Layout XML lama tetap disertakan sebagai referensi, tetapi tidak digunakan oleh ekspor poster terbaru. Aset `/assets/poster/background.png` dan `/assets/poster/ornamen.png` dipakai bersama oleh preview dan ekspor.
 
 Ekspor PNG menggambar profil, crop gambar tiap slot berdasarkan parameter `dx`, `dy`, `width`, dan `height`, label hero/skin, lalu overlay ornamen. Build penuh dan pengujian browser masih harus dilakukan di lingkungan yang sudah memasang dependensi.
 
@@ -105,12 +111,12 @@ File unggahan `BACKGROUND.png` ternyata memiliki signature internal WebP meskipu
 
 ## Render poster (diperbarui)
 
-Preview dan ekspor PNG kini memakai satu mesin canvas: `frontend/src/lib/poster-render.ts`. Crop gambar memakai *cover* dengan titik fokus otomatis (tepi, saturasi, alpha) sehingga karakter tetap berada di dalam kotak, tidak lagi memakai angka dx/dy/width/height template. Gambar dimuat dengan CORS; bila host menolak, dipakai proxy gambar (wsrv.nl) agar ekspor tidak kehilangan artwork. Footer poster (kontak, judul, harga) digambar dinamis di atas `ornamen-clean.png` (ornamen tanpa teks footer). Warna bingkai yang dipilih ikut mewarnai bingkai kartu pada hasil ekspor.
+Preview dan ekspor PNG kini memakai satu mesin canvas:  `frontend/src/features/poster/lib/poster-render.ts`. Crop gambar memakai *cover* dengan titik fokus otomatis (tepi, saturasi, alpha) sehingga karakter tetap berada di dalam kotak, tidak lagi memakai angka dx/dy/width/height template. Gambar dimuat dengan CORS; bila host menolak, dipakai proxy gambar (wsrv.nl) agar ekspor tidak kehilangan artwork. Footer poster (kontak, judul, harga) digambar dinamis di atas `ornamen-clean.png` (ornamen tanpa teks footer). Warna bingkai yang dipilih ikut mewarnai bingkai kartu pada hasil ekspor.
 
 
 ## Artwork tag skin
 
-Artwork tag lokal dari paket aset proyek disimpan di `frontend/public/skin-tags/` dan dipetakan melalui `frontend/src/lib/skin-tags.ts`. Gambar ditampilkan pada badge tag kartu katalog dan judul kelompok skin saat persiapan poster. Tag yang tidak memiliki pemetaan tetap ditampilkan sebagai teks.
+Artwork tag lokal dari paket aset proyek disimpan di  `frontend/public/assets/skin-tags/` dan dipetakan melalui  `frontend/src/features/catalog/data/skin-tags.ts`. Gambar ditampilkan pada badge tag kartu katalog dan judul kelompok skin saat persiapan poster. Tag yang tidak memiliki pemetaan tetap ditampilkan sebagai teks.
 
 
 ## Deploy ke Vercel
@@ -126,3 +132,10 @@ Repository ini menyertakan `vercel.json` untuk deployment frontend sebagai aplik
 7. Deploy.
 
 Konfigurasi tersebut hanya menerbitkan frontend. Backend Express dan PostgreSQL tidak ikut dijalankan sebagai bagian deployment ini. Fitur profil Sansekai memanggil endpoint publik dari browser; keberhasilannya bergantung pada ketersediaan API dan kebijakan CORS penyedia. Endpoint backend aplikasi yang menggunakan `/api` memerlukan deployment backend terpisah dan konfigurasi proxy/rewrite yang sesuai.
+
+
+## Struktur repositori
+
+Kode fitur dikelompokkan di `frontend/src/features/`: `catalog`, `profile`, dan `poster`. Entry point React, komponen bersama, hooks, dan halaman tingkat aplikasi tetap berada di direktori masing-masing. Aset browser dikelompokkan berdasarkan jenis dan domain di `frontend/public/assets/`.
+
+Dokumentasi sumber desain berada di `docs/design/`; catatan proyek dan kebijakan kerja berada di `docs/project/`. Konfigurasi toolchain/deployment tetap di root karena dibaca langsung oleh pnpm, TypeScript, Docker, dan Vercel.

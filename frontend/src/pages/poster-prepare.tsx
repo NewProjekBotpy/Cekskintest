@@ -15,16 +15,16 @@ import {
   Trash2,
   X,
 } from 'lucide-react';
-import MlbbProfileHeader from '@/components/mlbb-profile-header';
-import { localSkins } from '@/lib/local-skins';
-import { loadMlbbDexSkins } from '@/lib/mlbbdex';
-import { getSkinTagImage } from '@/lib/skin-tags';
-import { loadDraft, saveDraft } from '@/lib/mlbb-session';
-import { fetchMlbbProfile } from '@/lib/mlbb-stalk';
+import MlbbProfileHeader from '@/features/profile/components/mlbb-profile-header';
+import { localSkins } from '@/features/catalog/data/local-skins';
+import { loadMlbbDexSkins } from '@/features/catalog/api/mlbbdex';
+import { getSkinTagImage } from '@/features/catalog/data/skin-tags';
+import { loadDraft, saveDraft } from '@/features/poster/lib/mlbb-session';
+import { fetchMlbbProfile } from '@/features/profile/api/mlbb-stalk';
 import type { MlbbStalkResponse } from '@/lib/mlbb-stalk';
-import { composeScreenshotSheet, matchSkins, recognizeCombinedImage } from '@/lib/skin-ocr';
+import { composeScreenshotSheet, matchSkins, recognizeCombinedImage } from '@/features/poster/lib/skin-ocr';
 import type { ScreenshotSheetLayout } from '@/lib/skin-ocr';
-import { GOLD_PALETTE, canvasToPng, makePalette, renderPoster } from '@/lib/poster-render';
+import { GOLD_PALETTE, canvasToPng, makePalette, renderPoster } from '@/features/poster/lib/poster-render';
 import type { Palette, PosterSkin } from '@/lib/poster-render';
 
 /* ------------------------------------------------------------------ */

@@ -25,5 +25,5 @@ export function getSkinTagImage(tag?: string | null): string | undefined {
   if (!tag) return undefined;
   const key = normalize(tag);
   const file = normalizedFiles.get(key);
-  return file ? `/skin-tags/${encodeURIComponent(file)}` : undefined;
+  return file ? `/assets/skin-tags/${encodeURIComponent(file)}` : undefined;
 }

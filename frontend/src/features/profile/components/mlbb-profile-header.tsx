@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
-import type { MlbbStalkResponse } from '@/lib/mlbb-stalk';
+import type { MlbbStalkResponse } from '@/features/profile/api/mlbb-stalk';
 
 type Props = {
   userId: string;
@@ -21,7 +21,7 @@ type Props = {
  *  - teks: location = pusat kotak teks; teks di dalam cincin dipusatkan dan diperkecil bila terlalu panjang
  */
 
-const T = '/profile-template';
+const T = '/assets/profile-template';
 const FONT = "'AscenderSansW01-Regular', 'Ascender Sans W01', Arial, sans-serif";
 
 // Default lobby banner is rendered once below the skin artwork.
