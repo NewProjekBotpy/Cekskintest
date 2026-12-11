@@ -305,9 +305,34 @@ export default function MlbbProfileHeader({ userId, zoneId, profile }: Props) {
               <span style={{ display: 'block', color: '#b6dff5', fontFamily: FONT, fontSize: 35, lineHeight: 1, whiteSpace: 'nowrap' }}>{level}</span>
             </div>
             {collectorInfo && (
-              <span style={{ display: 'block', color: '#b6dff5', fontFamily: FONT, fontSize: 35, lineHeight: 1, textAlign: 'right', whiteSpace: 'nowrap' }}>
-                {collectorInfo.title}
-              </span>
+              <div
+                style={{
+                  display: 'flex',
+                  flexDirection: 'column',
+                  alignItems: 'center',
+                  justifyContent: 'flex-start',
+                  flex: '0 0 auto',
+                  width: 'max-content',
+                  whiteSpace: 'nowrap',
+                }}
+              >
+                <span style={{ display: 'block', width: 'max-content', color: '#b6dff5', fontFamily: FONT, fontSize: 35, lineHeight: 1, textAlign: 'center', whiteSpace: 'nowrap' }}>
+                  {collectorInfo.title}
+                </span>
+                <img
+                  src={`${T}/collector-glow.webp`}
+                  alt=""
+                  style={{
+                    display: 'block',
+                    width: '100%',
+                    height: 34,
+                    marginTop: -1,
+                    objectFit: 'fill',
+                    mixBlendMode: 'screen',
+                    pointerEvents: 'none',
+                  }}
+                />
+              </div>
             )}
           </div>
 
