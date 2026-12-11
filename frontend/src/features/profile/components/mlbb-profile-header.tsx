@@ -185,6 +185,8 @@ export default function MlbbProfileHeader({ userId, zoneId, profile }: Props) {
   const currentRankLogo = resolveRankLogo(p?.rankSekarang);
   const highestRankLogo = resolveRankLogo(p?.rankTertinggi);
   const collectorInfo = resolveCollectorInfo(profile?.koleksiHeroDanSkin?.collector);
+  const collectorPoints = Number(profile?.koleksiHeroDanSkin?.collector?.points ?? 0);
+  const lobbyBannerSrc = collectorPoints >= 44000 ? `${T}/border-emas.png` : `${T}/border-biasa.webp`;
   const matches = career
     ? (career.totalMatch == null ? '—' : career.totalMatch.toLocaleString('id-ID'))
     : showDemo ? '423' : '—';
@@ -276,7 +278,7 @@ export default function MlbbProfileHeader({ userId, zoneId, profile }: Props) {
                 ...shape(868.169739, 641.669556, 1460.721284, 821.655722),
               }}
             >
-              <img src={`${T}/border-biasa.webp`} alt="" style={img} />
+              <img src={lobbyBannerSrc} alt="" style={img} />
             </div>
           </div>
 
