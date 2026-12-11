@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useLocation } from 'wouter';
 import type { Skin } from '@workspace/api-client-react';
-import { loadMlbbDexSkins } from '@/lib/mlbbdex';
+import { loadMlbbDexSkins } from '@/features/catalog/api/mlbbdex';
 import { getSkinTagImage } from '@/features/catalog/data/skin-tags';
 import { ArrowDown, ArrowRight, CircleHelp, LockKeyhole, Search, ShieldCheck, Sparkles } from 'lucide-react';
 

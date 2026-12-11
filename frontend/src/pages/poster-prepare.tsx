@@ -21,11 +21,11 @@ import { loadMlbbDexSkins } from '@/features/catalog/api/mlbbdex';
 import { getSkinTagImage } from '@/features/catalog/data/skin-tags';
 import { loadDraft, saveDraft } from '@/features/poster/lib/mlbb-session';
 import { fetchMlbbProfile } from '@/features/profile/api/mlbb-stalk';
-import type { MlbbStalkResponse } from '@/lib/mlbb-stalk';
+import type { MlbbStalkResponse } from '@/features/profile/api/mlbb-stalk';
 import { composeScreenshotSheet, matchSkins, recognizeCombinedImage } from '@/features/poster/lib/skin-ocr';
-import type { ScreenshotSheetLayout } from '@/lib/skin-ocr';
+import type { ScreenshotSheetLayout } from '@/features/poster/lib/skin-ocr';
 import { GOLD_PALETTE, canvasToPng, makePalette, renderPoster } from '@/features/poster/lib/poster-render';
-import type { Palette, PosterSkin } from '@/lib/poster-render';
+import type { Palette, PosterSkin } from '@/features/poster/lib/poster-render';
 
 /* ------------------------------------------------------------------ */
 /* Tipe & data                                                         */

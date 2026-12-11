@@ -80,7 +80,7 @@ Dokumentasi API pada 9 Desember 2026 mencantumkan 133 hero. Data teks bersumber 
 
 OCR memakai Tesseract.js di browser. Pencocokan hanya memeriksa nama hero dan nama skin yang berada pada baris yang sama atau berdekatan; harga, diskon, dan teks lain tidak menjadi kriteria. Hasilnya masuk daftar kandidat dalam keadaan belum dipilih.
 
-Layout XML asli disimpan di  `docs/design/poster/docs/design/poster/POSTER_SPEK_MLBB_V5_LUXURY_AMAN.xml`.  `frontend/src/features/poster/layouts/legacy-xml-layout.json` berisi kanvas 1080×1920, 50 slot kulit (5 besar + 45 kecil), dan area gambar profil. Slot kosong tetap kosong. Preview dan ekspor PNG memakai `background.png`, artwork, lalu `ornamen.png` sebagai lapisan teratas. Judul, harga, kontak, dan catatan opsional dirender pada area informasi poster.
+Layout XML asli disimpan di  `docs/design/poster/POSTER_SPEK_MLBB_V5_LUXURY_AMAN.xml`.  `frontend/src/features/poster/layouts/legacy-xml-layout.json` berisi kanvas 1080×1920, 50 slot kulit (5 besar + 45 kecil), dan area gambar profil. Slot kosong tetap kosong. Preview dan ekspor PNG memakai `background.png`, artwork, lalu `ornamen.png` sebagai lapisan teratas. Judul, harga, kontak, dan catatan opsional dirender pada area informasi poster.
 
 -  `frontend/public/assets/poster/background.png`: latar 9:16.
 -  `frontend/public/assets/poster/ornamen.png`: overlay ornamen transparan 1080×1920.
@@ -116,7 +116,7 @@ Preview dan ekspor PNG kini memakai satu mesin canvas:  `frontend/src/features/p
 
 ## Artwork tag skin
 
-Artwork tag lokal dari paket aset proyek disimpan di  `frontend/public/assets/skin-tags/` dan dipetakan melalui  `frontend/src/features/catalog/data/skin-tags.ts`. Gambar ditampilkan pada badge tag kartu katalog dan judul kelompok skin saat persiapan poster. Tag yang tidak memiliki pemetaan tetap ditampilkan sebagai teks.
+Artwork tag lokal dari paket aset proyek disimpan di`frontend/public/assets/skin-tags/` dan dipetakan melalui`frontend/src/features/catalog/data/skin-tags.ts`. Gambar ditampilkan pada badge tag kartu katalog dan judul kelompok skin saat persiapan poster. Tag yang tidak memiliki pemetaan tetap ditampilkan sebagai teks.
 
 
 ## Deploy ke Vercel
