@@ -11,7 +11,7 @@ type Props = {
 };
 
 const fieldClassName =
-  'h-[18px] min-h-[18px] w-full min-w-0 box-border rounded-[5px] border border-[#8bb6d8]/80 bg-[#082342] px-[2px] py-0 text-[7px] font-semibold leading-none tracking-normal text-[#eaf6ff] shadow-[inset_0_1px_2px_rgba(0,0,0,.28)] outline-none transition placeholder:font-medium placeholder:text-[#b6dff5]/75 focus:border-[#d9efff] focus:ring-1 focus:ring-[#8bb6d8]/25';
+  'h-[18px] min-h-[18px] w-full min-w-0 box-border rounded-[5px] border border-[#8bb6d8]/80 bg-[#082342] px-[2px] py-0 text-[8px] font-semibold leading-none tracking-normal text-[#eaf6ff] shadow-[inset_0_1px_2px_rgba(0,0,0,.28)] outline-none transition placeholder:font-medium placeholder:text-[#b6dff5]/75 focus:border-[#d9efff] focus:ring-1 focus:ring-[#8bb6d8]/25';
 
 export default function ProfileLookupCard({
   userId,
@@ -78,8 +78,8 @@ export default function ProfileLookupCard({
             type="submit"
             disabled={!canRead}
             data-testid="button-read-profile"
-            className="inline-flex h-[18px] min-h-[18px] w-full min-w-0 box-border items-center justify-center whitespace-nowrap rounded-[5px] border border-[#8bb6d8]/90 bg-gradient-to-b from-[#a4eaff] to-[#42aee8] px-1 py-0 text-[7px] font-extrabold leading-none text-[#062747] shadow-[0_1px_0_rgba(5,26,51,.4)] transition hover:brightness-110 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-55"
-            style={{ height: 18, minHeight: 18, boxSizing: 'border-box', lineHeight: 1, fontSize: '7px', paddingBlock: 0, fontFamily: "'AscenderSansW01-Regular', 'Ascender Sans W01', Arial, sans-serif" }}
+            className="inline-flex h-[18px] min-h-[18px] w-full min-w-0 box-border items-center justify-center whitespace-nowrap rounded-[5px] border border-[#8bb6d8]/90 bg-gradient-to-b from-[#a4eaff] to-[#42aee8] px-1 py-0 text-[5px] font-extrabold leading-none text-[#062747] shadow-[0_1px_0_rgba(5,26,51,.4)] transition-[filter,transform] duration-150 ease-out hover:brightness-110 active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-55"
+            style={{ height: 18, minHeight: 18, boxSizing: 'border-box', lineHeight: 1, fontSize: '5px', paddingBlock: 0, fontFamily: "'AscenderSansW01-Regular', 'Ascender Sans W01', Arial, sans-serif" }}
           >
             {loading ? 'Memuat…' : 'Muat Profil'}
         </button>
