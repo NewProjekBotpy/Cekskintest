@@ -40,11 +40,9 @@ export default function ProfileLookupCard({
     >
       <form
         onSubmit={submit}
-        className="grid grid-cols-[minmax(0,1.12fr)_minmax(0,.72fr)_minmax(88px,.9fr)] items-end gap-[6px]"
+        className="grid grid-cols-[minmax(0,1.12fr)_minmax(0,.72fr)_minmax(88px,.9fr)] items-start gap-[6px]"
       >
-        <label className="flex min-w-0 flex-col gap-[2px]">
-          <span className="block h-[8px] leading-[8px] text-[7px] font-bold tracking-[.08em] text-[#c9e7ff]">GAME ID</span>
-          <input
+        <input
             inputMode="numeric"
             pattern="[0-9]*"
             autoComplete="off"
@@ -58,12 +56,9 @@ export default function ProfileLookupCard({
             data-testid="input-game-id"
             className={fieldClassName}
             style={{ height: 18, minHeight: 18, boxSizing: 'border-box', paddingBlock: 0, fontFamily: "'AscenderSansW01-Regular', 'Ascender Sans W01', Arial, sans-serif" }}
-          />
-        </label>
+        />
 
-        <label className="flex min-w-0 flex-col gap-[2px]">
-          <span className="block h-[8px] leading-[8px] text-[7px] font-bold tracking-[.08em] text-[#c9e7ff]">SERVER</span>
-          <input
+        <input
             inputMode="numeric"
             pattern="[0-9]*"
             autoComplete="off"
@@ -77,12 +72,9 @@ export default function ProfileLookupCard({
             data-testid="input-zone-id"
             className={fieldClassName}
             style={{ height: 18, minHeight: 18, boxSizing: 'border-box', paddingBlock: 0, fontFamily: "'AscenderSansW01-Regular', 'Ascender Sans W01', Arial, sans-serif" }}
-          />
-        </label>
+        />
 
-        <div className="flex min-w-0 flex-col gap-[2px]">
-          <span className="block h-[8px] text-center leading-[8px] text-[7px] font-bold tracking-[.08em] text-[#c9e7ff]">AKSI</span>
-          <button
+        <button
             type="submit"
             disabled={!canRead}
             data-testid="button-read-profile"
@@ -90,8 +82,7 @@ export default function ProfileLookupCard({
             style={{ height: 18, minHeight: 18, boxSizing: 'border-box', lineHeight: 1, paddingBlock: 0, fontFamily: "'AscenderSansW01-Regular', 'Ascender Sans W01', Arial, sans-serif" }}
           >
             {loading ? 'Memuat…' : 'Muat Profil'}
-          </button>
-        </div>
+        </button>
       </form>
 
       {error && (
