@@ -16,6 +16,7 @@ import {
   X,
 } from 'lucide-react';
 import MlbbProfileHeader from '@/features/profile/components/mlbb-profile-header';
+import ProfileLookupCard from '@/features/profile/components/profile-lookup-card';
 import { localSkins } from '@/features/catalog/data/local-skins';
 import { loadMlbbDexSkins } from '@/features/catalog/api/mlbbdex';
 import { getSkinTagImage } from '@/features/catalog/data/skin-tags';
@@ -511,7 +512,7 @@ export default function PreparePage() {
         <section className="profile-page-section" aria-labelledby="sec-profil">
           <p className="mono-font text-[11px] font-medium tracking-[.14em] text-[#26d45f]">01 / PROFIL AKUN</p>
           <h1 id="sec-profil" className="display-font mt-3 text-3xl font-extrabold leading-none tracking-[-.05em] md:text-5xl">Persiapan poster</h1>
-          <MlbbProfileHeader
+          <ProfileLookupCard
             userId={profileUserId}
             zoneId={profileZoneId}
             onUserIdChange={(value) => {
@@ -527,6 +528,11 @@ export default function PreparePage() {
             onRead={readProfile}
             loading={profileLoading}
             error={profileError}
+            profile={mlbbProfile}
+          />
+          <MlbbProfileHeader
+            userId={profileUserId}
+            zoneId={profileZoneId}
             profile={mlbbProfile}
           />
           <ProfileCard profile={mlbbProfile} skinCount={selectedSkins.length} />
@@ -924,7 +930,7 @@ function ProfileCard({ profile, skinCount }: { profile: MlbbStalkResponse | null
           <div className="grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-[#26d45f]/20 bg-[#26d45f]/10 text-[#55dc83]"><ScanText size={17} /></div>
           <div>
             <p className="text-xs font-bold text-[#e6eee9]">Statistik akun belum tersedia</p>
-            <p className="mt-1 text-[11px] leading-5 text-[#84938b]">Masukkan Game ID dan Zone ID pada banner profil, lalu muat profil untuk mengambil rank, statistik pertandingan, koleksi, dan data sosial.</p>
+            <p className="mt-1 text-[11px] leading-5 text-[#84938b]">Masukkan Game ID dan Zone ID pada card input profil di atas banner, lalu muat profil untuk mengambil rank, statistik pertandingan, koleksi, dan data sosial.</p>
           </div>
         </div>
       ) : (

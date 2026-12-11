@@ -4,11 +4,6 @@ import type { MlbbStalkResponse } from '@/features/profile/api/mlbb-stalk';
 type Props = {
   userId: string;
   zoneId: string;
-  onUserIdChange: (value: string) => void;
-  onZoneIdChange: (value: string) => void;
-  onRead: () => Promise<boolean>;
-  loading: boolean;
-  error: string;
   profile: MlbbStalkResponse | null;
 };
 
@@ -95,16 +90,7 @@ function RankGroup({ lx, stars }: { lx: number; stars: string }) {
   );
 }
 
-export default function MlbbProfileHeader({
-  userId,
-  zoneId,
-  onUserIdChange,
-  onZoneIdChange,
-  onRead,
-  loading,
-  error,
-  profile,
-}: Props) {
+export default function MlbbProfileHeader({ userId, zoneId, profile }: Props) {
   const p = profile?.profil;
   const career = profile?.statistikKarier;
   const showDemo = !profile && !userId.trim() && !zoneId.trim();
@@ -125,7 +111,6 @@ export default function MlbbProfileHeader({
 
   const wrapRef = useRef<HTMLDivElement>(null);
   const [scale, setScale] = useState(1);
-  const [editingIds, setEditingIds] = useState(false);
 
   // Skala kanvas 1920x1080 mengikuti lebar kartu
   useLayoutEffect(() => {
@@ -166,20 +151,6 @@ export default function MlbbProfileHeader({
       data-testid="mlbb-profile-header"
       aria-label="Pratinjau profil Mobile Legends"
     >
-      <style>{`
-          [data-profile-input]:focus {
-            outline: 3px solid rgba(255,255,255,.98) !important;
-            outline-offset: 2px;
-            border-color: #ffffff !important;
-            box-shadow: 0 0 0 5px rgba(92,190,255,.28);
-            caret-color: #ffffff !important;
-          }
-          [data-profile-input]::placeholder {
-            color: rgba(218,238,255,.72);
-            opacity: 1;
-          }
-        `}</style>
-
       <div ref={wrapRef} className="relative w-full overflow-hidden" style={{ aspectRatio: '16 / 9' }}>
         <div
           style={{
@@ -267,220 +238,58 @@ export default function MlbbProfileHeader({
               {nickname}
             </div>
 
-            {/* ID / Server row: compact by default, fixed four-column editor when activated. */}
-                        {/* ID + collector are one natural-width stack; collector shares the exact right edge. */}
-            {!editingIds ? (
-              <div
-                data-profile-id-stack
-                style={{
-                  marginLeft: 24,
-                  width: 'max-content',
-                  maxWidth: 900,
-                  display: 'flex',
-                  flexDirection: 'column',
-                  alignItems: 'stretch',
-                  gap: 6,
-                  overflow: 'visible',
-                  pointerEvents: 'auto',
-                }}
-              >
-                <button
-                  type="button"
-                  onClick={() => setEditingIds(true)}
-                  aria-label="Edit Game ID dan Server ID"
-                  style={{
-                    display: 'block',
-                    width: 'max-content',
-                    maxWidth: '100%',
-                    minWidth: 0,
-                    overflow: 'hidden',
-                    textOverflow: 'ellipsis',
-                    border: 0,
-                    padding: 0,
-                    background: 'transparent',
-                    color: '#b6dff5',
-                    fontFamily: FONT,
-                    fontSize: 50,
-                    fontWeight: 400,
-                    lineHeight: 1,
-                    textAlign: 'left',
-                    whiteSpace: 'nowrap',
-                    cursor: 'text',
-                    pointerEvents: 'auto',
-                    touchAction: 'manipulation',
-                  }}
-                >
-                  ID: {gameId} ({displayZoneId})
-                </button>
-                {profile && (
-                  <span
-                    data-collector-title
-                    style={{
-                      display: 'block',
-                      width: '100%',
-                      color: '#b6dff5',
-                      fontFamily: FONT,
-                      fontSize: 38,
-                      fontWeight: 400,
-                      lineHeight: 1,
-                      textAlign: 'right',
-                      whiteSpace: 'nowrap',
-                    }}
-                  >
-                    (Kolektor Ahli III)
-                  </span>
-                )}
-              </div>
-            ) : (
-              <div
-                data-profile-id-stack
-                style={{
-                  marginLeft: 24,
-                  width: 1272,
-                  display: 'flex',
-                  flexDirection: 'column',
-                  alignItems: 'flex-start',
-                  gap: 6,
-                  pointerEvents: 'auto',
-                }}
-              >
-                <div
-                  data-profile-id-editor
-                  style={{
-                    width: '100%',
-                    height: 64,
-                    display: 'grid',
-                    gridTemplateColumns: '470px 390px 220px 150px',
-                    columnGap: 14,
-                    alignItems: 'center',
-                    boxSizing: 'border-box',
-                  }}
-                >
-                  <label style={{ minWidth: 0, display: 'grid', gridTemplateColumns: '52px minmax(0,1fr)', alignItems: 'center', gap: 8, fontSize: 40, fontFamily: FONT }}>
-                    ID
-                    <input
-                      autoFocus
-                      data-profile-input
-                      aria-label="User ID MLBB"
-                      type="text"
-                      inputMode="numeric"
-                      pattern="[0-9]*"
-                      autoComplete="off"
-                      value={userId}
-                      onChange={(event) => onUserIdChange(event.target.value.replace(/\D/g, ''))}
-                      placeholder="User ID"
-                      style={{
-                        display: 'block', width: '100%', minWidth: 0, height: 78,
-                        boxSizing: 'border-box', border: '2px solid rgba(182,223,245,.9)',
-                        borderRadius: 9, background: 'rgba(5,18,35,.92)', color: '#f8fdff',
-                        caretColor: '#ffffff', padding: '0 12px', fontFamily: FONT,
-                        fontSize: 39, lineHeight: 1, outline: '2px solid transparent',
-                        cursor: 'text', pointerEvents: 'auto', touchAction: 'manipulation',
-                      }}
-                    />
-                  </label>
-
-                  <label style={{ minWidth: 0, display: 'grid', gridTemplateColumns: '96px minmax(0,1fr)', alignItems: 'center', gap: 8, fontSize: 40, fontFamily: FONT }}>
-                    Server
-                    <input
-                      data-profile-input
-                      aria-label="Server ID MLBB"
-                      type="text"
-                      inputMode="numeric"
-                      pattern="[0-9]*"
-                      autoComplete="off"
-                      value={zoneId}
-                      onChange={(event) => onZoneIdChange(event.target.value.replace(/\D/g, ''))}
-                      placeholder="Zone ID"
-                      style={{
-                        display: 'block', width: '100%', minWidth: 0, height: 78,
-                        boxSizing: 'border-box', border: '2px solid rgba(182,223,245,.9)',
-                        borderRadius: 9, background: 'rgba(5,18,35,.92)', color: '#f8fdff',
-                        caretColor: '#ffffff', padding: '0 10px', fontFamily: FONT,
-                        fontSize: 39, lineHeight: 1, outline: '2px solid transparent',
-                        cursor: 'text', pointerEvents: 'auto', touchAction: 'manipulation',
-                      }}
-                    />
-                  </label>
-
-                  <button
-                    type="button"
-                    onClick={() => { void onRead(); }}
-                    disabled={loading || !userId.trim() || !zoneId.trim()}
-                    aria-label="Muat profil dari API MLBB"
-                    style={{
-                      display: 'block', width: '100%', minWidth: 0, height: 78,
-                      boxSizing: 'border-box', border: '2px solid rgba(182,223,245,.95)',
-                      borderRadius: 9, padding: '0 8px', color: '#071b2b',
-                      background: 'linear-gradient(180deg,#9ee7ff,#48b9ed)',
-                      fontFamily: FONT, fontSize: 34, fontWeight: 800,
-                      lineHeight: 1, whiteSpace: 'nowrap',
-                      cursor: loading || !userId.trim() || !zoneId.trim() ? 'not-allowed' : 'pointer',
-                      pointerEvents: 'auto', touchAction: 'manipulation',
-                      opacity: loading || !userId.trim() || !zoneId.trim() ? 0.68 : 1,
-                    }}
-                  >
-                    {loading ? 'Memuat…' : 'Muat Profil'}
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => setEditingIds(false)}
-                    aria-label="Tutup editor ID dan Server"
-                    style={{
-                      display: 'block', width: '100%', minWidth: 0, height: 78,
-                      boxSizing: 'border-box', border: '1px solid rgba(182,223,245,.55)',
-                      borderRadius: 9, padding: '0 8px', color: '#d9efff',
-                      background: 'rgba(5,18,35,.82)', fontFamily: FONT,
-                      fontSize: 34, fontWeight: 700, lineHeight: 1,
-                      whiteSpace: 'nowrap', cursor: 'pointer',
-                      pointerEvents: 'auto', touchAction: 'manipulation',
-                    }}
-                  >
-                    Tutup
-                  </button>
-                </div>
-                {profile && (
-                  <div
-                    data-collector-title
-                    style={{
-                      width: 874,
-                      marginLeft: 0,
-                      color: '#b6dff5',
-                      fontFamily: FONT,
-                      fontSize: 38,
-                      fontWeight: 400,
-                      lineHeight: 1,
-                      textAlign: 'right',
-                      whiteSpace: 'nowrap',
-                    }}
-                  >
-                    (Kolektor Ahli III)
-                  </div>
-                )}
-              </div>
-            )}
-
-            {/* Reserved error row: does not shift username, ID, collector or level. */}
+            {/* Read-only identity row. Editing happens in the separate profile lookup card above the banner. */}
             <div
-              role={error ? 'alert' : undefined}
-              aria-live="polite"
+              data-profile-id-stack
               style={{
                 marginLeft: 24,
-                width: 1000,
-                minHeight: 30,
-                display: error ? 'flex' : 'block',
-                alignItems: 'center',
-                color: '#ffd0d0',
-                fontFamily: FONT,
-                fontSize: 24,
-                lineHeight: 1.1,
-                whiteSpace: 'normal',
+                width: 'max-content',
+                maxWidth: 900,
+                display: 'flex',
+                flexDirection: 'column',
+                alignItems: 'stretch',
+                gap: 6,
+                overflow: 'visible',
                 pointerEvents: 'none',
               }}
             >
-              {error || ''}
+              <div
+                data-profile-id
+                style={{
+                  display: 'block',
+                  width: '100%',
+                  color: '#b6dff5',
+                  fontFamily: FONT,
+                  fontSize: 50,
+                  fontWeight: 400,
+                  lineHeight: 1,
+                  whiteSpace: 'nowrap',
+                }}
+              >
+                ID: {gameId} ({displayZoneId})
+              </div>
+              {profile && (
+                <span
+                  data-collector-title
+                  style={{
+                    display: 'block',
+                    width: '100%',
+                    color: '#b6dff5',
+                    fontFamily: FONT,
+                    fontSize: 38,
+                    fontWeight: 400,
+                    lineHeight: 1,
+                    textAlign: 'right',
+                    whiteSpace: 'nowrap',
+                  }}
+                >
+                  (Kolektor Ahli III)
+                </span>
+              )}
             </div>
+
+            {/* Reserved spacer keeps the level row in its existing vertical position. */}
+            <div aria-hidden="true" style={{ height: 30 }} />
 
             {/* Level icon and number are one row in the same parent group. */}
             <div
