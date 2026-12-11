@@ -426,9 +426,9 @@ export default function MlbbProfileHeader({ userId, zoneId, profile }: Props) {
                       alt={collectorInfo.title}
                       style={{
                         display: 'block',
-                        flex: '0 0 48px',
-                        width: 48,
-                        height: 48,
+                        flex: '0 0 50px',
+                        width: 50,
+                        height: 50,
                         objectFit: 'contain',
                       }}
                     />
@@ -438,7 +438,7 @@ export default function MlbbProfileHeader({ userId, zoneId, profile }: Props) {
                         flex: '0 0 auto',
                         color: '#b6dff5',
                         fontFamily: FONT,
-                        fontSize: 32,
+                        fontSize: 35,
                         fontWeight: 400,
                         lineHeight: 1,
                         textAlign: 'right',
