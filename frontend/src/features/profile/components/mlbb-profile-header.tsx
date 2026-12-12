@@ -219,8 +219,22 @@ function RankGroup({ lx, stars, division, showStars, logoSrc, rankLabel }: {
           }}
         >
           {showStars && (
-            <div style={{ flex: '0 0 144.578px', width: 144.578, height: 144.578 }}>
-              <img src={`${T}/star.png`} alt="" style={img} />
+            <div
+              style={{
+                flex: '0 0 46.37px',
+                width: 46.37,
+                height: 46.37,
+                marginRight: 8,
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+              }}
+            >
+              <img
+                src={`${T}/star.png`}
+                alt=""
+                style={{ display: 'block', width: 46.37, height: 46.37, objectFit: 'contain', flex: '0 0 46.37px' }}
+              />
             </div>
           )}
           <div
