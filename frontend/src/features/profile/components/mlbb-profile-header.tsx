@@ -229,9 +229,11 @@ function RankGroup({ lx, stars, division, showStars, logoSrc, rankLabel }: {
               color: '#f8dba2',
               WebkitTextStroke: '1.5px #f8dfac',
               fontFamily: FONT,
-              fontSize: 46.36968,
+              fontSize: 60,
               lineHeight: 1,
               whiteSpace: 'nowrap',
+              transform: 'scale(0.772828)',
+              transformOrigin: 'left center',
             }}
           >
             {showStars ? stars : (division || '—')}
