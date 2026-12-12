@@ -74,17 +74,17 @@ function resolveCollectorInfo(collector?: CollectorInfo): { src: string; title: 
   if (!match) return null;
 
   // Ambil tingkatan Romawi atau angka di akhir nama tier (mis. Juragan V, IV, atau 5).
-  const suffixMatch = tierText.match(/(?:^|\\s)([ivxlcdm]+|[0-9]+)\\s*$/i);
+  const suffixMatch = tierText.match(/(?:^|\s)([ivxlcdm]+|[0-9]+)\s*$/i);
   const suffixValue = suffixMatch?.[1];
   const suffix = suffixValue
-    ? (/^\\d+$/.test(suffixValue)
+    ? (/^\d+$/.test(suffixValue)
       ? ({ '1': 'I', '2': 'II', '3': 'III' }[suffixValue] ?? suffixValue)
       : suffixValue.toUpperCase())
     : '';
 
   return {
     src: `/assets/LOGO%20KOLEKSI/${encodeURIComponent(match.file)}`,
-    title: suffix ? `${match.label.replace(/^Kolektor\\s+/, '')} ${suffix}` : match.label.replace(/^Kolektor\\s+/, ''),
+    title: suffix ? `${match.label.replace(/^Kolektor\s+/, '')} ${suffix}` : match.label.replace(/^Kolektor\s+/, ''),
   };
 }
 
@@ -179,7 +179,7 @@ export default function MlbbProfileHeader({ userId, zoneId, profile }: Props) {
   const gameId = p?.userId ?? (userId || (showDemo ? 192303771 : '—'));
   const displayZoneId = p?.zoneId ?? (zoneId || (showDemo ? 2005 : '—'));
   const level = p
-    ? String(p.level?.display ?? '').match(/\\d+/)?.[0] ?? '—'
+    ? String(p.level?.display ?? '').match(/\d+/)?.[0] ?? '—'
     : showDemo ? '110' : '—';
   const starsNow = p ? (p.rankSekarang?.stars == null ? '—' : String(p.rankSekarang.stars)) : showDemo ? '520' : '—';
   const starsTop = p ? (p.rankTertinggi?.stars == null ? '—' : String(p.rankTertinggi.stars)) : showDemo ? '520' : '—';
