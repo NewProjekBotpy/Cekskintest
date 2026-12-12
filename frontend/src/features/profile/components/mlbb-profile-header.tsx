@@ -186,30 +186,43 @@ function RankGroup({ lx, stars, division, showStars, logoSrc, rankLabel }: {
 }) {
   return (
     <div style={group(lx, 540, 1)}>
-      {/* Satu kontainer indikator rank; posisi ikon dan angka dipertahankan relatif satu sama lain. */}
+      {/* Indikator rank memakai satu flex container yang pusatnya tepat pada pusat logo. */}
       <div
         style={{
           position: 'absolute',
-          left: 0,
-          top: 0,
-          width: 1920,
-          height: 1080,
-          transform: 'translateX(-64.18px)',
+          left: 171.689453,
+          top: 632.001221,
+          width: 360,
+          height: 145,
+          transform: 'translate(-50%, -50%)',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          gap: 0,
+          zIndex: 2,
         }}
       >
-        {showStars ? (
-          <>
-            <div style={shape(120.973022, 628.196533, 200, 200, 0.72289, { borderRadius: '50%' })}>
-              <img src={`${T}/star.png`} alt="" style={img} />
-            </div>
-            <div style={text(350.776123, 632.001221, 512, 0.772828, { color: '#f8dba2', WebkitTextStroke: '1.5px #f8dfac' })}>{stars}</div>
-          </>
-        ) : (
-          <div style={text(350.776123, 632.001221, 512, 0.772828, {
+        {showStars && (
+          <div style={{ flex: '0 0 144.578px', width: 144.578, height: 144.578 }}>
+            <img src={`${T}/star.png`} alt="" style={img} />
+          </div>
+        )}
+        <div
+          style={{
+            flex: '0 0 auto',
+            width: 'max-content',
             color: '#f8dba2',
             WebkitTextStroke: '1.5px #f8dfac',
-          })}>{division || '—'}</div>
-        )}
+            fontFamily: FONT,
+            fontSize: 60,
+            lineHeight: 1,
+            whiteSpace: 'nowrap',
+            transform: 'scale(0.772828)',
+            transformOrigin: 'center center',
+          }}
+        >
+          {showStars ? stars : (division || '—')}
+        </div>
       </div>
       <div style={shape(171.689453, 496.550171, 1080, 1080, 0.235185)}>
         <img src={logoSrc} alt={rankLabel} style={img} />
