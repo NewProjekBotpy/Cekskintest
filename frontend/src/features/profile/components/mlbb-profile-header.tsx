@@ -193,8 +193,8 @@ function RankGroup({ lx, stars, division, showStars, logoSrc, rankLabel }: {
             position: 'absolute',
             left: '50%',
             top: 127,
-            width: 254.37,
-            height: 254.37,
+            width: 254,
+            height: 254,
             transform: 'translate(-50%, -50%)',
             overflow: 'hidden',
             zIndex: 1,
@@ -595,7 +595,7 @@ export default function MlbbProfileHeader({ userId, zoneId, profile }: Props) {
             rankLabel={currentRankLogo.label}
           />
           <RankGroup
-            lx={1592.581125}
+            lx={1422.581125}
             stars={starsTop}
             division={toRomanDivision(p?.rankTertinggi?.division) || toRomanDivision(p?.rankTertinggi?.display.match(/(?:^|\s)([IVXLCDM]+|[1-5])\s*$/i)?.[1])}
             showStars={isMythicOrAbove(p?.rankTertinggi)}
