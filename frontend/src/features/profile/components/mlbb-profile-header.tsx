@@ -186,19 +186,22 @@ function RankGroup({ lx, stars, division, showStars, logoSrc, rankLabel }: {
 }) {
   return (
     <div style={group(lx, 540, 1)}>
-      {showStars ? (
-        <>
-          <div style={shape(120.973022, 628.196533, 200, 200, 0.72289, { borderRadius: '50%' })}>
-            <img src={`${T}/star.png`} alt="" style={img} />
-          </div>
-          <div style={text(350.776123, 632.001221, 512, 0.772828, { color: '#f8dba2', WebkitTextStroke: '1.5px #f8dfac' })}>{stars}</div>
-        </>
-      ) : (
-        <div style={text(350.776123, 632.001221, 512, 0.772828, {
-          color: '#f8dba2',
-          WebkitTextStroke: '1.5px #f8dfac',
-        })}>{division || '—'}</div>
-      )}
+      {/* Satu kontainer untuk ikon bintang dan nilai rank; koordinat internal tetap dipertahankan. */}
+      <div style={{ position: 'absolute', left: 0, top: 0, width: 1920, height: 1080 }}>
+        {showStars ? (
+          <>
+            <div style={shape(120.973022, 628.196533, 200, 200, 0.72289, { borderRadius: '50%' })}>
+              <img src={`${T}/star.png`} alt="" style={img} />
+            </div>
+            <div style={text(350.776123, 632.001221, 512, 0.772828, { color: '#f8dba2', WebkitTextStroke: '1.5px #f8dfac' })}>{stars}</div>
+          </>
+        ) : (
+          <div style={text(350.776123, 632.001221, 512, 0.772828, {
+            color: '#f8dba2',
+            WebkitTextStroke: '1.5px #f8dfac',
+          })}>{division || '—'}</div>
+        )}
+      </div>
       <div style={shape(171.689453, 496.550171, 1080, 1080, 0.235185)}>
         <img src={logoSrc} alt={rankLabel} style={img} />
       </div>
