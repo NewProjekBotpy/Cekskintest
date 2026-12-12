@@ -386,8 +386,8 @@ export default function MlbbProfileHeader({ userId, zoneId, profile, skinArts = 
                     position: 'absolute',
                     inset: 0,
                     objectFit: 'contain',
-                    WebkitMaskImage: 'linear-gradient(to bottom, rgba(0,0,0,0.42) 0%, #000 9%)',
-                    maskImage: 'linear-gradient(to bottom, rgba(0,0,0,0.42) 0%, #000 9%)',
+                    WebkitMaskImage: 'linear-gradient(to bottom, transparent 0%, rgba(0,0,0,0.025) 8%, rgba(0,0,0,0.10) 16%, rgba(0,0,0,0.28) 25%, rgba(0,0,0,0.58) 34%, rgba(0,0,0,0.86) 43%, #000 52%)',
+                    maskImage: 'linear-gradient(to bottom, transparent 0%, rgba(0,0,0,0.025) 8%, rgba(0,0,0,0.10) 16%, rgba(0,0,0,0.28) 25%, rgba(0,0,0,0.58) 34%, rgba(0,0,0,0.86) 43%, #000 52%)',
                   }}
                 />
               )}
