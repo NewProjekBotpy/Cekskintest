@@ -467,10 +467,12 @@ export default function MlbbProfileHeader({ userId, zoneId, profile }: Props) {
                       alt=""
                       style={{
                         display: 'block',
-                        width: '100%',
-                        height: 50,
+                        width: '150%',
+                        height: 24,
                         marginTop: -2,
-                        objectFit: 'fill',
+                        objectFit: 'contain',
+                        maxWidth: 'none',
+                        alignSelf: 'center',
                         mixBlendMode: 'screen',
                         pointerEvents: 'none',
                       }}
