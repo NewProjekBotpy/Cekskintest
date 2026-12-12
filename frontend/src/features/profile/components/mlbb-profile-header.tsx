@@ -186,46 +186,59 @@ function RankGroup({ lx, stars, division, showStars, logoSrc, rankLabel }: {
 }) {
   return (
     <div style={group(lx, 540, 1)}>
-      {/* Indikator rank memakai satu flex container yang pusatnya tepat pada pusat logo. */}
-      <div
-        style={{
-          position: 'absolute',
-          left: 171.689453,
-          top: 632.001221,
-          width: 360,
-          height: 145,
-          transform: 'translate(-50%, -50%)',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          gap: 0,
-          zIndex: 2,
-        }}
-      >
-        {showStars && (
-          <div style={{ flex: '0 0 144.578px', width: 144.578, height: 144.578 }}>
-            <img src={`${T}/star.png`} alt="" style={img} />
-          </div>
-        )}
+      {/* Satu kontainer rank memuat logo, ikon bintang, dan nilai rank. */}
+      <div style={{ position: 'absolute', left: -8.310547, top: 369.55, width: 360, height: 400 }}>
         <div
           style={{
-            flex: '0 0 auto',
-            width: 'max-content',
-            color: '#f8dba2',
-            WebkitTextStroke: '1.5px #f8dfac',
-            fontFamily: FONT,
-            fontSize: 60,
-            lineHeight: 1,
-            whiteSpace: 'nowrap',
-            transform: 'scale(0.772828)',
-            transformOrigin: 'center center',
+            position: 'absolute',
+            left: '50%',
+            top: 127,
+            width: 254.37,
+            height: 254.37,
+            transform: 'translate(-50%, -50%)',
+            overflow: 'hidden',
+            zIndex: 1,
           }}
         >
-          {showStars ? stars : (division || '—')}
+          <img src={logoSrc} alt={rankLabel} style={img} />
         </div>
-      </div>
-      <div style={shape(171.689453, 496.550171, 1080, 1080, 0.235185)}>
-        <img src={logoSrc} alt={rankLabel} style={img} />
+        <div
+          style={{
+            position: 'absolute',
+            left: '50%',
+            top: 262.451221,
+            width: 360,
+            height: 145,
+            transform: 'translate(-50%, -50%)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            gap: 0,
+            zIndex: 2,
+          }}
+        >
+          {showStars && (
+            <div style={{ flex: '0 0 144.578px', width: 144.578, height: 144.578 }}>
+              <img src={`${T}/star.png`} alt="" style={img} />
+            </div>
+          )}
+          <div
+            style={{
+              flex: '0 0 auto',
+              width: 'max-content',
+              color: '#f8dba2',
+              WebkitTextStroke: '1.5px #f8dfac',
+              fontFamily: FONT,
+              fontSize: 60,
+              lineHeight: 1,
+              whiteSpace: 'nowrap',
+              transform: 'scale(0.772828)',
+              transformOrigin: 'center center',
+            }}
+          >
+            {showStars ? stars : (division || '—')}
+          </div>
+        </div>
       </div>
     </div>
   );
@@ -574,7 +587,7 @@ export default function MlbbProfileHeader({ userId, zoneId, profile }: Props) {
 
           {/* RANK SKARANG & RANK TERTINGGI — embedScene 20004594 / 20004605 */}
           <RankGroup
-            lx={960}
+            lx={1006.699799}
             stars={starsNow}
             division={toRomanDivision(p?.rankSekarang?.division) || toRomanDivision(p?.rankSekarang?.display.match(/(?:^|\s)([IVXLCDM]+|[1-5])\s*$/i)?.[1])}
             showStars={isMythicOrAbove(p?.rankSekarang)}
@@ -582,7 +595,7 @@ export default function MlbbProfileHeader({ userId, zoneId, profile }: Props) {
             rankLabel={currentRankLogo.label}
           />
           <RankGroup
-            lx={1427.192017}
+            lx={1592.581125}
             stars={starsTop}
             division={toRomanDivision(p?.rankTertinggi?.division) || toRomanDivision(p?.rankTertinggi?.display.match(/(?:^|\s)([IVXLCDM]+|[1-5])\s*$/i)?.[1])}
             showStars={isMythicOrAbove(p?.rankTertinggi)}
