@@ -259,7 +259,7 @@ export default function MlbbProfileHeader({ userId, zoneId, profile }: Props) {
   const currentRankLogo = resolveRankLogo(p?.rankSekarang);
   const highestRankLogo = resolveRankLogo(p?.rankTertinggi);
   const collectorInfo = resolveCollectorInfo(profile?.koleksiHeroDanSkin?.collector);
-  const collectorTitleParts = collectorInfo?.title.match(/^(.*?)(?:\\s+([IVXLCDM]+))?$/);
+  const collectorTitleParts = collectorInfo?.title.match(/^(.*?)(?:\s+([IVXLCDM]+))?$/);
   const collectorPoints = Number(profile?.koleksiHeroDanSkin?.collector?.points ?? 0);
   const lobbyBannerSrc = collectorPoints >= 44000 ? `${T}/border-emas.png` : `${T}/border-biasa.webp`;
   const matches = career
