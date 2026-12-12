@@ -351,19 +351,19 @@ export default function MlbbProfileHeader({ userId, zoneId, profile, skinArts = 
           <div style={group(1562.398438, 423.595581, -0.900452, 0.900452)}>
             <div style={shape(960, 540, 1920, 1080, 1, skinArtMask)}>
               <img src={`${T}/skin-art.webp`} alt="" style={img} />
-              {skinArts[2] && <img src={skinArts[2]} alt="" style={{ ...img, position: 'absolute', inset: 0, objectFit: 'contain' }} />}
-              {skinArts[1] && <img src={skinArts[1]} alt="" style={{ ...img, position: 'absolute', inset: 0, objectFit: 'contain' }} />}
               {skinArts[0] && <img src={skinArts[0]} alt="" style={{ ...img, position: 'absolute', inset: 0, objectFit: 'contain' }} />}
             </div>
           </div>
           <div style={group(1192.429688, 274.350342, 0.563348)}>
             <div style={shape(960, 540, 1920, 1080, 1, skinArtMask)}>
               <img src={`${T}/skin-art.webp`} alt="" style={img} />
+              {skinArts[1] && <img src={skinArts[1]} alt="" style={{ ...img, position: 'absolute', inset: 0, objectFit: 'contain' }} />}
             </div>
           </div>
           <div style={group(1501.229736, 800.814941, 0.900452)}>
             <div style={shape(960, 540, 1920, 1080, 1, skinArtMask)}>
               <img src={`${T}/skin-art.webp`} alt="" style={img} />
+              {skinArts[2] && <img src={skinArts[2]} alt="" style={{ ...img, position: 'absolute', inset: 0, objectFit: 'contain' }} />}
             </div>
           </div>
 
