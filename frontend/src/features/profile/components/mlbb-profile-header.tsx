@@ -451,6 +451,8 @@ export default function MlbbProfileHeader({ userId, zoneId, profile }: Props) {
                     <span
                       style={{
                         display: 'block',
+                        position: 'relative',
+                        zIndex: 1,
                         flex: '0 0 auto',
                         color: '#b6dff5',
                         fontFamily: FONT,
@@ -469,9 +471,10 @@ export default function MlbbProfileHeader({ userId, zoneId, profile }: Props) {
                       style={{
                         display: 'block',
                         position: 'absolute',
-                        top: 'calc(100% - 6px)',
+                        top: '50%',
                         left: '50%',
-                        transform: 'translateX(-50%)',
+                        transform: 'translate(-50%, -50%)',
+                        zIndex: 0,
                         width: '100%',
                         height: 200,
                         objectFit: 'fill',
