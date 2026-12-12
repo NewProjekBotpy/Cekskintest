@@ -63,7 +63,7 @@ async function isLandscape16x9(url: string, signal?: AbortSignal): Promise<boole
     const timeout = window.setTimeout(() => finish(false), 8000);
     image.onload = () => {
       const ratio = image.naturalWidth / Math.max(1, image.naturalHeight);
-      finish(image.naturalWidth > 0 && ratio >= 1.65 && ratio <= 1.90);
+      finish(image.naturalWidth > 0 && Math.abs(ratio - (16 / 9)) <= 0.06);
     };
     image.onerror = () => finish(false);
     signal?.addEventListener('abort', abort, { once: true });
