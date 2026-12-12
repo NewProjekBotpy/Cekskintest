@@ -552,7 +552,7 @@ export default function MlbbProfileHeader({ userId, zoneId, profile }: Props) {
           <RankGroup
             lx={960}
             stars={starsNow}
-            division={toRomanDivision(p?.rankSekarang?.division) || toRomanDivision(p?.rankSekarang?.display.match(/(?:^|\\s)([IVXLCDM]+|[1-5])\\s*$/i)?.[1])}
+            division={toRomanDivision(p?.rankSekarang?.division) || toRomanDivision(p?.rankSekarang?.display.match(/(?:^|\s)([IVXLCDM]+|[1-5])\s*$/i)?.[1])}
             showStars={isMythicOrAbove(p?.rankSekarang)}
             logoSrc={currentRankLogo.src}
             rankLabel={currentRankLogo.label}
@@ -560,7 +560,7 @@ export default function MlbbProfileHeader({ userId, zoneId, profile }: Props) {
           <RankGroup
             lx={1427.192017}
             stars={starsTop}
-            division={toRomanDivision(p?.rankTertinggi?.division) || toRomanDivision(p?.rankTertinggi?.display.match(/(?:^|\\s)([IVXLCDM]+|[1-5])\\s*$/i)?.[1])}
+            division={toRomanDivision(p?.rankTertinggi?.division) || toRomanDivision(p?.rankTertinggi?.display.match(/(?:^|\s)([IVXLCDM]+|[1-5])\s*$/i)?.[1])}
             showStars={isMythicOrAbove(p?.rankTertinggi)}
             logoSrc={highestRankLogo.src}
             rankLabel={highestRankLogo.label}
