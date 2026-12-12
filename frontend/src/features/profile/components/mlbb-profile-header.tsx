@@ -468,7 +468,7 @@ export default function MlbbProfileHeader({ userId, zoneId, profile }: Props) {
                       style={{
                         display: 'block',
                         width: '100%',
-                        height: 24,
+                        height: 50,
                         marginTop: -2,
                         objectFit: 'fill',
                         mixBlendMode: 'screen',
