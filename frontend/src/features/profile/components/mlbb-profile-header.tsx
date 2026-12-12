@@ -262,9 +262,23 @@ export default function MlbbProfileHeader({ userId, zoneId, profile }: Props) {
             transformOrigin: '0 0',
           }}
         >
-          {/* Background khusus koleksi emas mulai 44.000 poin; selain itu gunakan background standar. */}
-          <div style={shape(1050.357178, 594.408325, 1920, 1080, 1.136458)}>
-            <img src={collectorPoints >= 44000 ? `${T}/background-emas.webp` : `${T}/background.webp`} alt="" style={img} />
+          {/* Background memenuhi seluruh kanvas 1920x1080 dan selalu menjadi layer paling belakang. */}
+          <div
+            style={{
+              position: 'absolute',
+              inset: 0,
+              width: 1920,
+              height: 1080,
+              overflow: 'hidden',
+              zIndex: 0,
+              pointerEvents: 'none',
+            }}
+          >
+            <img
+              src={collectorPoints >= 44000 ? `${T}/background-emas.webp` : `${T}/background.webp`}
+              alt=""
+              style={{ ...img, objectFit: 'fill' }}
+            />
           </div>
 
           {/* skin preview art (tengah, atas, bawah) — embedScene 10150910 / 10150908 / 10150909 */}
