@@ -157,13 +157,49 @@ const skinArtMask: CSSProperties = {
   maskRepeat: 'no-repeat',
 };
 
-function RankGroup({ lx, stars, logoSrc, rankLabel }: { lx: number; stars: string; logoSrc: string; rankLabel: string }) {
+function toRomanDivision(value: string | null | undefined): string {
+  const raw = String(value ?? '').trim().toUpperCase();
+  if (/^[IVXLCDM]+$/.test(raw)) return raw;
+
+  const numeric = Number(raw);
+  const numerals: Record<number, string> = { 1: 'I', 2: 'II', 3: 'III', 4: 'IV', 5: 'V' };
+  return numerals[numeric] ?? '';
+}
+
+function isMythicOrAbove(rank?: RankInfo): boolean {
+  if (!rank) return true;
+  const rankText = [rank.name, rank.display]
+    .filter(Boolean)
+    .join(' ')
+    .normalize('NFKD')
+    .toLowerCase();
+  return /mythic|mythical/.test(rankText);
+}
+
+function RankGroup({ lx, stars, division, showStars, logoSrc, rankLabel }: {
+  lx: number;
+  stars: string;
+  division: string;
+  showStars: boolean;
+  logoSrc: string;
+  rankLabel: string;
+}) {
   return (
     <div style={group(lx, 540, 1)}>
-      <div style={shape(120.973022, 628.196533, 200, 200, 0.72289, { borderRadius: '50%' })}>
-        <img src={`${T}/star.png`} alt="" style={img} />
-      </div>
-      <div style={text(350.776123, 632.001221, 512, 0.772828, { color: '#f8dba2', WebkitTextStroke: '1.5px #f8dfac' })}>{stars}</div>
+      {showStars ? (
+        <>
+          <div style={shape(120.973022, 628.196533, 200, 200, 0.72289, { borderRadius: '50%' })}>
+            <img src={`${T}/star.png`} alt="" style={img} />
+          </div>
+          <div style={text(350.776123, 632.001221, 512, 0.772828, { color: '#f8dba2', WebkitTextStroke: '1.5px #f8dfac' })}>{stars}</div>
+        </>
+      ) : (
+        <div style={text(350.776123, 632.001221, 512, 0.772828, {
+          color: '#f8dba2',
+          WebkitTextStroke: '1.5px #f8dfac',
+          textAlign: 'center',
+        })}>{division || '—'}</div>
+      )}
       <div style={shape(171.689453, 496.550171, 1080, 1080, 0.235185)}>
         <img src={logoSrc} alt={rankLabel} style={img} />
       </div>
@@ -513,8 +549,22 @@ export default function MlbbProfileHeader({ userId, zoneId, profile }: Props) {
           </div>
 
           {/* RANK SKARANG & RANK TERTINGGI — embedScene 20004594 / 20004605 */}
-          <RankGroup lx={960} stars={starsNow} logoSrc={currentRankLogo.src} rankLabel={currentRankLogo.label} />
-          <RankGroup lx={1427.192017} stars={starsTop} logoSrc={highestRankLogo.src} rankLabel={highestRankLogo.label} />
+          <RankGroup
+            lx={960}
+            stars={starsNow}
+            division={toRomanDivision(p?.rankSekarang?.division) || toRomanDivision(p?.rankSekarang?.display.match(/(?:^|\\s)([IVXLCDM]+|[1-5])\\s*$/i)?.[1])}
+            showStars={isMythicOrAbove(p?.rankSekarang)}
+            logoSrc={currentRankLogo.src}
+            rankLabel={currentRankLogo.label}
+          />
+          <RankGroup
+            lx={1427.192017}
+            stars={starsTop}
+            division={toRomanDivision(p?.rankTertinggi?.division) || toRomanDivision(p?.rankTertinggi?.display.match(/(?:^|\\s)([IVXLCDM]+|[1-5])\\s*$/i)?.[1])}
+            showStars={isMythicOrAbove(p?.rankTertinggi)}
+            logoSrc={highestRankLogo.src}
+            rankLabel={highestRankLogo.label}
+          />
 
           {/* STATISTIK — embedScene 20004624 */}
           <div style={group(523.481445, 800.8, 0.573147)}>
