@@ -73,7 +73,8 @@ function resolveCollectorInfo(collector?: CollectorInfo): { src: string; title: 
 
   if (!match) return null;
 
-  const suffixMatch = tierText.match(/(?:^|\s)(iii|ii|i|[0-9]+)\s*$/i);
+  // Ambil tingkatan Romawi atau angka di akhir nama tier (mis. Juragan V, IV, atau 5).
+  const suffixMatch = tierText.match(/(?:^|\s)([ivxlcdm]+|[0-9]+)\s*$/i);
   const suffixValue = suffixMatch?.[1];
   const suffix = suffixValue
     ? (/^\d+$/.test(suffixValue)
@@ -476,7 +477,7 @@ export default function MlbbProfileHeader({ userId, zoneId, profile }: Props) {
                         transform: 'translate(-50%, -50%)',
                         zIndex: 0,
                         width: '100%',
-                        height: 200,
+                        height: 175,
                         objectFit: 'fill',
                         mixBlendMode: 'screen',
                         pointerEvents: 'none',
