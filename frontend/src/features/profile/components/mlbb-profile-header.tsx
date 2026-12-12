@@ -259,6 +259,7 @@ export default function MlbbProfileHeader({ userId, zoneId, profile }: Props) {
   const currentRankLogo = resolveRankLogo(p?.rankSekarang);
   const highestRankLogo = resolveRankLogo(p?.rankTertinggi);
   const collectorInfo = resolveCollectorInfo(profile?.koleksiHeroDanSkin?.collector);
+  const collectorTitleParts = collectorInfo?.title.match(/^(.*?)(?:\\s+([IVXLCDM]+))?$/);
   const collectorPoints = Number(profile?.koleksiHeroDanSkin?.collector?.points ?? 0);
   const lobbyBannerSrc = collectorPoints >= 44000 ? `${T}/border-emas.png` : `${T}/border-biasa.webp`;
   const matches = career
@@ -537,7 +538,12 @@ export default function MlbbProfileHeader({ userId, zoneId, profile }: Props) {
                         whiteSpace: 'nowrap',
                       }}
                     >
-                      {collectorInfo.title}
+                      {collectorTitleParts?.[1]}
+                      {collectorTitleParts?.[2] && (
+                        <span style={{ color: '#f8dba2', WebkitTextStroke: '1.5px #f8dfac' }}>
+                          {' '}{collectorTitleParts[2]}
+                        </span>
+                      )}
                     </span>
                     <img
                       src={`${T}/collector-glow.webp`}
