@@ -232,9 +232,8 @@ function RankGroup({ lx, stars, division, showStars, logoSrc, rankLabel }: {
               fontSize: 60,
               lineHeight: 1,
               whiteSpace: 'nowrap',
-              transform: 'scale(0.772828)',
+              transform: showStars ? 'translateX(-24px) scale(0.772828)' : 'scale(0.772828)',
               transformOrigin: 'center center',
-              marginLeft: showStars ? -24 : 0,
             }}
           >
             {showStars ? stars : (division || '—')}
