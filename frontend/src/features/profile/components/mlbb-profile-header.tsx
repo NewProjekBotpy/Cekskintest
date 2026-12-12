@@ -194,14 +194,12 @@ function RankGroup({ lx, stars, division, showStars, logoSrc, rankLabel }: {
           <div style={text(350.776123, 632.001221, 512, 0.772828, { color: '#f8dba2', WebkitTextStroke: '1.5px #f8dfac' })}>{stars}</div>
         </>
       ) : (
-        <div style={text(171.689453, 496.550171, 512, 0.772828, {
+        <div style={text(350.776123, 632.001221, 512, 0.772828, {
           color: '#f8dba2',
           WebkitTextStroke: '1.5px #f8dfac',
-          textAlign: 'center',
-          zIndex: 2,
         })}>{division || '—'}</div>
       )}
-      <div style={shape(171.689453, 496.550171, 1080, 1080, 0.235185, { zIndex: 1 })}>
+      <div style={shape(171.689453, 496.550171, 1080, 1080, 0.235185)}>
         <img src={logoSrc} alt={rankLabel} style={img} />
       </div>
     </div>
