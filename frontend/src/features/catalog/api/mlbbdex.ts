@@ -20,6 +20,56 @@ const firstString = (...values: unknown[]): string => {
   }
   return '';
 };
+
+// MLBBDex mengirim ilustrasi landscape di map "illustrations", sedangkan
+// images.skins adalah aset thumbnail yang bisa berformat portrait.
+const IMAGE_OBJECT_KEYS = ['url', 'src', 'original', 'large', 'full', 'default', 'landscape', 'artwork', 'illustration', 'splash', 'image'];
+const imageString = (value: unknown, depth = 0): string => {
+  if (typeof value === 'string' && value.trim()) return value.trim();
+  if (depth >= 3 || !value || typeof value !== 'object' || Array.isArray(value)) return '';
+  const record = asRecord(value);
+  for (const key of IMAGE_OBJECT_KEYS) {
+    const result = imageString(record[key], depth + 1);
+    if (result) return result;
+  }
+  return '';
+};
+const normalizeImageKey = (value: string) =>
+  value.normalize('NFKD').toLowerCase().replace(/[^a-z0-9]/g, '');
+const findNamedImage = (images: Record<string, unknown>, name: string): unknown => {
+  if (images[name] != null) return images[name];
+  const wanted = normalizeImageKey(name);
+  const entry = Object.entries(images).find(([key]) => normalizeImageKey(key) === wanted);
+  return entry?.[1];
+};
+
+// Fallback hanya boleh dipakai jika sumber alternatif benar-benar landscape 16:9.
+// Probe dilakukan hanya untuk skin yang tidak memiliki illustration/artwork.
+async function isLandscape16x9(url: string, signal?: AbortSignal): Promise<boolean> {
+  if (signal?.aborted) return false;
+  return new Promise((resolve) => {
+    const image = new Image();
+    let settled = false;
+    const finish = (valid: boolean) => {
+      if (settled) return;
+      settled = true;
+      window.clearTimeout(timeout);
+      signal?.removeEventListener('abort', abort);
+      image.onload = null;
+      image.onerror = null;
+      resolve(valid);
+    };
+    const abort = () => finish(false);
+    const timeout = window.setTimeout(() => finish(false), 8000);
+    image.onload = () => {
+      const ratio = image.naturalWidth / Math.max(1, image.naturalHeight);
+      finish(image.naturalWidth > 0 && ratio >= 1.65 && ratio <= 1.90);
+    };
+    image.onerror = () => finish(false);
+    signal?.addEventListener('abort', abort, { once: true });
+    image.src = url;
+  });
+};
 const unwrap = (value: unknown): unknown => {
   const root = asRecord(value);
   return root.data ?? root.donnees ?? value;
@@ -132,7 +182,7 @@ export async function loadMlbbDexSkins(signal?: AbortSignal): Promise<Skin[]> {
         const images = asRecord(payload.images ?? detailHero.images);
         const skinImages = asRecord(images.skins);
         const illustrations = asRecord(payload.illustrations ?? detailHero.illustrations);
-        const mapped = rawSkins.map((rawSkin, skinIndex): Skin => {
+        const mapped = await Promise.all(rawSkins.map(async (rawSkin, skinIndex): Promise<Skin> => {
           const skin = asRecord(rawSkin);
           const skinName = firstString(skin.name, skin.skinName, skin.title);
           if (!skinName) throw new Error(`Nama skin ke-${skinIndex + 1} kosong.`);
@@ -140,10 +190,26 @@ export async function loadMlbbDexSkins(signal?: AbortSignal): Promise<Skin[]> {
           const id = firstString(skin.id, skin.slug, skin.key) || `${slug}-${slugify(skinName)}-${skinIndex}`;
           const rarity = firstString(skin.rarity, skin.tier) || 'Unclassified';
           const tag = firstString(skin.label, skin.tag, skin.series) || rarity;
-          const imagePath = firstString(
-            skin.artwork, skin.image, skin.imageUrl, skin.splash, skin.splashArt,
-            skin.cover, skin.portrait, skin.icon, skinImages[id], illustrations[skinName],
+
+          // Prioritas utama: ilustrasi per-skin dari MLBBDex (landscape artwork).
+          const illustrationPath = imageString(findNamedImage(illustrations, skinName))
+            || imageString(illustrations[id]);
+          const declaredArtworkPath = imageString(
+            skin.artwork, skin.artworkUrl, skin.artwork_url,
+            skin.splashArt, skin.splash_art, skin.splash,
           );
+          let imagePath = illustrationPath || declaredArtworkPath;
+
+          // Jangan pernah memasang portrait/icon sebagai artwork poster.
+          // Aset alternatif hanya diterima setelah rasio aktualnya diperiksa.
+          if (!imagePath) {
+            const fallbackPath = imageString(
+              skin.image, skin.imageUrl, skin.image_url, skin.cover, skinImages[id],
+            );
+            const fallbackUrl = assetUrl(fallbackPath);
+            if (fallbackUrl && await isLandscape16x9(fallbackUrl, signal)) imagePath = fallbackPath;
+          }
+
           return {
             id: `${slug}:${id}`,
             heroName: resolvedHeroName,
@@ -152,7 +218,7 @@ export async function loadMlbbDexSkins(signal?: AbortSignal): Promise<Skin[]> {
             tag,
             imageUrl: assetUrl(imagePath),
           };
-        });
+        }));
         details[index] = mapped;
       } catch (error) {
         if (controller.signal.aborted) return;
