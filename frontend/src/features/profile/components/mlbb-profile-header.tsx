@@ -466,9 +466,11 @@ export default function MlbbProfileHeader({ userId, zoneId, profile }: Props) {
                     >
                       {collectorInfo.title}
                     </span>
-                    <div
-                      aria-hidden="true"
+                    <img
+                      src={`${T}/collector-glow.webp`}
+                      alt=""
                       style={{
+                        display: 'block',
                         position: 'absolute',
                         top: '50%',
                         left: '50%',
@@ -476,16 +478,11 @@ export default function MlbbProfileHeader({ userId, zoneId, profile }: Props) {
                         zIndex: 0,
                         width: '100%',
                         height: 150,
-                        pointerEvents: 'none',
+                        objectFit: 'fill',
                         mixBlendMode: 'screen',
+                        pointerEvents: 'none',
                       }}
-                    >
-                      <img
-                        src={`${T}/collector-glow.webp`}
-                        alt=""
-                        style={{ display: 'block', width: '100%', height: '100%', objectFit: 'fill' }}
-                      />
-                    </div>
+                    />
                   </div>
                 )}
               </div>
