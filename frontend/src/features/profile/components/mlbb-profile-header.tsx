@@ -221,9 +221,9 @@ function RankGroup({ lx, stars, division, showStars, logoSrc, rankLabel }: {
           {showStars && (
             <div
               style={{
-                flex: '0 0 46.37px',
-                width: 46.37,
-                height: 46.37,
+                flex: '0 0 36px',
+                width: 36,
+                height: 36,
                 marginRight: 8,
                 display: 'flex',
                 alignItems: 'center',
@@ -233,7 +233,7 @@ function RankGroup({ lx, stars, division, showStars, logoSrc, rankLabel }: {
               <img
                 src={`${T}/star.png`}
                 alt=""
-                style={{ display: 'block', width: 46.37, height: 46.37, objectFit: 'contain', flex: '0 0 46.37px' }}
+                style={{ display: 'block', width: 36, height: 36, objectFit: 'contain', flex: '0 0 36px' }}
               />
             </div>
           )}
@@ -377,7 +377,20 @@ export default function MlbbProfileHeader({ userId, zoneId, profile, skinArts = 
           <div style={group(1501.229736, 800.814941, 0.900452)}>
             <div style={shape(960, 540, 1920, 1080, 1, skinArtMask)}>
               <img src={`${T}/skin-art.webp`} alt="" style={img} />
-              {skinArts[2] && <img src={skinArts[2]} alt="" style={{ ...img, position: 'absolute', inset: 0, objectFit: 'contain' }} />}
+              {skinArts[2] && (
+                <img
+                  src={skinArts[2]}
+                  alt=""
+                  style={{
+                    ...img,
+                    position: 'absolute',
+                    inset: 0,
+                    objectFit: 'contain',
+                    WebkitMaskImage: 'linear-gradient(to bottom, rgba(0,0,0,0.42) 0%, #000 9%)',
+                    maskImage: 'linear-gradient(to bottom, rgba(0,0,0,0.42) 0%, #000 9%)',
+                  }}
+                />
+              )}
             </div>
           </div>
 
