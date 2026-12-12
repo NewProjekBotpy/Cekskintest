@@ -6,6 +6,8 @@ import {
   ArrowLeft,
   Check,
   CircleHelp,
+  ChevronDown,
+  ChevronUp,
   Download,
   ImagePlus,
   Loader2,
@@ -126,6 +128,7 @@ export default function PreparePage() {
   const [mlbbProfile, setMlbbProfile] = useState<MlbbStalkResponse | null>(null);
   const [profileLoading, setProfileLoading] = useState(false);
   const [profileError, setProfileError] = useState('');
+  const [showProfileSkinArts, setShowProfileSkinArts] = useState(false);
   const fileInput = useRef<HTMLInputElement>(null);
   const queuedBatchesRef = useRef<QueuedBatch[]>([]);
   queuedBatchesRef.current = queuedBatches;
@@ -194,6 +197,10 @@ export default function PreparePage() {
 
   const frame = FRAMES.find((f) => f.id === frameId) ?? FRAMES[0];
   const selectedSkins = owned.filter((s) => s.checked);
+  const profileSkinArts = selectedSkins
+    .filter((skin) => Boolean(skin.imageUrl))
+    .slice(0, 3)
+    .map((skin) => skin.imageUrl);
   const sortedPosterSkins = useMemo(
     () => selectedSkins
       .map((skin, index) => ({ skin, index }))
@@ -532,8 +539,21 @@ export default function PreparePage() {
               userId={profileUserId}
               zoneId={profileZoneId}
               profile={mlbbProfile}
+              skinArts={showProfileSkinArts ? profileSkinArts : []}
             />
           </div>
+          <button
+            type="button"
+            onClick={() => setShowProfileSkinArts((visible) => !visible)}
+            disabled={profileSkinArts.length === 0}
+            className="mt-3 inline-flex min-h-10 items-center justify-center gap-2 rounded-xl border border-[#26d45f]/30 bg-[#26d45f]/[0.08] px-4 py-2 text-xs font-bold text-[#75e39a] transition hover:bg-[#26d45f]/[0.15] disabled:cursor-not-allowed disabled:opacity-45"
+            aria-pressed={showProfileSkinArts}
+            data-testid="toggle-profile-skin-arts"
+          >
+            <ImagePlus size={15} />
+            {showProfileSkinArts ? 'Sembunyikan 3 Art Skin' : 'Tampilkan 3 Art Skin'}
+            <span className="text-[10px] text-[#9bb9a6]">({profileSkinArts.length}/3)</span>
+          </button>
           <ProfileCard profile={mlbbProfile} skinCount={selectedSkins.length} />
           <p className="mt-3 text-[11px] leading-5 text-[#8c8c8c]">{catalogStatus === 'loading' ? 'Memuat katalog skin…' : catalogStatus === 'live' ? `Katalog MLBBDex aktif: ${catalog.length.toLocaleString('id-ID')} skin.` : 'API katalog tidak terjangkau; memakai katalog contoh sementara.'} Artwork dan data katalog dimuat dari <a href="https://mlbbdex.com/id/api-doc" target="_blank" rel="noreferrer" className="text-[#26d45f] underline">API MLBB Dex</a>. Data teks bersumber dari Mobile Legends Wiki (CC BY-SA); artwork dan nama skin tetap milik Moonton/pemegang hak terkait.</p>
           <p className="mt-3 flex items-start gap-2 text-[11px] leading-5 text-[#8c8c8c]">
@@ -880,6 +900,7 @@ function Field({ label, hint, children }: { label: string; hint?: string; childr
 }
 
 function ProfileCard({ profile, skinCount }: { profile: MlbbStalkResponse | null; skinCount: number }) {
+  const [expanded, setExpanded] = useState(false);
   const p = profile?.profil;
   const c = profile?.koleksiHeroDanSkin;
   const st = profile?.statistikKarier;
@@ -916,14 +937,25 @@ function ProfileCard({ profile, skinCount }: { profile: MlbbStalkResponse | null
       aria-label="Rincian profil akun MLBB"
       style={{ fontFamily: "'AscenderSansW01-Regular', 'Ascender Sans W01', Arial, sans-serif" }}
     >
-      <div className="flex items-center justify-between gap-3 border-b border-[#365b48] bg-gradient-to-r from-[#103f30] via-[#10271f] to-[#111b1a] px-4 py-3 sm:px-6">
-        <div className="flex min-w-0 items-center gap-2.5">
+      <button
+        type="button"
+        className="flex w-full items-center justify-between gap-3 border-b border-[#365b48] bg-gradient-to-r from-[#103f30] via-[#10271f] to-[#111b1a] px-4 py-3 text-left transition hover:brightness-110 sm:px-6"
+        onClick={() => setExpanded((value) => !value)}
+        aria-expanded={expanded}
+        aria-controls="profile-statistics-content"
+        data-testid="toggle-profile-statistics"
+      >
+        <span className="flex min-w-0 items-center gap-2.5">
           <span className="h-2 w-2 shrink-0 rounded-full bg-[#55dc83] shadow-[0_0_10px_rgba(85,220,131,.7)]" />
-          <h3 className="truncate text-[10px] font-extrabold tracking-[.16em] text-[#e5f4e9] sm:text-xs">DATA & STATISTIK AKUN</h3>
-        </div>
-        <span className="shrink-0 text-[9px] font-semibold tracking-[.12em] text-[#83b99a]">NXE SKINPOST</span>
-      </div>
+          <span className="truncate text-[10px] font-extrabold tracking-[.16em] text-[#e5f4e9] sm:text-xs">DATA & STATISTIK AKUN</span>
+        </span>
+        <span className="flex shrink-0 items-center gap-3">
+          <span className="text-[9px] font-semibold tracking-[.12em] text-[#83b99a]">NXE SKINPOST</span>
+          {expanded ? <ChevronUp size={16} className="text-[#83b99a]" /> : <ChevronDown size={16} className="text-[#83b99a]" />}
+        </span>
+      </button>
 
+      {expanded && <div id="profile-statistics-content">
       {!hasAnyData ? (
         <div className="flex items-start gap-3 p-4 sm:p-5">
           <div className="grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-[#26d45f]/20 bg-[#26d45f]/10 text-[#55dc83]"><ScanText size={17} /></div>
@@ -1012,6 +1044,7 @@ function ProfileCard({ profile, skinCount }: { profile: MlbbStalkResponse | null
           </dl>)}
         </div>
       )}
+      </div>}
 
       <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/[0.07] bg-black/20 px-4 py-3 sm:px-6">
         <span className="text-[10px] text-[#87948d]">Koleksi poster berdasarkan pilihan screenshot / input pengguna.</span>
