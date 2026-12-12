@@ -262,32 +262,12 @@ export default function MlbbProfileHeader({ userId, zoneId, profile }: Props) {
             transformOrigin: '0 0',
           }}
         >
-          {/* Background kanvas: gunakan PNG emas dengan nama file dan kapitalisasi persis seperti aset di profile-template. */}
-          <div
-            aria-hidden="true"
-            style={{
-              position: 'absolute',
-              left: 0,
-              top: 0,
-              width: 1920,
-              height: 1080,
-              zIndex: 0,
-              overflow: 'hidden',
-              pointerEvents: 'none',
-            }}
-          >
+          {/* Background: pertahankan ukuran, posisi, dan skala asli dari XML. Hanya sumber gambar yang berganti berdasarkan poin koleksi. */}
+          <div style={shape(1050.357178, 594.408325, 1920, 1080, 1.136458)}>
             <img
-              src={collectorPoints >= 44000
-                ? `${T}/Background-emas.png`
-                : `${T}/background.webp`}
+              src={collectorPoints >= 44000 ? `${T}/Background-emas.png` : `${T}/background.webp`}
               alt=""
-              draggable={false}
-              style={{
-                display: 'block',
-                width: 1920,
-                height: 1080,
-                objectFit: 'fill',
-              }}
+              style={img}
             />
           </div>
 
